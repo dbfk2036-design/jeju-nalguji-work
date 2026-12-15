@@ -121,7 +121,19 @@
   @keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
   .note{margin:18px auto 0;background:#fff;border:1.5px dashed var(--tangerine);border-radius:16px;
     padding:14px 16px;font-size:14px;line-height:1.6;max-width:340px;color:#555a5e}
-  footer{height:10px}
+  /* 제주 돌담(현무암) 띠 */
+  footer{
+    height:34px;
+    background:
+      radial-gradient(circle at 12px 14px,#4b5256 0 9px,transparent 10px),
+      radial-gradient(circle at 34px 22px,#3a4145 0 11px,transparent 12px),
+      radial-gradient(circle at 58px 12px,#555d61 0 8px,transparent 9px),
+      radial-gradient(circle at 80px 20px,#434a4e 0 10px,transparent 11px);
+    background-size:92px 34px;background-color:#2f3438;
+    border-top:3px solid #232729;
+  }
+  .stone{width:120px;margin:0 auto;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+  .flower{position:absolute;pointer-events:none;opacity:.9}
 </style>
 </head>
 <body>
@@ -169,6 +181,24 @@ const SCENE = `
   </g>
 </svg>`;
 
+/* 돌하르방 */
+const HARUBANG = `
+<svg class="stone" viewBox="0 0 120 150" aria-hidden="true" style="margin-top:-30px;position:relative">
+  <ellipse cx="60" cy="144" rx="42" ry="6" fill="rgba(0,0,0,.15)"/>
+  <path d="M24 70 Q22 140 40 142 H80 Q98 140 96 70 Z" fill="#5b6468"/>
+  <path d="M30 66 H90 L96 80 H24 Z" fill="#6b757a"/>
+  <rect x="14" y="14" width="92" height="20" rx="10" fill="#4a5256"/>
+  <path d="M30 14 Q60 -8 90 14 Z" fill="#4a5256"/>
+  <path d="M26 34 H94 Q104 34 100 64 Q96 80 60 80 Q24 80 20 64 Q16 34 26 34Z" fill="#7d878c"/>
+  <ellipse cx="44" cy="52" rx="9" ry="10" fill="#2f3438"/><ellipse cx="76" cy="52" rx="9" ry="10" fill="#2f3438"/>
+  <circle cx="46" cy="50" r="3" fill="#fff"/><circle cx="78" cy="50" r="3" fill="#fff"/>
+  <path d="M54 56 Q60 70 66 56 Q60 60 54 56Z" fill="#59646a"/>
+  <path d="M46 72 Q60 78 74 72" fill="none" stroke="#2f3438" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 98 Q56 112 60 106 Q64 112 86 98 L84 112 Q60 126 36 112Z" fill="#6b757a"/>
+  <circle cx="58" cy="108" r="7" fill="#7d878c"/><circle cx="64" cy="108" r="7" fill="#7d878c"/>
+  <g transform="translate(88 96)"><circle cx="8" cy="12" r="12" fill="#f58a1f"/><path d="M8 0 q3-7 10-6 q-2 7-10 6z" fill="#3f9d4a"/></g>
+</svg>`;
+
 const QUESTIONS = [
   {part:'1부 · 기본 정보', q:'연령대를 선택해 주세요.', type:'single',
    opts:['10대 이하','20대','30대','40대','50대','60대 이상']},
@@ -201,7 +231,7 @@ function render(back){
   const nav = $('#nav');
   let html='';
   if(idx===-1){
-    html = `<section class="screen active ${back?'back':''}"><div class="hero">${SCENE}
+    html = `<section class="screen active ${back?'back':''}"><div class="hero">${SCENE}${HARUBANG}
       <h1>제주 여행, <em>어디가 불편</em>했나요?</h1>
       <p>여행자에게 꼭 필요한 앱을 만들기 위한 설문입니다.<br>총 10문항, 약 3분이면 끝나요.<br>개인을 식별하는 정보는 수집하지 않아요.</p>
       <div class="tags"><span>🌊 3분 소요</span><span>🍊 객관식 위주</span><span>🔒 익명</span></div></div></section>`;
