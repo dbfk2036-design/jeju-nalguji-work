@@ -173,6 +173,15 @@
   .wx.mini .wxfc{width:26px;height:26px;vertical-align:-7px}
   .pushcard .dropi{width:15px;height:18px;vertical-align:-4px}
   
+  .card .one{color:var(--ink);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .glance{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:2px 12px;margin:0 0 10px}
+  .glance div{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:15px;line-height:1.45;border-bottom:2px dashed #E6DFD0}
+  .glance div:last-child{border-bottom:0}
+  .glance i{font-style:normal;font-size:18px;flex:none;width:24px;text-align:center}
+  .glance b{display:block;font-size:13px;color:var(--soft)}
+  .hint2{font-size:13px;color:var(--soft);margin:2px 2px 6px}
+  .fold summary .cnt{margin-left:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;font-size:12.5px;min-width:24px;text-align:center;padding:0 6px}
+  .linkbtn{background:none;border:0;padding:8px 4px;font:inherit;font-size:13px;color:var(--apricot-d);text-decoration:underline;cursor:pointer;min-height:44px}
 </style>
 </head>
 <body>
@@ -432,7 +441,7 @@ function map(el){
     <div class="chips fix"><button class="chip" data-reset>다시 보기</button>${chips}</div>
     ${say('숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!', state.kids?'아이와 걷기 괜찮은 곳만 모았어. 위험한 곳은 뺐어':'비 오는 날엔 동굴·숲·폭포가 제일 좋아','sun',true)}
     <div class="mapbox">${mapSvg(list, shown.map(o=>o.name))}</div>
-    <p class="mapnote">약도야 (실제 위치와 달라). 번호 핀이 아래 카드야. 시간은 어림값이고, 대기 시간 자료는 아직 없어.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이야.':''}</p>
+    <p class="mapnote">약도라 실제 위치와 달라. 번호는 아래 카드야.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이야.':''} <button class="linkbtn" data-toast="시간은 어림값이고, 대기 시간 자료는 아직 없어">시간 안내</button></p>
     ${shown.length ? shown.map((o,i)=>card(o,i+1)).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>조건을 풀고 다시 볼래?</p><button class="btn main" data-reset2>조건 모두 풀기</button></div>`}
     ${list.length>3 ? `<button class="btn sm" data-more style="width:100%">${state.showAll?'3곳만 볼래':`나머지 ${list.length-3}곳도 볼래`}</button>` : ''}
   </div>`;
@@ -445,14 +454,16 @@ function map(el){
     const c=el.querySelector('[data-card="'+CSS.escape(state.sel)+'"]'); if(c) c.scrollIntoView({block:'center'}); });
 }
 const kidTag = o => o.kid==='좋음' ? '<span class="kg">👶 아이와 좋아</span>' : o.kid==='보통' ? '<span class="kg">👶 아이와 보통</span>' : o.kid==='주의' ? '<span class="kw">⚠ 아이와 주의</span>' : '';
+const firstSent = t => { const m = String(t||'').match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(t||''); };
+const restSent  = t => String(t||'').slice(firstSent(t).length).trim();
+const shortPark = t => { const x = String(t||'').split(/ · |\(|\. /)[0].trim(); return x.length>26 ? x.slice(0,26)+'…' : x; };
 function card(o, n){
   const inPlan = state.plan.includes(o.name);
   return `<div class="card ${state.sel===o.name?'sel':''}" data-card="${esc(o.name)}">
     <span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span>${o.group==='after'?'<span class="tag">비 그친 뒤</span>':'<span class="tag">비 오는 날 OK</span>'}
     <h3>${n?`<span class="no">${n}</span>`:''}${esc(o.name)}</h3><p>${esc(o.loc)}</p>
-    <p style="color:var(--ink);margin-top:6px">${esc(o.point)}</p>
-    <div class="meta"><span>🚗 숙소에서 약 ${o.home}분</span><span>⏱ 머무는 시간 약 ${o.mins}분</span>${kidTag(o)}</div>
-    ${o.kidText?`<p style="color:var(--ink)">👶 ${esc(o.kidText)}</p>`:''}
+    <p class="one">${esc(firstSent(o.point))}</p>
+    <div class="meta"><span>🚗 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
     <button class="btn sm main" data-go="place" data-arg="${esc(o.name)}" style="width:100%">${inPlan?'일정에 있어 · 자세히':'자세히 볼래'}</button></div>`;
 }
 
@@ -464,21 +475,24 @@ function place(el, name){
   el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name),'map')}
   <div class="body">
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
-    ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', o.point, o.group==='after'?'sun':'happy')}
+    ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', firstSent(o.point), o.group==='after'?'sun':'happy')}
     <div class="meta" style="margin:-4px 0 10px"><span>🚗 숙소에서 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
-    ${o.kidText?`<div class="lock kid"><b>👶 아이와 갈 때 · ${esc(o.kid)}</b>${esc(o.kidText)}<small>자료와 일반 안내로 정리한 거야. 대기 시간 자료는 아직 없어.</small></div>`:''}
-    <details class="lock fold" open><summary>🔒 알아 두면 좋은 것</summary><ul>
-      ${o.info.map(t=>`<li>${esc(t)}</li>`).join('')}
-      ${o.warn.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+    <div class="glance" aria-label="한눈에">
+      ${o.warn[0]?`<div><i>⚠</i><span><b>먼저 확인</b>${esc(firstSent(o.warn[0]))}</span></div>`:''}
+      ${(o.park&&!/^자세한/.test(o.park))?`<div><i>🅿️</i><span><b>주차</b>${esc(shortPark(o.park))}</span></div>`:''}
+      ${o.kid?`<div><i>👶</i><span><b>아이와</b>${esc(o.kid)}</span></div>`:''}
+    </div>
+    <p class="hint2">더 알고 싶으면 아래 칸을 눌러 펼쳐 봐</p>
+    ${(()=>{ const items = (restSent(o.point)?[restSent(o.point)]:[]).concat(o.info, o.warn); return `<details class="lock fold"><summary>🔒 알아 두면 좋은 것<span class="cnt">${items.length}</span></summary><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`; })()}
+    ${o.kidText?`<details class="lock kid fold"><summary>👶 아이와 갈 때 · ${esc(o.kid)}</summary><p style="margin:0 0 6px;color:var(--ink)">${esc(o.kidText)}</p><small>자료와 일반 안내로 정리한 거야. 대기 시간 자료는 아직 없어.</small></details>`:''}
     ${o.story?`<details class="lock fold soft"><summary>📖 제주 이야기</summary><p style="color:var(--ink);font-size:14.5px;line-height:1.6;margin:0 0 8px">${esc(o.story)}</p></details>`:''}
-    <details class="lock go fold" open><summary>🚗 가는 방법 · 주차</summary><ul>
+    <details class="lock go fold"><summary>🚗 가는 방법 · 주차</summary><ul>
       <li><b>숙소에서</b> 차로 약 ${o.home}분 (애월 숙소로 가정, 대략)</li>
       ${o.addr?`<li><b>주소</b> ${esc(o.addr)}</li>`:''}
       ${o.park?`<li><b>주차</b> ${esc(o.park)}</li>`:''}
       ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
       <div class="mlinks">${mapLinks(o)}</div>
-      <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와</small></details>
-    <details class="lock fold soft"><summary>ℹ️ 자료 안내</summary><p class="tiny" style="margin:0 0 8px">${esc(META.비고)}</p></details>
+      <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와</small></details>    <details class="lock fold soft"><summary>ℹ️ 자료 안내</summary><p class="tiny" style="margin:0 0 8px">${esc(META.비고)}</p></details>
   </div>
   <div class="foot">
     ${inPlan ? `<button class="btn mint" data-go="plan">이미 일정에 있어 · 일정 보러 가기</button>`
