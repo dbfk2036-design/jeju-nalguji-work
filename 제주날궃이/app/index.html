@@ -76,9 +76,9 @@
   .stop .ctl{display:flex;flex-direction:row;gap:8px;width:100%;justify-content:flex-end}
   .stop .ctl button{border:2.5px solid var(--ink);background:#fff;border-radius:12px;width:56px;height:44px;font-size:16px;padding:0}
   .stop .ctl button[disabled]{opacity:.35}
-  .chips.fix{position:sticky;top:0;z-index:5;background:var(--paper);flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 8px;padding:6px 16px;border-bottom:2px solid #EEE7D8;scrollbar-width:none}
+  .chips.fix{background:var(--paper);flex-wrap:wrap;margin:0 0 10px;padding:4px 0 8px;border-bottom:2px solid #EEE7D8}
   .chips.fix::-webkit-scrollbar{display:none}
-  .chips.fix .chip{flex:none;white-space:nowrap;min-height:40px}
+  .chips.fix .chip{flex:none;white-space:nowrap;min-height:40px;padding:6px 11px}
   .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;margin-right:7px;vertical-align:2px}
   .kg,.kw{font-size:12.5px;border-radius:999px;padding:3px 10px;font-weight:700}
   .meta .kg{background:var(--mint)} .meta .kw{background:var(--pink)}
@@ -468,7 +468,7 @@ function place(el, name){
   const o = findItem(name);
   if(!o){ el.innerHTML = lostHtml('그 장소는 못 찾았어','이름이 바뀌었거나 없는 곳이야. 지도에서 다시 골라 볼래?','지도로 가기','map'); return; }
   const inPlan = state.plan.includes(o.name);
-  el.innerHTML = `${bar(esc(o.name),'map')}
+  el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name),'map')}
   <div class="body">
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', o.point, o.group==='after'?'sun':'happy')}
@@ -517,7 +517,7 @@ function plan(el){
   } else {
     after = rows.map((r,i)=>`${i==0?`<p class="gap">🏠 숙소(애월로 가정)에서 약 ${r.leg}분 · ${hhmm(r.start-r.leg)} 출발</p>`:`<p class="gap">🚗 이동 약 ${r.leg}분</p>`}
       <div class="stop"><div class="tm">${hhmm(r.start)}–${hhmm(r.end)}</div>
-        <div class="nm"><b>${esc(r.o.name)}</b><span>머무는 시간 약 ${r.o.mins}분 · ${esc(r.o.loc)}</span>${kidTag(r.o)?`<div class="meta" style="margin:4px 0 0">${kidTag(r.o)}</div>`:''}<div class="mlinks sm">${mapLinks(r.o)}</div></div>
+        <div class="nm"><b>${KIND_ICON[r.o.kind]||''} ${esc(r.o.name)}</b><span>머무는 시간 약 ${r.o.mins}분 · ${esc(r.o.loc)}</span>${kidTag(r.o)?`<div class="meta" style="margin:4px 0 0">${kidTag(r.o)}</div>`:''}<div class="mlinks sm">${mapLinks(r.o)}</div></div>
         <div class="ctl"><button data-up="${i}" aria-label="위로" ${i==0?'disabled':''}>▲</button><button data-down="${i}" aria-label="아래로" ${i==rows.length-1?'disabled':''}>▼</button><button data-del="${i}" aria-label="빼기">✕</button></div></div>`).join('');
   }
   const drive = rows.reduce((a,r)=>a+r.leg,0), longDrive = drive > 120;
@@ -543,7 +543,7 @@ function done(el){
   el.innerHTML = `${bar('오늘은 이렇게 놀자!')}
   <div class="body done">
     ${say('우비 챙겼지? 비 오는 날엔 비 오는 대로 즐겨 보자','우비 수령은 아직 준비 중이라 직접 챙겨 가자. 폭우 특보 땐 가기 전에 꼭 확인!','happy')}
-    <div class="sum">${rows.map(r=>`<div style="flex-wrap:wrap"><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.name)} · 약 ${r.o.mins}분</span><div class="mlinks sm" style="width:100%;margin:0">${mapLinks(r.o)}</div></div>`).join('')}</div>
+    <div class="sum">${rows.map(r=>`<div style="flex-wrap:wrap"><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${KIND_ICON[r.o.kind]||''} ${esc(r.o.name)} · 약 ${r.o.mins}분</span><div class="mlinks sm" style="width:100%;margin:0">${mapLinks(r.o)}</div></div>`).join('')}</div>
     <p class="tiny">${hhmm(rows[0].start-rows[0].leg)}쯤 숙소에서 출발해. 이동·머무는 시간은 대략이고 시연용이야. 길 안내는 위 지도 앱 버튼으로 해 줘. 대기 시간 자료는 아직 없어.</p>
   </div>
   <div class="foot"><a class="btn main" style="display:block;text-align:center;text-decoration:none" href="${LINKS.카카오}${encodeURIComponent(rows[0].o.q)}" target="_blank" rel="noopener">첫 곳(${esc(rows[0].o.name)}) 지도 열기</a><button class="btn" data-go="home">처음으로</button></div>`;
@@ -601,7 +601,7 @@ function local(el){
     <div class="lock soft"><b>솔직하게 말할게</b> · 제주 사람이 직접 쓴 추천 글은 1건만 찾았어. 나머지는 도민이 자주 간다는 게 아니라, 비 오는 날 좋다고 여러 글에서 겹쳐 나온 실내 곳이야. 시간·요금은 꼭 확인해.</div>
     ${LOCAL.map((o,i)=>`<div class="card">
       <div class="meta" style="margin:0 0 6px"><span class="tag l">${esc(o.tag)}</span></div>
-      <p style="font-weight:800;font-size:16px">${esc(o.name)}</p>
+      <p style="font-weight:800;font-size:16px">${KIND_ICON[(findItem(o.name)||{}).kind]||''} ${esc(o.name)}</p>
       <p style="margin-top:6px">${esc(o.why)}</p>
       <ul style="margin:8px 0 0 18px;padding:0;font-size:13.5px">${o.info.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       ${o.warn.length?`<div class="lock" style="margin:10px 0 6px">⚠ ${o.warn.map(esc).join('<br>⚠ ')}</div>`:''}
