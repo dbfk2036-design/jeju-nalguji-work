@@ -3,103 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제주 여행 도우미 앱 — 메뉴 구조도</title>
+<title>제주 여행 도우미 앱 — 메뉴 구조도 (A안·B안 비교)</title>
 <style>
-  :root{--sea:#0e7c86;--sea-d:#0a5a63;--basalt:#2f3438;--tang:#f58a1f;--sand:#fbf6ea;--line:#e6dcc6;--muted:#6b6f73;--sos:#d9484a}
+  :root{--sea:#0e7c86;--sea-d:#0a5a63;--basalt:#2f3438;--tang:#f58a1f;--sand:#fbf6ea;--line:#e6dcc6;--muted:#6b6f73;--sos:#d9484a;--gray:#9aa0a4}
   *{box-sizing:border-box}
   body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--basalt);background:var(--sand);line-height:1.6}
   header{background:linear-gradient(135deg,var(--sea),var(--sea-d));color:#fff;padding:34px 20px;text-align:center}
   header h1{margin:0 0 6px;font-size:clamp(22px,4.5vw,30px)}
   header p{margin:0;opacity:.9;font-size:14px}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 16px 60px}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 16px 60px}
   .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0;font-size:14px}
   .legend span{display:flex;align-items:center;gap:8px}
   .sw{width:34px;height:18px;border-radius:5px;border:2px solid var(--sea);background:#fff}
-  .sw.d{border-style:dashed;border-color:#9aa0a4}
-  /* 앱 화면 틀 */
-  .app{background:#fff;border:2px solid var(--basalt);border-radius:28px;padding:18px 14px 0;margin:10px 0 0;position:relative;overflow:hidden}
-  .app .top{text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px}
-  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  .col{position:relative;padding-top:10px}
-  .col h2{margin:0 0 4px;font-size:16px;text-align:center}
-  .col .for{font-size:12px;color:var(--muted);text-align:center;margin:0 0 10px;min-height:34px}
-  .col::before{content:"";position:absolute;left:50%;top:76px;bottom:0;border-left:2px solid var(--line)}
-  .card{position:relative;background:#fff;border:2px solid var(--sea);border-radius:12px;padding:9px 10px;margin:0 0 12px;font-size:13px;z-index:1}
-  .card b{display:block;font-size:14px;margin-bottom:2px}
+  .sw.d{border-style:dashed;border-color:var(--gray)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  @media (max-width:1100px){.pair{grid-template-columns:1fr}}
+  .panel{container-type:inline-size;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .panel>h2{margin:0 0 2px;font-size:19px}
+  .panel>.shape{margin:0 0 12px;font-size:13px;color:var(--muted)}
+  /* A안: 앱 화면 + 하단 탭 */
+  .app{background:#fff;border:2px solid var(--basalt);border-radius:28px;padding:16px 12px 0;position:relative;overflow:hidden}
+  .app .top{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @container (max-width:640px){.cols{grid-template-columns:repeat(2,1fr)}}
+  .col{position:relative;padding-top:6px}
+  .col h3{margin:0 0 2px;font-size:15px;text-align:center}
+  .col .for{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 8px;min-height:32px}
+  .col::before{content:"";position:absolute;left:50%;top:66px;bottom:0;border-left:2px solid var(--line)}
+  .card{position:relative;background:#fff;border:2px solid var(--sea);border-radius:12px;padding:8px 9px;margin:0 0 10px;font-size:12.5px;z-index:1}
+  .card b{display:block;font-size:13.5px;margin-bottom:2px}
   .card small{color:var(--muted);display:block;line-height:1.4}
-  .card.d{border-style:dashed;border-color:#9aa0a4;background:#fafafa}
+  .card.d{border-style:dashed;border-color:var(--gray);background:#fafafa}
   .card .no{float:right;font-size:11px;color:#fff;background:var(--sea);border-radius:99px;padding:0 7px}
-  .card.d .no{background:#9aa0a4}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--basalt);margin:6px -14px 0;background:#f3efe3}
-  .tabbar div{padding:12px 4px;text-align:center;font-weight:700;font-size:14px}
+  .card.d .no{background:var(--gray)}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--basalt);margin:4px -12px 0;background:#f3efe3}
+  .tabbar div{padding:11px 4px;text-align:center;font-weight:700;font-size:13.5px}
   .tabbar div+div{border-left:1px solid var(--line)}
-  .sos{position:absolute;right:16px;bottom:62px;background:var(--sos);color:#fff;border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,.25);z-index:3}
-  .sosnote{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)}
-  .sosnote b{color:var(--sos)}
-  .why{background:#fff;border:1px solid var(--line);border-left:5px solid var(--tang);border-radius:12px;padding:14px 18px;margin:26px 0 0}
-  .why h3{margin:0 0 6px;font-size:16px}
-  .why p{margin:0 0 4px;font-size:14.5px}
+  .sos{display:inline-block;background:var(--sos);color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13.5px;box-shadow:0 3px 8px rgba(0,0,0,.25);margin:4px 0 10px}
+  .sosrow{text-align:right}
+  .note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+  .note b{color:var(--sos)}
+  /* B안: 마인드맵 */
+  .mm{background:#fff;border:2px solid var(--basalt);border-radius:18px;padding:6px}
+  .mm svg{width:100%;height:auto;display:block}
+  .mm text{font-family:inherit}
+  /* 설명 */
+  .why{background:#fff;border:1px solid var(--line);border-left:5px solid var(--tang);border-radius:12px;padding:12px 16px;margin:16px 0 0}
+  .why h3{margin:0 0 6px;font-size:15px}
+  .why p{margin:0 0 4px;font-size:14px}
+  /* 비교 */
+  .cmp{margin:28px 0 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .cmp h2{margin:0 0 10px;font-size:19px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;text-align:left}
+  th{background:#eef7f7}
+  td.k{background:#f4f1e8;font-weight:700;white-space:nowrap;width:90px}
+  .pro{color:#1f7a45}.con{color:#b5472f}
+  .pick{margin-top:12px;padding:12px 14px;background:#fff4e3;border-radius:10px;font-size:14.5px}
   .foot{font-size:12.5px;color:var(--muted);margin-top:14px}
-  @media (max-width:720px){.cols{grid-template-columns:repeat(2,1fr)}.sos{position:static;display:inline-block;margin:8px 0}}
 </style>
 </head>
 <body>
 <header>
   <h1>제주 여행 도우미 앱 — 메뉴 구조도</h1>
-  <p>하단 탭 4개 + 어디서든 누르는 긴급 버튼 · 기능 번호는 docs/기능후보.md 기준</p>
+  <p>같은 '꼭 필요' 기능을 서로 다른 구성·그림으로 정리한 A안과 B안 · 기능 번호는 docs/기능후보.md 기준</p>
 </header>
 <div class="wrap">
 
   <div class="legend">
     <span><i class="sw"></i> 꼭 필요 (실선)</span>
     <span><i class="sw d"></i> 있으면 좋음 (점선)</span>
-    <span style="color:var(--sos)">● 긴급 버튼: 모든 화면 공통</span>
+    <span style="color:var(--sos)">● 긴급 도움(3번)은 두 안 모두 모든 화면 공통</span>
   </div>
 
-  <div class="app">
-    <div class="top">▼ 앱 화면 (스마트폰) — 탭마다 들어 있는 기능</div>
-    <div class="cols">
+  <div class="pair">
 
-      <div class="col">
-        <h2>🏠 오늘</h2>
-        <p class="for">아침·이동 중에 열어 "지금 뭐 하지?"를 해결</p>
-        <div class="card"><span class="no">2</span><b>날씨 맞춤 대체 코스</b><small>비·바람 예보면 실내·대체 코스를 먼저 제안</small></div>
-        <div class="card"><span class="no">1</span><b>식당·카페 한눈 카드</b><small>대기 인원 · 오늘 휴무/브레이크타임 · 예약 링크</small></div>
-        <div class="card d"><span class="no">5</span><b>도착지 주차 안내</b><small>주차장 위치와 혼잡도</small></div>
+    <!-- ================= A안 ================= -->
+    <section class="panel">
+      <h2>A안 · 하루 흐름 기준 하단 탭</h2>
+      <p class="shape">그림 모양: 앱 화면 + 카드 (실제 화면에 가깝게)</p>
+      <div class="app">
+        <div class="top">▼ 스마트폰 화면 — 탭마다 들어 있는 기능</div>
+        <div class="sosrow"><span class="sos">🆘 긴급 도움 (3)</span></div>
+        <div class="cols">
+          <div class="col">
+            <h3>🏠 오늘</h3>
+            <p class="for">아침·이동 중 "지금 뭐 하지?"</p>
+            <div class="card"><span class="no">2</span><b>날씨 맞춤 대체 코스</b><small>비·바람 예보면 실내·대체 코스 제안</small></div>
+            <div class="card"><span class="no">1</span><b>식당·카페 한눈 카드</b><small>대기 인원 · 휴무 · 예약 링크</small></div>
+            <div class="card d"><span class="no">5</span><b>도착지 주차 안내</b><small>주차장 위치·혼잡도</small></div>
+          </div>
+          <div class="col">
+            <h3>🗓 일정</h3>
+            <p class="for">전날 밤 숙소에서 동선 짜기</p>
+            <div class="card"><span class="no">4</span><b>이동 시간 기반 동선 정렬</b><small>이동 시간 순 자동 정렬</small></div>
+            <div class="card d"><span class="no">9</span><b>가족용 코스 난이도·시설</b><small>난이도 · 수유실 · 유모차</small></div>
+          </div>
+          <div class="col">
+            <h3>🗺 탐색</h3>
+            <p class="for">흩어진 정보를 한 지도에서</p>
+            <div class="card"><span class="no">6</span><b>통합 장소 검색 지도</b><small>관광지·맛집 한곳에서</small></div>
+            <div class="card"><span class="no">7</span><b>최종 확인일·신뢰 표시</b><small>확인 날짜, 광고성 후기 구분</small></div>
+            <div class="card d"><span class="no">10</span><b>1인 친화·가격 필터</b><small>1인 가능 · 가격 표시</small></div>
+          </div>
+          <div class="col">
+            <h3>⚙ 더보기</h3>
+            <p class="for">처음 한 번 설정</p>
+            <div class="card d"><span class="no">8</span><b>한·영 화면 + 통역</b><small>언어 전환, 통역 도우미</small></div>
+          </div>
+        </div>
+        <div class="tabbar"><div>오늘</div><div>일정</div><div>탐색</div><div>더보기</div></div>
       </div>
-
-      <div class="col">
-        <h2>🗓 일정</h2>
-        <p class="for">전날 밤 숙소에서 하루 동선을 짬</p>
-        <div class="card"><span class="no">4</span><b>이동 시간 기반 동선 정렬</b><small>담은 장소를 이동 시간 순으로 자동 정렬</small></div>
-        <div class="card d"><span class="no">9</span><b>가족용 코스 난이도·시설</b><small>걷는 난이도 · 화장실·수유실 · 유모차</small></div>
+      <div class="why">
+        <h3>왜 이렇게 구성했나요</h3>
+        <p>가장 큰 두 그룹(20대 연인·친구 36%, 가족 28%)이 하루 중 가장 자주 고민하는 "지금 뭘 하지"를 첫 화면 <b>오늘</b>에 모았습니다.</p>
+        <p>전날 밤 짜기 → 아침 확인 → 이동 중 찾기라는 하루 순서를 <b>일정·오늘·탐색</b> 탭에 그대로 대응시켰습니다.</p>
+        <p>긴급 버튼은 비상 불안이 모든 그룹에 있어(가족 43%, 모임 57%) 어느 화면에서나 보이게 했습니다.</p>
       </div>
+    </section>
 
-      <div class="col">
-        <h2>🗺 탐색</h2>
-        <p class="for">흩어진 정보를 한 지도에서 찾고 믿고 고름</p>
-        <div class="card"><span class="no">6</span><b>통합 장소 검색 지도</b><small>관광지·맛집을 한곳에서, 숙소 주변 보기</small></div>
-        <div class="card"><span class="no">7</span><b>최종 확인일·신뢰 표시</b><small>정보마다 확인 날짜, 광고성 후기 구분</small></div>
-        <div class="card d"><span class="no">10</span><b>1인 친화·가격 필터</b><small>1인 가능 · 메뉴 가격 있는 곳만</small></div>
+    <!-- ================= B안 ================= -->
+    <section class="panel">
+      <h2>B안 · 지도 한 장이 곧 홈</h2>
+      <p class="shape">그림 모양: 마인드맵 (지도를 중심으로 기능이 뻗어 나감)</p>
+      <div class="mm">
+        <svg viewBox="0 0 640 560" role="img" aria-label="지도 홈을 중심으로 한 마인드맵">
+          <defs>
+            <style>
+              .ln{stroke:#0e7c86;stroke-width:2.5;fill:none}
+              .ln.d{stroke:#9aa0a4;stroke-dasharray:6 5;stroke-width:2}
+              .br{fill:#e6f3f4;stroke:#0e7c86;stroke-width:2}
+              .lf{fill:#fff;stroke:#0e7c86;stroke-width:2}
+              .lf.d{fill:#fafafa;stroke:#9aa0a4;stroke-dasharray:6 5}
+              .tt{font-size:14px;font-weight:700;fill:#2f3438;text-anchor:middle}
+              .ts{font-size:12.5px;fill:#2f3438;text-anchor:middle}
+              .tm{font-size:11px;fill:#6b6f73;text-anchor:middle}
+            </style>
+          </defs>
+          <!-- 중심 → 가지 -->
+          <path class="ln" d="M320 300 L235 150"/><path class="ln" d="M320 300 L405 150"/>
+          <path class="ln" d="M320 300 L235 450"/><path class="ln" d="M320 300 L405 450"/>
+          <!-- 가지 → 잎 -->
+          <path class="ln" d="M180 150 L155 70"/><path class="ln" d="M180 150 L155 150"/><path class="ln d" d="M180 150 L155 230"/>
+          <path class="ln" d="M460 150 L485 70"/><path class="ln d" d="M460 150 L485 150"/><path class="ln d" d="M460 150 L485 230"/>
+          <path class="ln" d="M180 450 L155 410"/><path class="ln" d="M180 450 L155 490"/>
+          <path class="ln" d="M460 450 L485 410"/><path class="ln d" d="M460 450 L485 490"/>
+          <!-- 중심 -->
+          <circle cx="320" cy="300" r="56" fill="#0e7c86"/>
+          <text x="320" y="296" class="tt" fill="#fff" style="fill:#fff">🗺 지도 홈</text>
+          <text x="320" y="316" class="tm" style="fill:#e6f3f4">앱 첫 화면</text>
+          <!-- 가지 -->
+          <rect class="br" x="180" y="133" width="110" height="34" rx="17"/><text class="tt" x="235" y="155">🔍 찾기</text>
+          <rect class="br" x="350" y="133" width="110" height="34" rx="17"/><text class="tt" x="405" y="155">📍 장소 보기</text>
+          <rect class="br" x="180" y="433" width="110" height="34" rx="17"/><text class="tt" x="235" y="455">🗓 하루 짜기</text>
+          <rect class="br" x="350" y="433" width="110" height="34" rx="17"/><text class="tt" x="405" y="455">🛟 안전·설정</text>
+          <!-- 잎: 찾기 -->
+          <rect class="lf" x="5" y="48" width="150" height="44" rx="10"/><text class="ts" x="80" y="67">통합 장소 검색 지도</text><text class="tm" x="80" y="82">⑥ 꼭 필요</text>
+          <rect class="lf" x="5" y="128" width="150" height="44" rx="10"/><text class="ts" x="80" y="147">최종 확인일·신뢰 표시</text><text class="tm" x="80" y="162">⑦ 꼭 필요</text>
+          <rect class="lf d" x="5" y="208" width="150" height="44" rx="10"/><text class="ts" x="80" y="227">1인 친화·가격 필터</text><text class="tm" x="80" y="242">⑩ 있으면 좋음</text>
+          <!-- 잎: 장소 보기 -->
+          <rect class="lf" x="485" y="48" width="150" height="44" rx="10"/><text class="ts" x="560" y="67">식당·카페 한눈 카드</text><text class="tm" x="560" y="82">① 꼭 필요</text>
+          <rect class="lf d" x="485" y="128" width="150" height="44" rx="10"/><text class="ts" x="560" y="147">도착지 주차 안내</text><text class="tm" x="560" y="162">⑤ 있으면 좋음</text>
+          <rect class="lf d" x="485" y="208" width="150" height="44" rx="10"/><text class="ts" x="560" y="227">가족용 난이도·시설</text><text class="tm" x="560" y="242">⑨ 있으면 좋음</text>
+          <!-- 잎: 하루 짜기 -->
+          <rect class="lf" x="5" y="388" width="150" height="44" rx="10"/><text class="ts" x="80" y="407">이동 시간 동선 정렬</text><text class="tm" x="80" y="422">④ 꼭 필요</text>
+          <rect class="lf" x="5" y="468" width="150" height="44" rx="10"/><text class="ts" x="80" y="487">날씨 맞춤 대체 코스</text><text class="tm" x="80" y="502">② 꼭 필요</text>
+          <!-- 잎: 안전·설정 -->
+          <rect class="lf" x="485" y="388" width="150" height="44" rx="10" style="stroke:#d9484a"/><text class="ts" x="560" y="407">긴급 도움 버튼</text><text class="tm" x="560" y="422">③ 꼭 필요 · 항상 표시</text>
+          <rect class="lf d" x="485" y="468" width="150" height="44" rx="10"/><text class="ts" x="560" y="487">한·영 화면 + 통역</text><text class="tm" x="560" y="502">⑧ 있으면 좋음</text>
+        </svg>
       </div>
-
-      <div class="col">
-        <h2>⚙ 더보기</h2>
-        <p class="for">처음 한 번 설정하고 잘 안 열어 봄</p>
-        <div class="card d"><span class="no">8</span><b>한국어·영어 화면 + 통역</b><small>언어 전환, 통역 도우미</small></div>
+      <div class="why">
+        <h3>왜 이렇게 구성했나요</h3>
+        <p>"정보가 여러 앱에 흩어져 있다"는 불만이 모든 그룹에 있어, 탭을 옮겨 다니지 않고 <b>지도 한 화면</b>에서 찾기·장소 보기·일정을 모두 시작하게 했습니다.</p>
+        <p>식당 대기, 주차, 난이도처럼 장소에 붙는 정보는 지도에서 장소를 누르면 한 번에 보이도록 <b>장소 보기</b> 가지로 모았습니다.</p>
+        <p>긴급 버튼은 A안과 같이 항상 떠 있고, 통역·언어 같은 설정은 가장 바깥 가지로 보냈습니다.</p>
       </div>
-
-    </div>
-    <div class="sos">🆘 긴급 도움 <span style="font-weight:400">(3번)</span></div>
-    <div class="tabbar"><div>오늘</div><div>일정</div><div>탐색</div><div>더보기</div></div>
+    </section>
   </div>
-  <p class="sosnote"><b>긴급 도움(3번, 꼭 필요)</b>은 탭이 아니라 모든 화면 오른쪽 아래에 떠 있는 버튼입니다. 위치 기준 병원·경찰·렌터카 긴급출동에 원터치 전화.</p>
 
-  <div class="why">
-    <h3>왜 이렇게 구성했나요</h3>
-    <p>가장 큰 두 그룹인 20대 연인·친구(36%)와 가족(28%)이 "지금 뭘 하지, 어디로 가지"를 하루 중 가장 자주 고민하므로, 첫 화면 <b>오늘</b>에 날씨 대체 코스와 식당 대기 정보를 둬 한 번에 판단하게 했습니다.</p>
-    <p>하루 일과 순서(전날 밤 짜기 → 아침 확인 → 이동 중 찾기)를 <b>일정·오늘·탐색</b> 탭에 그대로 대응시켰고, 비상 시 도움받을 곳을 모른다는 불안이 모든 그룹에 있어(가족 43%, 모임 57%) 긴급 버튼은 어느 화면에서나 누르게 했습니다.</p>
-    <p>점선 기능(주차·가족 난이도·1인 필터·통역)은 특정 그룹 중심이라 기능 수를 줄이기 위해 나중에 넣고, 통역·언어는 처음 한 번만 쓰므로 <b>더보기</b>로 보냈습니다.</p>
+  <!-- ================= 비교 ================= -->
+  <div class="cmp">
+    <h2>두 구성 비교</h2>
+    <table>
+      <tr><th></th><th>A안 · 하단 탭 (하루 흐름)</th><th>B안 · 지도 중심 (마인드맵)</th></tr>
+      <tr><td class="k">장점</td>
+        <td class="pro">• 일반 앱과 비슷해 처음 써도 익숙함(50대 모임 그룹도 이해하기 쉬움)<br>• 하루 일과 순서와 탭이 맞아 "언제 무엇을 열지"가 분명함<br>• 일정·날씨처럼 장소가 아닌 기능도 제자리가 있음<br>• 기능이 늘어도 탭 안에 카드로 추가하면 됨</td>
+        <td class="pro">• 정보를 한곳에 모으는 인사이트(I5)를 가장 직접적으로 해결<br>• 장소를 누르면 대기·주차·난이도·신뢰 정보가 한 번에 보임<br>• 화면 이동이 적어 운전 중·이동 중에도 조작이 단순함<br>• 첫 화면이 곧 핵심 기능이라 앱 소개가 쉬움</td></tr>
+      <tr><td class="k">단점</td>
+        <td class="con">• 같은 장소의 정보가 오늘·탐색·일정에 나뉘어 "흩어진 정보" 불만이 앱 안에서 재현될 수 있음<br>• 탭이 4개로 고정돼 기능이 많아지면 더보기가 비대해짐<br>• 첫 화면(오늘)에 카드가 몰리면 복잡해질 수 있음</td>
+        <td class="con">• 일정 짜기·날씨 대체 코스처럼 장소가 아닌 기능이 묻히기 쉬움<br>• 지도 위에 표시할 것이 많아지면 화면이 복잡해짐<br>• 지도 조작에 익숙하지 않은 사용자는 처음에 헤맬 수 있음<br>• 실시간 데이터(대기·혼잡도)가 부실하면 지도 홈이 비어 보임</td></tr>
+      <tr><td class="k">잘 맞는 페르소나</td>
+        <td>이서윤(20대 연인·친구), 박정훈(가족), 김영수(모임) — 계획을 세워 움직이는 사람</td>
+        <td>최민지(혼자) — 숙소 주변을 한눈에 보고 즉흥적으로 다니는 사람</td></tr>
+    </table>
+    <div class="pick"><b>추천:</b> 두 핵심 그룹(20대 연인·친구, 가족)이 일정과 날씨를 자주 고민하므로 <b>A안의 탭 구조</b>를 기본으로 하되, 흩어진 정보를 줄이기 위해 <b>탐색 탭을 B안처럼 "장소를 누르면 모든 정보가 한 번에 보이는 지도"</b>로 만드는 절충을 권합니다.</div>
   </div>
   <p class="foot">'꼭 필요' = docs/기능후보.md의 먼저·다음(1·2·3·4·6·7번), '있으면 좋음' = 나중(5·8·9·10번). 근거 응답 50개는 시연용 가상 데이터입니다.</p>
 </div>
