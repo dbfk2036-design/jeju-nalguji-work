@@ -6,20 +6,20 @@
 <title>제주 여행 도우미 앱 — 메뉴 구조도 (A안·B안 비교)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;700&display=swap">
 <style>
-  :root{--sea:#E8913A;--sea-d:#B8641A;--basalt:#1C2226;--tang:#f58a1f;--sand:#EEF0EC;--line:#D5DAD6;--muted:#4A555A;--sos:#d9484a;--gray:#9aa0a4}
+  :root{--sea:#E8913A;--sea-d:#B8641A;--basalt:#1C2226;--tang:#f58a1f;--sand:#1C2226;--line:#D5DAD6;--muted:#4A555A;--sos:#d9484a;--gray:#9aa0a4}
   *{box-sizing:border-box}
   body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--basalt);background:var(--sand);line-height:1.6}
   header{background:linear-gradient(135deg,#1C2226,#2A3338);color:#EEF0EC;padding:34px 20px 30px;text-align:center;border-bottom:6px solid var(--sea)}
   header h1{font-family:"Gowun Batang",Batang,Georgia,serif;margin:0 0 6px;font-size:clamp(22px,4.5vw,30px)}
   header p{margin:0;opacity:.9;font-size:14px}
   .wrap{max-width:1360px;margin:0 auto;padding:0 16px 60px}
-  .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0;font-size:14px}
+  .legend{color:#EEF0EC;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0;font-size:14px}
   .legend span{display:flex;align-items:center;gap:8px}
-  .sw{width:34px;height:18px;border-radius:5px;border:2px solid var(--sea);background:#fff}
+  .sw{width:34px;height:18px;border-radius:5px;border:2px solid var(--sea);background:#2A3338}
   .sw.d{border-style:dashed;border-color:var(--gray)}
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
   @media (max-width:1100px){.pair{grid-template-columns:1fr}}
-  .panel{container-type:inline-size;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .panel{container-type:inline-size;background:#EEF0EC;border:1px solid #2A3338;border-radius:18px;padding:16px}
   .panel>h2{font-family:"Gowun Batang",Batang,Georgia,serif;margin:0 0 2px;font-size:19px}
   .panel>.shape{margin:0 0 12px;font-size:13px;color:var(--muted)}
   /* A안: 앱 화면 + 하단 탭 */
@@ -28,9 +28,9 @@
   .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   @container (max-width:640px){.cols{grid-template-columns:repeat(2,1fr)}}
   .col{position:relative;padding-top:6px}
-  .col h3{margin:0 0 2px;font-size:15px;text-align:center}
+  .col h3{margin:0 0 2px;font-size:15px;text-align:center;color:#2A6F68}
   .col .for{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 8px;min-height:32px}
-  .col::before{content:"";position:absolute;left:50%;top:66px;bottom:0;border-left:2px solid var(--line)}
+  .col::before{content:"";position:absolute;left:50%;top:66px;bottom:0;border-left:2px solid #6FB3AA}
   .card{position:relative;background:#fff;border:2px solid var(--sea);border-radius:12px;padding:8px 9px;margin:0 0 10px;font-size:12.5px;z-index:1}
   .card b{display:block;font-size:13.5px;margin-bottom:2px}
   .card small{color:var(--muted);display:block;line-height:1.4}
@@ -57,11 +57,11 @@
   .cmp h2{font-family:"Gowun Batang",Batang,Georgia,serif;margin:0 0 10px;font-size:19px}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;text-align:left}
-  th{background:#1C2226;color:#EEF0EC}
+  th{background:#1C2226;color:#EEF0EC;border-bottom:3px solid #6FB3AA}
   td.k{background:#f4f1e8;font-weight:700;white-space:nowrap;width:90px}
   .pro{color:#1f7a45}.con{color:#b5472f}
   .pick{margin-top:12px;padding:12px 14px;background:#FDF0E1;border-radius:10px;font-size:14.5px}
-  .foot{font-size:12.5px;color:var(--muted);margin-top:14px}
+  .foot{font-size:12.5px;color:#B9C4C6;margin-top:14px}
 </style>
 </head>
 <body>
@@ -133,7 +133,7 @@
             <style>
               .ln{stroke:#E8913A;stroke-width:2.5;fill:none}
               .ln.d{stroke:#9aa0a4;stroke-dasharray:6 5;stroke-width:2}
-              .br{fill:#FDF0E1;stroke:#E8913A;stroke-width:2}
+              .br{fill:#DCEEEB;stroke:#6FB3AA;stroke-width:2.5}
               .lf{fill:#fff;stroke:#E8913A;stroke-width:2}
               .lf.d{fill:#fafafa;stroke:#9aa0a4;stroke-dasharray:6 5}
               .tt{font-size:14px;font-weight:700;fill:#1C2226;text-anchor:middle}
