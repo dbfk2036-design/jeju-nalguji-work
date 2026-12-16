@@ -72,8 +72,17 @@
   .stop{display:flex;gap:10px;align-items:flex-start;border:3px solid var(--ink);border-radius:16px;padding:10px;background:#fff;margin-bottom:6px}
   .stop .tm{font-weight:700;font-size:13px;min-width:78px;color:var(--apricot-d)}
   .stop .nm{flex:1}.stop .nm b{display:block;font-size:15px}.stop .nm span{font-size:12.5px;color:var(--soft)}
-  .stop .ctl{display:flex;flex-direction:column;gap:4px}
-  .stop .ctl button{border:2px solid var(--ink);background:#fff;border-radius:8px;width:30px;height:26px;font-size:12px;padding:0}
+  .stop{flex-wrap:wrap}
+  .stop .ctl{display:flex;flex-direction:row;gap:8px;width:100%;justify-content:flex-end}
+  .stop .ctl button{border:2.5px solid var(--ink);background:#fff;border-radius:12px;width:56px;height:44px;font-size:16px;padding:0}
+  .stop .ctl button[disabled]{opacity:.35}
+  .chips.fix{position:sticky;top:0;z-index:5;background:var(--paper);flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 8px;padding:6px 16px;border-bottom:2px solid #EEE7D8;scrollbar-width:none}
+  .chips.fix::-webkit-scrollbar{display:none}
+  .chips.fix .chip{flex:none;white-space:nowrap;min-height:40px}
+  .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;margin-right:7px;vertical-align:2px}
+  .kg,.kw{font-size:12.5px;border-radius:999px;padding:3px 10px;font-weight:700}
+  .meta .kg{background:var(--mint)} .meta .kw{background:var(--pink)}
+  .lock.kid{background:var(--pink)}
   .gap{font-size:12px;color:var(--soft);text-align:center;margin:0 0 6px}
   .col2{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}
   .before{background:#F3EFE6;border:3px dashed #8c969a;border-radius:16px;padding:10px 13px;font-size:13.5px;color:#5b676b;margin-bottom:8px}
@@ -94,8 +103,9 @@
   .pushcard .mini{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
   .pushcard .mini i{font-style:normal;font-size:11.5px;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--apricot)}
   .hint{margin:14px 0 0;font-size:12.5px;color:var(--soft);text-align:center}
-  .toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
+  .toast{position:absolute;left:16px;right:16px;top:64px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:none}
+  .toast{transform:translateY(-8px)}
   .empty{text-align:center;padding:20px 10px}
   .empty svg{width:96px;height:80px}
   .done h1{font-size:23px;margin:4px 0 8px}
@@ -118,7 +128,7 @@
 <div class="side">
   <h1>날궂이 제주 · 앱 시안</h1>
   <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이에요. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져요.</p>
-  <p class="demo">시연용이에요. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(폭포·동굴·숲·계곡 15곳)과 <b>oreums.json</b>(오름 6곳, 비 그친 뒤)이에요.</p>
+  <p class="demo">시연용이에요. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(폭포·동굴·숲·계곡 15곳)과 <b>oreums.json</b>(오름 6곳, 비 그친 뒤)이에요. 숙소는 애월로 가정했고, 숙소·장소 사이 이동 시간은 어림값이에요.</p>
   <p>
     <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="settings">설정</button>
   </p>
@@ -150,7 +160,7 @@ const nums = v => (String(v).match(/\d+/g) || []).map(Number);
 const lo = v => Math.min(...nums(v)), hi = v => Math.max(...nums(v));
 const pad = n => String(n).padStart(2,'0');
 const hhmm = m => pad(Math.floor(m/60)%24) + ':' + pad(m%60);
-const state = { plan: [], filters: new Set(), after: false, showAll: false, sel: null, localMode: false,
+const state = { plan: [], filters: new Set(), kids: false, after: false, showAll: false, sel: null, localMode: false,
                 settings: { alarm: true, from: '07:00', who: 'kids' } };
 try { const s = JSON.parse(localStorage.getItem('nalguji-settings')||'null'); if (s) state.settings = Object.assign(state.settings, s); } catch(e){}
 function saveSettings(){ try{ localStorage.setItem('nalguji-settings', JSON.stringify(state.settings)); }catch(e){} }
@@ -197,7 +207,7 @@ document.addEventListener('click', e => {
 function push(el){
   el.innerHTML = `<div class="lockscr">
     <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>
-    <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 오늘 코스 3개 짜 놨어</b><span>비 오는 날 더 좋은 코스야, 눌러 봐 🌧</span>
+    <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 🌧</span>
       <div class="mini">${recommend().slice(0,3).map(o=>`<i>${esc(o.name)}</i>`).join('')}</div></div></button>
     <p class="hint">알림을 눌러 봐요 (하루 1회만 와요)</p>
   </div>`;
@@ -227,13 +237,15 @@ const mapLinks = (o, cls='mlink') => `<a class="${cls}" href="${LINKS.카카오}
 function buildItems(P, O){
   LINKS = P.지도링크 || LINKS;
   const rain = (P.장소||[]).map(p => ({ name:p.이름, kind:p.종류, loc:p.위치, point:p.비오는날_포인트, info:p.정보||[], warn:p.주의||[], mins:p.머무는_분||60, order:p.순서||99, group:'rain',
-    addr:p.주소||'', park:p.주차||'', how:p.가는방법||[], q:p.지도검색어||p.이름 }));
+    addr:p.주소||'', park:p.주차||'', how:p.가는방법||[], q:p.지도검색어||p.이름,
+    home:p.애월에서_분||60, kid:p.아이_등급||'', kidText:p.아이와||'' }));
   const after = (O.오름||[]).map(o => ({ name:o.이름, kind:'오름', loc:o.위치,
     point:'비 오는 날 오르는 곳은 아니에요. 비가 그치고 길이 마른 뒤에 걸어요.',
     info:[`해발 ${o.해발고도_m}m` + (o.주변지면_기준높이_m?` (주변 땅에서 약 ${o.주변지면_기준높이_m}m 높이)`:''), `정상까지 ${o.정상까지_분}분 · 왕복 ${o.왕복_분}분`, `추천 계절: ${o.추천계절}`],
     warn:['비 온 뒤엔 흙길이 미끄러울 수 있어요 (일반 안내)'].concat(o.탐방안내?[o.탐방안내]:[]),
     story:o.얽힌이야기, mins:hi(o.왕복_분), order:100+lo(o.정상까지_분), group:'after',
-    addr:o.위치, park:'주차 정보는 지도 앱에서 확인해 주세요', how:['렌터카: 내비에 \'' + o.이름 + '\'을 입력해요','버스: 지도 앱 길찾기에서 확인해요'], q:o.이름 }));
+    addr:o.위치, park:'주차 정보는 지도 앱에서 확인해 주세요', how:['렌터카: 내비에 \'' + o.이름 + '\'을 입력해요','버스: 지도 앱 길찾기에서 확인해요'], q:o.이름,
+    home:OREUM_HOME[o.이름]||60, kid:'', kidText:'' }));
   ITEMS = rain.concat(after);
 }
 const findItem = n => ITEMS.find(x => x.name === n);
@@ -244,12 +256,21 @@ const FILTERS = [
   { id:'폭포', label:'폭포', test:o => o.kind==='폭포' },
   { id:'계곡', label:'계곡', test:o => o.kind==='계곡' }
 ];
-function recommend(){ return ITEMS.filter(o=>o.group==='rain').sort((a,b)=>a.order-b.order); }
+/* 숙소(애월로 가정)에서 차로 걸리는 시간 — 오름은 여기, 비 오는 날 장소는 places.json (모두 어림값) */
+const OREUM_HOME = { '성산일출봉':80, '새별오름':25, '다랑쉬오름':60, '용눈이오름':60, '따라비오름':65, '아부오름':55 };
+const byNear = (a,b) => (a.home-b.home) || (a.order-b.order);
+function recommend(){ return ITEMS.filter(o=>o.group==='rain').sort(byNear); }
 function filtered(){
   let list = ITEMS.filter(o => o.group==='rain' || state.after);
   const on = FILTERS.filter(f=>state.filters.has(f.id));
   if(on.length) list = list.filter(o => o.group==='after' || on.some(f=>f.test(o)));
-  return list.sort((a,b)=>a.order-b.order);
+  if(state.kids) list = list.filter(o => o.kid==='좋음' || o.kid==='보통');
+  return list.sort(byNear);
+}
+/* 장소 사이 이동 시간: 약도 위 거리로 어림잡기 (시연용) */
+function legMin(a,b){
+  const p=POS[a]||[180,120], q=POS[b]||[180,120];
+  return Math.max(10, Math.round(Math.hypot(q[0]-p[0], q[1]-p[1])*0.45/5)*5);
 }
 
 /* 약도(위치는 읍·면·동만 보고 어림잡은 모양) */
@@ -257,12 +278,13 @@ const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176
               '사려니숲길':[236,120], '절물자연휴양림':[204,60], '천제연폭포':[102,172], '협재굴·쌍용굴 (한림공원)':[70,100], '한라수목원':[168,54],
               '산방굴사':[82,154], '소정방폭포':[224,176], '제주곶자왈도립공원':[56,130], '쇠소깍':[264,170], '서귀포 치유의 숲':[150,152],
               '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[226,92] };
-function mapSvg(list){
+function mapSvg(list, shownNames=[]){
   const pins = list.map(o=>{
     const [x,y] = POS[o.name] || [180,120], sel = state.sel===o.name, col = o.group==='after' ? '#9AA7A3' : (sel?'#B8641A':'#E8913A');
+    const num = shownNames.indexOf(o.name)+1;
     return `<g data-pin="${esc(o.name)}" style="cursor:pointer">
       <path d="M${x-11} ${y-4} A11 11 0 1 1 ${x+11} ${y-4} L${x} ${y+14} Z" fill="${col}" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="${x}" cy="${y-8}" r="4.5" fill="#fff"/>
+      ${num?`<circle cx="${x}" cy="${y-8}" r="7" fill="#fff"/><text x="${x}" y="${y-4.2}" text-anchor="middle" font-size="10" font-weight="800" fill="#1C2226">${num}</text>`:`<circle cx="${x}" cy="${y-8}" r="4.5" fill="#fff"/>`}
       ${sel?`<text x="${x}" y="${y-26}" text-anchor="middle" font-size="12" font-weight="700" fill="#1C2226" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(o.name)}</text>`:''}</g>`;
   }).join('');
   return `<svg viewBox="0 0 380 230" role="img" aria-label="제주 섬 약도와 장소 핀">
@@ -277,32 +299,36 @@ function mapSvg(list){
 function map(el){
   const list = filtered();
   const shown = state.showAll ? list : list.slice(0,3);
-  const chips = FILTERS.map(f=>`<button class="chip ${state.filters.has(f.id)?'on':''}" data-f="${f.id}">${state.filters.has(f.id)?'✓ ':''}${KIND_ICON[f.id]} ${f.label}</button>`).join('')
+  const chips = `<button class="chip ${state.kids?'on':''}" data-kids>${state.kids?'✓ ':''}👶 아이와 함께</button>`
+    + FILTERS.map(f=>`<button class="chip ${state.filters.has(f.id)?'on':''}" data-f="${f.id}">${state.filters.has(f.id)?'✓ ':''}${KIND_ICON[f.id]} ${f.label}</button>`).join('')
     + `<button class="chip ${state.after?'on':''}" data-after>${state.after?'✓ ':''}비 그친 뒤(오름)</button>`
-    + `<button class="chip dash" data-toast="현지인 추천 데이터는 아직 없어 (있으면 좋음)">현지인 추천</button><button class="chip dash" data-toast="아이 동반 정보는 아직 없어 (있으면 좋음)">아이와 함께</button>`;
+    + `<button class="chip dash" data-toast="현지인 추천 데이터는 아직 없어 (있으면 좋음)">현지인 추천</button>`;
   el.innerHTML = `${bar('비 오는 날 더 좋은 곳','home')}
   <div class="body">
-    <div class="chips">${chips}<button class="chip" data-reset>다시 보기</button></div>
-    ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 비 오는 날 더 좋은 자연 코스를 보여 줄게' : '비 오는 날엔 동굴·숲·폭포가 제일 좋아! 지도 앱 링크도 붙여 놨어. 오름은 비 그친 뒤에 따로 볼 수 있어','폭우나 호우특보가 있는 날엔 가기 전에 꼭 확인!','sun',true)}
-    <div class="mapbox">${mapSvg(list)}</div>
-    <p class="mapnote">약도예요 (실제 위치와 달라요). 핀을 누르면 아래 카드가 골라져요.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이에요.':''}</p>
-    ${shown.length ? shown.map(card).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>다시 보기를 눌러 볼래?</p></div>`}
+    <div class="chips fix"><button class="chip" data-reset>다시 보기</button>${chips}</div>
+    ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 숙소에서 가까운 순으로 보여 줄게' : '숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!', state.kids?'아이와 걷기 괜찮은 곳만 모았어. 위험한 곳은 뺐어':'비 오는 날엔 동굴·숲·폭포가 제일 좋아','sun',true)}
+    <div class="mapbox">${mapSvg(list, shown.map(o=>o.name))}</div>
+    <p class="mapnote">약도예요 (실제 위치와 달라요). 번호 핀이 아래 카드예요. 대기 시간 자료는 아직 없어요.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이에요.':''}</p>
+    ${shown.length ? shown.map((o,i)=>card(o,i+1)).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>다시 보기를 눌러 볼래?</p></div>`}
     ${list.length>3 ? `<button class="btn sm" data-more style="width:100%">${state.showAll?'3곳만 볼래':`나머지 ${list.length-3}곳도 볼래`}</button>` : ''}
   </div>`;
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const id=b.dataset.f; state.filters.has(id)?state.filters.delete(id):state.filters.add(id); state.showAll=false; map(el); });
   const af=el.querySelector('[data-after]'); if(af) af.onclick=()=>{ state.after=!state.after; state.showAll=false; map(el); };
-  const r=el.querySelector('[data-reset]'); if(r) r.onclick=()=>{ state.filters.clear(); state.after=false; state.sel=null; state.showAll=false; map(el); };
+  const kd=el.querySelector('[data-kids]'); if(kd) kd.onclick=()=>{ state.kids=!state.kids; state.showAll=false; map(el); };
+  const r=el.querySelector('[data-reset]'); if(r) r.onclick=()=>{ state.filters.clear(); state.kids=false; state.after=false; state.sel=null; state.showAll=false; map(el); };
   const m=el.querySelector('[data-more]'); if(m) m.onclick=()=>{ state.showAll=!state.showAll; map(el); };
   el.querySelectorAll('[data-pin]').forEach(p=>p.onclick=()=>{ state.sel=p.dataset.pin; if(!list.slice(0,state.showAll?99:3).some(o=>o.name===state.sel)) state.showAll=true; map(el);
     const c=el.querySelector('[data-card="'+CSS.escape(state.sel)+'"]'); if(c) c.scrollIntoView({block:'center'}); });
 }
-function card(o){
+const kidTag = o => o.kid==='좋음' ? '<span class="kg">👶 아이와 좋아요</span>' : o.kid==='보통' ? '<span class="kg">👶 아이와 보통</span>' : o.kid==='주의' ? '<span class="kw">⚠ 아이와 주의</span>' : '';
+function card(o, n){
   const inPlan = state.plan.includes(o.name);
   return `<div class="card ${state.sel===o.name?'sel':''}" data-card="${esc(o.name)}">
     <span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span>${o.group==='after'?'<span class="tag">비 그친 뒤</span>':'<span class="tag">비 오는 날 OK</span>'}
-    <h3>${esc(o.name)}</h3><p>${esc(o.loc)}</p>
+    <h3>${n?`<span class="no">${n}</span>`:''}${esc(o.name)}</h3><p>${esc(o.loc)}</p>
     <p style="color:var(--ink);margin-top:6px">${esc(o.point)}</p>
-    <div class="meta"><span>⏱ 머무는 시간 약 ${o.mins}분 (대략)</span></div>
+    <div class="meta"><span>🚗 숙소에서 약 ${o.home}분 (대략)</span><span>⏱ 머무는 시간 약 ${o.mins}분</span>${kidTag(o)}</div>
+    ${o.kidText?`<p style="color:var(--ink)">👶 ${esc(o.kidText)}</p>`:''}
     <button class="btn sm main" data-go="place" data-arg="${esc(o.name)}" style="width:100%">${inPlan?'일정에 있어 · 자세히':'자세히 볼래'}</button></div>`;
 }
 
@@ -315,11 +341,13 @@ function place(el, name){
   <div class="body">
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', o.point, o.group==='after'?'sun':'happy')}
+    ${o.kidText?`<div class="lock kid"><b>👶 아이와 갈 때 · ${esc(o.kid)}</b>${esc(o.kidText)}<small>자료와 일반 안내로 정리한 거예요. 대기 시간 자료는 아직 없어요.</small></div>`:''}
     <div class="lock"><b>🔒 알아 두면 좋은 것</b><ul>
       ${o.info.map(t=>`<li>${esc(t)}</li>`).join('')}
       ${o.warn.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
     ${o.story?`<div class="card"><h3>제주 이야기</h3><p style="color:var(--ink);font-size:14px;line-height:1.55;margin-top:4px">${esc(o.story)}</p></div>`:''}
     <div class="lock go"><b>🚗 가는 방법 · 주차</b><ul>
+      <li><b>숙소에서</b> 차로 약 ${o.home}분 (애월 숙소로 가정, 대략)</li>
       ${o.addr?`<li><b>주소</b> ${esc(o.addr)}</li>`:''}
       ${o.park?`<li><b>주차</b> ${esc(o.park)}</li>`:''}
       ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
@@ -329,11 +357,11 @@ function place(el, name){
   </div>
   <div class="foot">
     ${inPlan ? `<button class="btn mint" data-go="plan">이미 일정에 있어 · 일정 보러 가기</button>`
-             : `<button class="btn main" id="addplan">오늘 일정으로 바꾸기</button>`}
+             : `<button class="btn main" id="addplan">오늘 일정에 담기</button>`}
     <button class="btn" data-go="map">다른 곳 볼래</button>
   </div>`;
   const add = el.querySelector('#addplan');
-  if(add) add.onclick=()=>{ state.plan.push(o.name); toast('일정에 넣었어! 이제 순서를 맞춰 보자'); go('plan'); };
+  if(add) add.onclick=()=>{ state.plan.push(o.name); toast('일정에 담았어! 순서를 맞춰 보자'); go('plan'); };
 }
 
 /* ───── ④ 일정 바꾸기 ───── */
@@ -341,8 +369,9 @@ function planTimes(){
   let t = 10*60, out = [];
   state.plan.forEach((n,i)=>{
     const o = findItem(n), dur = o.mins;
-    if(i>0) t += 30;
-    out.push({ o, start:t, end:t+dur }); t += dur;
+    const leg = i>0 ? legMin(state.plan[i-1], n) : o.home;   // 첫 곳은 숙소에서, 그다음은 앞 장소에서
+    if(i>0) t += leg;
+    out.push({ o, start:t, end:t+dur, leg }); t += dur;
   });
   return out;
 }
@@ -351,16 +380,19 @@ function plan(el){
   const before = `<div class="before"><b>바꾸기 전</b> (어제 짠 계획)<br><s>해안 산책 · 오름 오르기</s> → 비 때문에 못 가</div>`;
   let after;
   if(!rows.length){
-    after = `<div class="empty">${mongi('rain')}<p><b>어라, 아직 고른 곳이 없네.</b><br>먼저 갈 곳을 골라 볼까?</p><button class="btn main" data-go="map">지도 보러 가기</button></div>`;
+    after = `<div class="empty">${mongi('rain')}<p><b>어라, 아직 고른 곳이 없네.</b><br>알림에서 말한 3곳을 바로 담아 줄까?</p>
+      <button class="btn main" id="fill">숙소 가까운 3곳 한 번에 담기</button><button class="btn" data-go="map">지도에서 내가 고를래</button></div>`;
   } else {
-    after = rows.map((r,i)=>`${i>0?'<p class="gap">이동 약 30분 (예시)</p>':''}
+    after = rows.map((r,i)=>`${i==0?`<p class="gap">🏠 숙소(애월로 가정)에서 약 ${r.leg}분 · ${hhmm(r.start-r.leg)} 출발 (대략)</p>`:`<p class="gap">🚗 이동 약 ${r.leg}분 (대략)</p>`}
       <div class="stop"><div class="tm">${hhmm(r.start)}–${hhmm(r.end)}</div>
-        <div class="nm"><b>${esc(r.o.name)}</b><span>머무는 시간 약 ${r.o.mins}분 · ${esc(r.o.loc)}</span><div class="mlinks sm">${mapLinks(r.o)}</div></div>
+        <div class="nm"><b>${esc(r.o.name)}</b><span>머무는 시간 약 ${r.o.mins}분 · ${esc(r.o.loc)}</span>${kidTag(r.o)?`<div class="meta" style="margin:4px 0 0">${kidTag(r.o)}</div>`:''}<div class="mlinks sm">${mapLinks(r.o)}</div></div>
         <div class="ctl"><button data-up="${i}" aria-label="위로" ${i==0?'disabled':''}>▲</button><button data-down="${i}" aria-label="아래로" ${i==rows.length-1?'disabled':''}>▼</button><button data-del="${i}" aria-label="빼기">✕</button></div></div>`).join('');
   }
+  const drive = rows.reduce((a,r)=>a+r.leg,0), longDrive = drive > 120;
   el.innerHTML = `${bar('깨진 계획, 내가 다시 짤게','home')}
   <div class="body">
-    ${say('이동 시간까지 넣어서 짰어. 순서는 ▲▼로 바꿀 수 있어','이동 시간·시작 시간(10:00)은 시연용 예시야', rows.length?'happy':'sun')}
+    ${rows.length ? say(longDrive?`차 타는 시간이 총 ${drive}분이나 돼`:'이동 시간까지 넣어서 짰어. 순서는 ▲▼로 바꿀 수 있어', longDrive?'가까운 곳끼리 묶거나 한 곳을 빼 볼래? (대략 값이야)':'도착 10:00 시작은 시연용이고, 이동 시간은 약도로 어림잡은 값이야','happy')
+                 : say('아직 비어 있어','알림에서 말한 3곳을 바로 담을 수 있어','sun')}
     ${before}<b style="font-size:14px">바꾼 뒤</b><div style="margin-top:6px">${after}</div>
     ${rows.length?`<button class="btn sm" data-go="map" style="width:100%;margin-top:6px">갈 곳 더 넣기</button>`:''}
   </div>
@@ -368,6 +400,7 @@ function plan(el){
   el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; [state.plan[i-1],state.plan[i]]=[state.plan[i],state.plan[i-1]]; plan(el); });
   el.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.down; [state.plan[i+1],state.plan[i]]=[state.plan[i],state.plan[i+1]]; plan(el); });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ state.plan.splice(+b.dataset.del,1); plan(el); });
+  const fl = el.querySelector('#fill'); if(fl) fl.onclick=()=>{ state.plan = recommend().slice(0,3).map(o=>o.name); toast('3곳 담았어! 순서는 ▲▼로 바꿔도 돼'); plan(el); };
   const c = el.querySelector('#confirm'); if(c && rows.length) c.onclick=()=>go('done');
 }
 
@@ -378,10 +411,10 @@ function done(el){
   el.innerHTML = `${bar('오늘은 이렇게 놀자!')}
   <div class="body done">
     ${say('우비 챙겼지? 비 오는 날엔 비 오는 대로 즐겨 보자','우비 수령은 아직 준비 중이라 직접 챙겨 가자. 폭우 특보 땐 가기 전에 꼭 확인!','happy')}
-    <div class="sum">${rows.map(r=>`<div><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.name)} · 약 ${r.o.mins}분</span></div>`).join('')}</div>
-    <p class="tiny">길 안내와 대기 시간은 아직 없어요. 시연용 시간이에요.</p>
+    <div class="sum">${rows.map(r=>`<div style="flex-wrap:wrap"><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.name)} · 약 ${r.o.mins}분</span><div class="mlinks sm" style="width:100%;margin:0">${mapLinks(r.o)}</div></div>`).join('')}</div>
+    <p class="tiny">${hhmm(rows[0].start-rows[0].leg)}쯤 숙소에서 출발해요. 이동·머무는 시간은 대략이고 시연용이에요. 길 안내는 위 지도 앱 버튼으로 해 주세요. 대기 시간 자료는 아직 없어요.</p>
   </div>
-  <div class="foot"><button class="btn main" data-toast="길 안내는 아직 준비 중이야">출발하기</button><button class="btn" data-go="home">처음으로</button></div>`;
+  <div class="foot"><a class="btn main" style="display:block;text-align:center;text-decoration:none" href="${LINKS.카카오}${encodeURIComponent(rows[0].o.q)}" target="_blank" rel="noopener">첫 곳(${esc(rows[0].o.name)}) 지도 열기</a><button class="btn" data-go="home">처음으로</button></div>`;
 }
 
 /* ───── ⑤ 알림·설정 ───── */
