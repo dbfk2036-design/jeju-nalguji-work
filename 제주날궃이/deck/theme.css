@@ -1,0 +1,174 @@
+/* =========================================================
+   현무암 테마 (Basalt) — 「날궂이 제주」 덱에서 뽑은 발표 디자인
+   슬라이드 1장 = <section> 1개, 캔버스 1920×1080, 여백 128px
+   글자는 아래 852px(=1080-128-100) 안에 들어가게 유지
+   ========================================================= */
+
+/* ---- 1. 색 (여기만 바꾸면 전체 색이 바뀝니다) ---- */
+:root {
+  --basalt: #1C2226;     /* 어두운 배경 */
+  --basalt2: #2A3338;    /* 어두운 카드 */
+  --mist: #EEF0EC;       /* 밝은 배경 / 어두운 면의 글자 */
+  --mist2: #E1E5E1;      /* 밝은 카드 테두리 */
+  --paper: #FBFBF8;      /* 밝은 카드 */
+  --tangerine: #E8913A;  /* 강조색 */
+  --tangerine-dark: #B8641A; /* 밝은 배경 위 강조 글자 */
+  --sea: #6FB3AA;        /* 보조색 */
+  --ink: #1C2226;        /* 밝은 면의 글자 */
+  --soft-dark: #4A555A;  /* 밝은 면의 보조 글자 */
+  --soft-light: #B9C4C6; /* 어두운 면의 보조 글자 */
+  --serif: 'Gowun Batang', Georgia, serif;
+  --sans: 'Noto Sans KR', Arial, sans-serif;
+}
+
+/* ---- 2. 슬라이드 바탕 3종: 기본(어둡게) / .light / .accent ---- */
+section {
+  position: relative;
+  width: 1920px; height: 1080px;
+  padding: 128px;
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: var(--basalt); color: var(--mist);
+  font-family: var(--sans);
+}
+section.light { background: var(--mist); color: var(--ink); }
+section.accent { background: var(--tangerine); color: var(--ink); }
+section > * { position: relative; }  /* 장식 SVG 위로 글자 올리기 */
+
+/* ---- 3. 글자 ---- */
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 4px; color: var(--tangerine); margin: 0; }
+section.light .eyebrow { color: var(--tangerine-dark); }
+section.accent .eyebrow { color: var(--ink); }
+
+h1 { font-family: var(--serif); font-size: 120px; font-weight: 700; line-height: 1.18; margin: 24px 0 0; }
+h2 { font-family: var(--serif); font-size: 72px; font-weight: 700; line-height: 1.2; margin: 16px 0 0; }
+h3 { font-family: var(--sans); font-size: 32px; font-weight: 700; line-height: 1.35; margin: 0; }
+
+.sub { font-size: 32px; line-height: 1.5; color: var(--soft-light); margin: 24px 0 0; }
+section.light .sub { color: var(--soft-dark); }
+section.accent .sub { color: var(--ink); }
+
+.txt { font-size: 26px; line-height: 1.6; color: var(--soft-light); margin: 12px 0 0; }
+section.light .txt { color: var(--soft-dark); }
+
+.num { font-size: 24px; font-weight: 700; letter-spacing: 2px; color: var(--tangerine); margin: 0 0 16px; }
+section.light .num { color: var(--tangerine-dark); }
+
+.note { font-size: 24px; color: var(--soft-light); margin: 32px 0 0; }
+section.light .note { color: var(--soft-dark); }
+
+.bottom { margin-top: auto; } /* 요소를 슬라이드 아래쪽으로 밀기 */
+
+/* ---- 4. 카드 (2~4개 가로 배치) ---- */
+.cards { display: flex; gap: 32px; margin-top: 80px; }
+.card { flex: 1; background: var(--basalt2); border-radius: 20px; padding: 44px 40px; box-sizing: border-box; }
+section.light .card { background: var(--paper); border: 2px solid var(--mist2); }
+.card.hl { border: 3px solid var(--tangerine); }
+section.light .card.hl { border: 3px solid var(--tangerine); }
+
+/* ---- 5. 큰 숫자 (통계 근거) ---- */
+.stats { display: flex; gap: 56px; margin-top: 64px; }
+.stat { flex: 1; border-top: 4px solid var(--sea); padding-top: 28px; }
+.stat .n { font-family: var(--serif); font-size: 120px; font-weight: 700; line-height: 1.1; color: var(--tangerine); margin: 0; }
+.stat .l { font-size: 30px; line-height: 1.45; color: var(--mist); margin: 16px 0 0; }
+.stat .s { font-size: 24px; line-height: 1.5; color: var(--soft-light); margin: 12px 0 0; }
+section.light .stat .n { color: var(--tangerine-dark); }
+section.light .stat .l { color: var(--ink); }
+section.light .stat .s { color: var(--soft-dark); }
+
+/* ---- 6. 인용 ---- */
+.quote { font-family: var(--serif); font-size: 44px; line-height: 1.3; color: var(--mist); background: var(--basalt2); border-left: 8px solid var(--sea); padding: 28px 40px; margin: 0; }
+.quotes { display: flex; flex-direction: column; gap: 28px; margin-top: 72px; }
+
+/* ---- 7. 컨셉 (accent 슬라이드용 큰 제목 + 알약) ---- */
+.big { font-family: var(--serif); font-size: 200px; font-weight: 700; line-height: 1.1; margin: 16px 0 0; }
+.def { font-size: 30px; line-height: 1.5; margin: 24px 0 0; }
+.pills { display: flex; gap: 24px; margin-top: 64px; flex-wrap: wrap; }
+.pill { font-size: 32px; font-weight: 700; background: var(--basalt); color: var(--mist); padding: 20px 36px; border-radius: 48px; margin: 0; }
+
+/* ---- 8. 단계 흐름 (카드 → 화살표 → 카드) + 띠 ---- */
+.flow { display: flex; align-items: stretch; gap: 16px; margin-top: 72px; }
+.flow .card { flex: 1; }
+.arrow { align-self: center; flex: none; width: 48px; height: 28px; background: var(--tangerine);
+  clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+.band { margin-top: 32px; background: var(--basalt); color: var(--mist); border-radius: 20px; padding: 36px 44px; display: flex; align-items: center; gap: 32px; }
+section:not(.light):not(.accent) .band { background: var(--basalt2); }
+.band .tag { font-size: 24px; font-weight: 700; background: var(--tangerine); color: var(--ink); padding: 10px 22px; border-radius: 32px; margin: 0; white-space: nowrap; }
+.band .msg { font-size: 30px; line-height: 1.5; margin: 0; }
+
+/* ---- 9. 표 ---- */
+.tbl { margin-top: 56px; width: 100%; font-size: 28px; border-collapse: collapse; color: var(--mist); }
+.tbl th { text-align: left; font-weight: 700; color: var(--soft-light); padding: 0 16px 16px 0; }
+.tbl td { padding: 18px 16px 18px 0; border-top: 2px solid var(--basalt2); vertical-align: top; line-height: 1.45; }
+section.light .tbl { color: var(--ink); }
+section.light .tbl th { color: var(--soft-dark); }
+section.light .tbl td { border-top-color: var(--mist2); }
+
+/* ---- 10. 두 단 + 목록 ---- */
+.cols { display: flex; gap: 64px; margin-top: 72px; }
+.col { flex: 1; }
+.col h3 { margin-bottom: 24px; }
+.list { font-size: 28px; line-height: 1.6; color: var(--soft-light); margin: 0; padding-left: 36px; }
+.list li { margin-bottom: 12px; }
+section.light .list { color: var(--soft-dark); }
+
+/* ---- 11. 로드맵 (단계 + 시기) ---- */
+.road { display: flex; gap: 32px; margin-top: 48px; }
+.step { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.when { align-self: flex-start; font-size: 24px; font-weight: 700; background: var(--basalt); color: var(--mist); padding: 10px 20px; border-radius: 12px; margin: 0; white-space: nowrap; }
+section:not(.light):not(.accent) .when { background: var(--tangerine); color: var(--ink); }
+.what { font-size: 28px; line-height: 1.5; color: var(--soft-dark); margin: 0; }
+section:not(.light):not(.accent) .what { color: var(--soft-light); }
+
+/* ---- 12. 원형 배지 (도장·아이콘 자리) ---- */
+.badges { display: flex; gap: 40px; margin-top: 72px; justify-content: space-between; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.circle { width: 250px; height: 250px; border-radius: 50%; border: 6px dashed var(--sea); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.circle p { font-family: var(--serif); font-size: 56px; font-weight: 700; margin: 0; }
+.badge .cap { font-size: 26px; color: var(--soft-light); margin: 0; text-align: center; }
+section.light .badge .cap { color: var(--soft-dark); }
+
+/* ---- 13. 장식: 오른쪽 빗줄기 ---- */
+.rain { position: absolute; right: 0; top: 0; width: 900px; height: 1080px; }
+
+/* ---- 14. 등장 효과 (style="--i:1" 로 순서) ---- */
+.rise { animation: rise 700ms ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.fadein { animation: fadein 1200ms ease-out both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* 발표 노트는 화면에 안 보이게 */
+section aside { display: none; }
+
+/* =========================================================
+   날궂이 제주 전용 추가 스타일 (로고 타일, 굿즈 그리드 등)
+   ========================================================= */
+.circle.no { border: 6px solid #59656A; }
+.circle.no p { color: #7E8A8E; font-size: 40px; }
+.need { font-size: 26px; font-weight: 700; color: var(--tangerine-dark); margin: 20px 0 0; }
+
+/* 로고 타일 */
+.tiles { display: flex; gap: 24px; margin-top: 72px; }
+.tile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 300px; border-radius: 20px; box-sizing: border-box; padding: 24px; }
+.mark { font-family: var(--serif); font-size: 64px; font-weight: 700; margin: 0; }
+.t-rain { background: #2E4A52; color: var(--mist); }
+.t-wind { background: #D9CBA8; color: var(--ink); }
+.t-fog { background: #A9B3B4; color: var(--ink); }
+.t-snow { background: #F4F5F1; color: var(--ink); }
+.t-clear { background: #3A4448; color: var(--soft-light); }
+.m-wind { transform: skewX(-20deg); }
+.m-fog { filter: blur(4px); opacity: 0.75; }
+.m-snow { letter-spacing: 16px; font-weight: 400; }
+.m-clear { font-family: var(--sans); font-weight: 400; }
+.drip { width: 120px; height: 60px; margin-top: 12px; }
+.labels { display: flex; gap: 24px; margin-top: 24px; }
+.label { flex: 1; font-size: 26px; line-height: 1.5; color: var(--soft-light); margin: 0; text-align: center; }
+.label b { color: var(--mist); }
+
+/* 굿즈 그리드 */
+.ggrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 48px; }
+.gcard { background: var(--basalt2); border-radius: 20px; padding: 32px 36px; box-sizing: border-box; }
+.ghead { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.gtag { font-size: 24px; font-weight: 700; padding: 6px 16px; border-radius: 24px; background: var(--sea); color: var(--ink); margin: 0; white-space: nowrap; }
+.gtag.limited { background: var(--tangerine); }
+.gtag.collab { background: #D9CBA8; }
