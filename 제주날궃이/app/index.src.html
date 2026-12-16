@@ -168,8 +168,8 @@
 
 <div class="side">
   <h1>날궂이 제주 · 앱 시안</h1>
-  <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이에요. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져요.</p>
-  <p class="demo">시연용이에요. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(폭포·동굴·숲·계곡 15곳)과 <b>oreums.json</b>(오름 6곳, 비 그친 뒤)이에요. 숙소는 애월로 가정했고, 숙소·장소 사이 이동 시간은 어림값이에요.</p>
+  <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이야. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져.</p>
+  <p class="demo">시연용이야. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(폭포·동굴·숲·계곡 15곳)과 <b>oreums.json</b>(오름 6곳, 비 그친 뒤)이야. 숙소는 애월로 가정했고, 숙소·장소 사이 이동 시간은 어림값이야.</p>
   <p>
     <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="settings">설정</button>
   </p>
@@ -188,7 +188,7 @@
 </div>
 
 <script>
-/* ───── 데이터: oreums.json (불러오지 못하면 아래 사본을 써요) ───── */
+/* ───── 데이터: oreums.json (불러오지 못하면 아래 사본을 써) ───── */
 const FALLBACK_P = /*FALLBACK_P*/null;
 const FALLBACK_O = /*FALLBACK_O*/null;
 let META = {};
@@ -244,7 +244,7 @@ async function loadWx(){
     clearTimeout(tm); if(!r.ok) throw 0;
     const j = await r.json(); const c = j.current;
     if(c && typeof c.temperature_2m==='number'){ WX.t=c.temperature_2m; WX.code=c.weather_code; WX.live=true; route(); }
-  }catch(e){ /* 실패하면 시연용 값을 그대로 써요 */ }
+  }catch(e){ /* 실패하면 시연용 값을 그대로 써 */ }
 }
 
 let toastT;
@@ -282,7 +282,7 @@ function push(el){
     <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>${wxStrip()}
     <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 🌧</span>
       <div class="mini">${recommend().slice(0,3).map(o=>`<i>${esc(o.name)}</i>`).join('')}</div></div></button>
-    <p class="hint">알림을 눌러 봐요 (하루 1회만 와요)</p>
+    <p class="hint">알림을 눌러 봐 (하루 1회만 와)</p>
   </div>`;
 }
 
@@ -315,11 +315,11 @@ function buildItems(P, O){
     addr:p.주소||'', park:p.주차||'', how:p.가는방법||[], q:p.지도검색어||p.이름,
     home:p.애월에서_분||60, kid:p.아이_등급||'', kidText:p.아이와||'' }));
   const after = (O.오름||[]).map(o => ({ name:o.이름, kind:'오름', loc:o.위치,
-    point:'비 오는 날 오르는 곳은 아니에요. 비가 그치고 길이 마른 뒤에 걸어요.',
+    point:'비 오는 날 오르는 곳은 아니야. 비가 그치고 길이 마른 뒤에 걸어.',
     info:[`해발 ${o.해발고도_m}m` + (o.주변지면_기준높이_m?` (주변 땅에서 약 ${o.주변지면_기준높이_m}m 높이)`:''), `정상까지 ${o.정상까지_분}분 · 왕복 ${o.왕복_분}분`, `추천 계절: ${o.추천계절}`],
-    warn:['비 온 뒤엔 흙길이 미끄러울 수 있어요 (일반 안내)'].concat(o.탐방안내?[o.탐방안내]:[]),
+    warn:['비 온 뒤엔 흙길이 미끄러울 수 있어 (일반 안내)'].concat(o.탐방안내?[o.탐방안내]:[]),
     story:o.얽힌이야기, mins:hi(o.왕복_분), order:100+lo(o.정상까지_분), group:'after',
-    addr:o.위치, park:'주차 정보는 지도 앱에서 확인해 주세요', how:['렌터카: 내비에 \'' + o.이름 + '\'을 입력해요','버스: 지도 앱 길찾기에서 확인해요'], q:o.이름,
+    addr:o.위치, park:'자세한 건 지도 앱에서 확인해 줘', how:['렌터카: 내비에 \'' + o.이름 + '\'을 입력해','버스: 지도 앱 길찾기에서 확인해'], q:o.이름,
     home:OREUM_HOME[o.이름]||60, kid:'', kidText:'' }));
   ITEMS = rain.concat(after);
 }
@@ -367,7 +367,7 @@ function mapSvg(list, shownNames=[]){
     <path d="M30 118 C30 70 80 38 150 30 C210 22 280 28 330 56 C366 78 372 120 350 150 C326 190 262 208 190 208 C110 208 46 180 30 118 Z" fill="#FFF3DC" stroke="#1C2226" stroke-width="3" stroke-linejoin="round"/>
     <path d="M150 140 L186 88 L222 140 Z" fill="#A9C2B0" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M176 107 L186 88 L196 107 L190 104 L186 110 L182 104 Z" fill="#fff" stroke="#1C2226" stroke-width="1.5" stroke-linejoin="round"/>
-    <text x="186" y="158" text-anchor="middle" font-size="11" fill="#4A555A">한라산</text>${pins}${list.length?'':'<text x="190" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#4A555A">맞는 곳이 없어요</text>'}</svg>`;
+    <text x="186" y="158" text-anchor="middle" font-size="11" fill="#4A555A">한라산</text>${pins}${list.length?'':'<text x="190" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#4A555A">맞는 곳이 없어</text>'}</svg>`;
 }
 
 /* ───── ② 지도 ───── */
@@ -384,7 +384,7 @@ function map(el){
     <div class="chips fix"><button class="chip" data-reset>다시 보기</button>${chips}</div>
     ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 숙소에서 가까운 순으로 보여 줄게' : '숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!', state.kids?'아이와 걷기 괜찮은 곳만 모았어. 위험한 곳은 뺐어':'비 오는 날엔 동굴·숲·폭포가 제일 좋아','sun',true)}
     <div class="mapbox">${mapSvg(list, shown.map(o=>o.name))}</div>
-    <p class="mapnote">약도예요 (실제 위치와 달라요). 번호 핀이 아래 카드예요. 시간은 어림값이고, 대기 시간 자료는 아직 없어요.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이에요.':''}</p>
+    <p class="mapnote">약도야 (실제 위치와 달라). 번호 핀이 아래 카드야. 시간은 어림값이고, 대기 시간 자료는 아직 없어.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이야.':''}</p>
     ${shown.length ? shown.map((o,i)=>card(o,i+1)).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>조건을 풀고 다시 볼래?</p><button class="btn main" data-reset2>조건 모두 풀기</button></div>`}
     ${list.length>3 ? `<button class="btn sm" data-more style="width:100%">${state.showAll?'3곳만 볼래':`나머지 ${list.length-3}곳도 볼래`}</button>` : ''}
   </div>`;
@@ -396,7 +396,7 @@ function map(el){
   el.querySelectorAll('[data-pin]').forEach(p=>p.onclick=()=>{ state.sel=p.dataset.pin; if(!list.slice(0,state.showAll?99:3).some(o=>o.name===state.sel)) state.showAll=true; map(el);
     const c=el.querySelector('[data-card="'+CSS.escape(state.sel)+'"]'); if(c) c.scrollIntoView({block:'center'}); });
 }
-const kidTag = o => o.kid==='좋음' ? '<span class="kg">👶 아이와 좋아요</span>' : o.kid==='보통' ? '<span class="kg">👶 아이와 보통</span>' : o.kid==='주의' ? '<span class="kw">⚠ 아이와 주의</span>' : '';
+const kidTag = o => o.kid==='좋음' ? '<span class="kg">👶 아이와 좋아</span>' : o.kid==='보통' ? '<span class="kg">👶 아이와 보통</span>' : o.kid==='주의' ? '<span class="kw">⚠ 아이와 주의</span>' : '';
 function card(o, n){
   const inPlan = state.plan.includes(o.name);
   return `<div class="card ${state.sel===o.name?'sel':''}" data-card="${esc(o.name)}">
@@ -418,7 +418,7 @@ function place(el, name){
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', o.point, o.group==='after'?'sun':'happy')}
     <div class="meta" style="margin:-4px 0 10px"><span>🚗 숙소에서 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
-    ${o.kidText?`<div class="lock kid"><b>👶 아이와 갈 때 · ${esc(o.kid)}</b>${esc(o.kidText)}<small>자료와 일반 안내로 정리한 거예요. 대기 시간 자료는 아직 없어요.</small></div>`:''}
+    ${o.kidText?`<div class="lock kid"><b>👶 아이와 갈 때 · ${esc(o.kid)}</b>${esc(o.kidText)}<small>자료와 일반 안내로 정리한 거야. 대기 시간 자료는 아직 없어.</small></div>`:''}
     <details class="lock fold" open><summary>🔒 알아 두면 좋은 것</summary><ul>
       ${o.info.map(t=>`<li>${esc(t)}</li>`).join('')}
       ${o.warn.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
@@ -429,7 +429,7 @@ function place(el, name){
       ${o.park?`<li><b>주차</b> ${esc(o.park)}</li>`:''}
       ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
       <div class="mlinks">${mapLinks(o)}</div>
-      <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와요</small></details>
+      <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와</small></details>
     <details class="lock fold soft"><summary>ℹ️ 자료 안내</summary><p class="tiny" style="margin:0 0 8px">${esc(META.비고)}</p></details>
   </div>
   <div class="foot">
@@ -489,7 +489,7 @@ function done(el){
   <div class="body done">
     ${say('우비 챙겼지? 비 오는 날엔 비 오는 대로 즐겨 보자','우비 수령은 아직 준비 중이라 직접 챙겨 가자. 폭우 특보 땐 가기 전에 꼭 확인!','happy')}
     <div class="sum">${rows.map(r=>`<div style="flex-wrap:wrap"><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.name)} · 약 ${r.o.mins}분</span><div class="mlinks sm" style="width:100%;margin:0">${mapLinks(r.o)}</div></div>`).join('')}</div>
-    <p class="tiny">${hhmm(rows[0].start-rows[0].leg)}쯤 숙소에서 출발해요. 이동·머무는 시간은 대략이고 시연용이에요. 길 안내는 위 지도 앱 버튼으로 해 주세요. 대기 시간 자료는 아직 없어요.</p>
+    <p class="tiny">${hhmm(rows[0].start-rows[0].leg)}쯤 숙소에서 출발해. 이동·머무는 시간은 대략이고 시연용이야. 길 안내는 위 지도 앱 버튼으로 해 줘. 대기 시간 자료는 아직 없어.</p>
   </div>
   <div class="foot"><a class="btn main" style="display:block;text-align:center;text-decoration:none" href="${LINKS.카카오}${encodeURIComponent(rows[0].o.q)}" target="_blank" rel="noopener">첫 곳(${esc(rows[0].o.name)}) 지도 열기</a><button class="btn" data-go="home">처음으로</button></div>`;
 }
@@ -507,7 +507,7 @@ function settings(el){
     <p style="font-weight:700;margin:14px 0 4px;font-size:14px">누구랑 와? <span class="tag" style="background:#fff;border-style:dashed">있으면 좋음</span></p>
     <div class="chips">${who.map(([id,l])=>`<button class="chip ${s.who===id?'on':''}" data-who="${id}">${s.who===id?'✓ ':''}${l}</button>`).join('')}</div>
     <p class="tiny">${s.alarm?'':'알림을 꺼도 괜찮아. 홈 맨 위에서 오늘 비는 알려 줄게'}</p>
-    <p class="tiny">동행 선택은 지금은 저장만 해요. 지도 필터 반영은 준비 중이에요.</p>
+    <p class="tiny">동행 선택은 지금은 저장만 해. 지도 필터 반영은 준비 중이야.</p>
   </div>
   <div class="foot"><button class="btn main" id="save">저장하고 홈으로</button></div>`;
   $('#sw',el).onclick=()=>{ s.alarm=!s.alarm; settings(el); };
