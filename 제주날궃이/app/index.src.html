@@ -369,10 +369,16 @@ function buildItems(P, O){
     story:o.얽힌이야기, mins:hi(o.왕복_분), order:100+lo(o.정상까지_분), group:'after',
     addr:o.위치, park:'자세한 건 지도 앱에서 확인해 줘', how:['렌터카: 내비에 \'' + o.이름 + '\'을 입력해','버스: 지도 앱 길찾기에서 확인해'], q:o.이름,
     home:OREUM_HOME[o.이름]||60, kid:'', kidText:'' }));
-  ITEMS = rain.concat(after);
+  const X = { '물영아리오름':{kind:'오름', loc:'서귀포시 남원읍', home:70, mins:60, addr:'서귀포시 남원읍 (정확한 주소는 지도 앱에서 확인해)', park:'주차장이 넓고 무료라고 해 (방문기 기준)'},
+              '국립제주박물관':{kind:'실내', loc:'제주시 건입동', home:35, mins:90, addr:'제주시 일주동로 17 (건입동)', park:'무료'},
+              '제주도립미술관':{kind:'실내', loc:'제주시 1100로', home:35, mins:90, addr:'제주시 1100로 2894-78', park:'무료 (야외주차장)'},
+              '왈종미술관':{kind:'실내', loc:'서귀포시 동홍동', home:65, mins:60, addr:'서귀포시 칠십리로214번길 30 (동홍동)', park:'주차 가능 (무료라는 안내가 있어)'} };
+  const local = LOCAL.map((l,i) => { const x = X[l.name]; return { name:l.name, kind:x.kind, loc:x.loc, point:l.why, info:l.info, warn:l.warn, mins:x.mins, order:200+i, group:'local',
+    addr:x.addr, park:x.park, how:['렌터카: 내비에 \'' + l.name + '\'을 입력해','버스: 지도 앱 길찾기에서 확인해'], q:l.q, home:x.home, kid:'', kidText:'' }; });
+  ITEMS = rain.concat(after, local);
 }
 const findItem = n => ITEMS.find(x => x.name === n);
-const KIND_ICON = { '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '계곡':'🌊', '오름':'⛰️' };
+const KIND_ICON = { '실내':'🏛️', '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '계곡':'🌊', '오름':'⛰️' };
 const FILTERS = [
   { id:'동굴', label:'동굴', test:o => o.kind==='동굴' },
   { id:'숲',   label:'숲',   test:o => o.kind==='숲' },
@@ -400,7 +406,8 @@ function legMin(a,b){
 const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176,176], '정방폭포':[202,180], '엉또폭포':[132,172],
               '사려니숲길':[236,120], '절물자연휴양림':[204,60], '천제연폭포':[102,172], '협재굴·쌍용굴 (한림공원)':[70,100], '한라수목원':[168,54],
               '산방굴사':[82,154], '소정방폭포':[224,176], '제주곶자왈도립공원':[56,130], '쇠소깍':[264,170], '서귀포 치유의 숲':[150,152],
-              '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[226,92] };
+              '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[226,92],
+              '물영아리오름':[264,140], '국립제주박물관':[190,46], '제주도립미술관':[172,86], '왈종미술관':[204,184] };
 function mapSvg(list, shownNames=[]){
   const pins = list.map(o=>{
     const [x,y] = POS[o.name] || [180,120], sel = state.sel===o.name, col = o.group==='after' ? '#9AA7A3' : (sel?'#B8641A':(shownNames.length && !shownNames.includes(o.name) ? '#F3C79C' : '#E8913A'));
@@ -600,10 +607,14 @@ function local(el){
       ${o.warn.length?`<div class="lock" style="margin:10px 0 6px">⚠ ${o.warn.map(esc).join('<br>⚠ ')}</div>`:''}
       <p class="tiny" style="margin:6px 0 8px">출처: ${o.url?`<a href="${o.url}" target="_blank" rel="noopener">${esc(o.src)}</a>`:esc(o.src)}</p>
       <div class="mlinks">${mapLinks(o)}</div>
+      ${state.plan.includes(o.name) ? `<button class="btn mint" data-go="plan">이미 일정에 있어 · 일정 보러 가기</button>` : `<button class="btn main" data-addlocal="${esc(o.name)}">오늘 일정에 담기</button>`}
+      <p class="tiny" style="margin:6px 0 0">시간은 숙소(애월 가정)에서 어림잡은 값이야</p>
     </div>`).join('')}
+
     <p class="tiny">현지인 추천은 더 모을 거야. 직접 아는 곳이 있으면 알려 줘.</p>
   </div>
   <div class="foot"><button class="btn main" data-go="map">비 오는 날 지도로</button></div>`;
+  el.querySelectorAll('[data-addlocal]').forEach(b=>b.onclick=()=>{ if(!state.plan.includes(b.dataset.addlocal)) state.plan.push(b.dataset.addlocal); toast('일정에 담았어! 순서를 맞춰 보자'); go('plan'); });
 }
 
 /* ───── 시작 ───── */
