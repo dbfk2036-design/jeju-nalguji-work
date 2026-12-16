@@ -93,7 +93,7 @@
   .gc .hl{background:rgba(232,145,58,.14);border-radius:8px;padding:6px 10px}
   .note{margin:34px 0 40px;font-size:12.5px;color:#6a7579;border-top:1px dashed var(--soft);padding-top:14px}
   @media(max-width:560px){.bar{grid-template-columns:1fr 62px}.bar .track{grid-column:1/3;order:3}.bar .lab{grid-column:1}.bar .num{grid-column:2;grid-row:1}.theme{grid-template-columns:28px 1fr}.theme .n{grid-column:2;text-align:left}.in{grid-template-columns:30px 1fr}}
-  .dl button{background:#fff;color:#1C2226;font:inherit;font-weight:700;font-size:13.5px;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
+  .dl a.pdf{background:#fff}
   .toast{margin-top:12px;background:#FDF0E1;color:#1C2226;border:1px solid var(--tangerine);border-radius:10px;padding:10px 14px;font-size:13.5px;max-width:640px}
   .toast a{color:var(--tangerine-dark);font-weight:700}
   .toast .cp{margin-left:8px;background:var(--tangerine);border:0;border-radius:99px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer}
@@ -118,7 +118,7 @@
   <span class="tag">설문 결과 리포트</span>
   <h1>비 오는 날 제주 여행 불편 설문</h1>
   <p id="sub"></p>
-  <div class="dl noprint"><button type="button" id="pdfBtn">🖨 PDF로 저장</button><a class="xl" href="docs/설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a class="xl" href="report.xlsx" download>📊 집계표+차트 (report.xlsx)</a><a class="ghost" id="newwin" href="" target="_blank" rel="noopener">↗ 새 창에서 열기</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
+  <div class="dl noprint"><a class="xl pdf" href="report.pdf" download>📄 PDF로 저장 (report.pdf)</a><a class="xl" href="docs/설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a class="xl" href="report.xlsx" download>📊 집계표+차트 (report.xlsx)</a><a class="ghost" id="newwin" href="" target="_blank" rel="noopener">↗ 새 창에서 열기</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
   <div class="toast noprint" id="toast" hidden></div>
 </div></header>
 
@@ -287,17 +287,6 @@ $('insights').innerHTML = INS.map((x, i) => `<div class="in"><div class="no">${i
   $('newwin').href = here;
   toast.addEventListener('click', function (e) { var b = e.target; if (!b.classList || !b.classList.contains('cp')) return; var u = b.getAttribute('data-u'); var ok = function () { b.textContent = '복사됨 ✓'; }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function () { window.prompt('주소를 복사하세요 (Ctrl+C)', u); }); else window.prompt('주소를 복사하세요 (Ctrl+C)', u); });
   var openLink = function (u, label) { return ' <a href="' + u + '" target="_blank" rel="noopener">' + label + '</a>'; };
-  $('pdfBtn').addEventListener('click', function () {
-    var fired = false, f = function () { fired = true; };
-    window.addEventListener('beforeprint', f, { once: true });
-    say('인쇄 창을 여는 중이에요…');
-    try { window.print(); } catch (e) {}
-    setTimeout(function () {
-      window.removeEventListener('beforeprint', f);
-      if (fired) say('인쇄 창에서 <b>프린터를 “Microsoft Print to PDF”(또는 PDF로 저장)</b>로 고르고 <b>인쇄</b>를 누르세요. 용지는 A4예요. 이 앱 화면은 미리보기가 없고, 크롬·엣지에서 열면 미리보기를 볼 수 있어요.' + copyBtn());
-      else say('이 화면에서는 인쇄가 제대로 안 될 수 있어요. <b>크롬·엣지 주소창에 아래 주소를 붙여넣어</b> 열고 다시 눌러 주세요.<br><small>' + PUBLIC + '</small>' + copyBtn());
-    }, 900);
-  });
   Array.prototype.forEach.call(document.querySelectorAll('a.xl'), function (a) {
     a.addEventListener('click', function () {
       var name = decodeURIComponent(a.getAttribute('href').split('/').pop());
