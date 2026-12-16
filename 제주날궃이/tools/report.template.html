@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비 오는 날 제주 여행 불편 설문 — 결과 리포트</title>
+<style>
+  :root{--basalt:#1C2226;--basalt2:#2A3338;--mist:#EEF0EC;--paper:#FBFBF8;--line:#E1E5E1;--tangerine:#E8913A;--tangerine-dark:#B8641A;--sea:#6FB3AA;--soft:#B9C4C6;
+    --serif:'Gowun Batang',Georgia,'Noto Serif KR',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--mist);color:var(--basalt);font-family:var(--sans);line-height:1.6}
+  header{background:var(--basalt);color:#fff;padding:44px 20px 40px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  header .wrap{padding:0}
+  .tag{display:inline-block;font-size:12px;letter-spacing:.08em;color:var(--tangerine);border:1px solid var(--tangerine);border-radius:99px;padding:2px 12px}
+  h1{font-family:var(--serif);font-size:clamp(26px,5vw,38px);margin:14px 0 6px;line-height:1.3}
+  header p{margin:0;color:var(--soft);font-size:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:-26px auto 8px}
+  .kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(28,34,38,.06)}
+  .kpi b{display:block;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--tangerine-dark)}
+  .kpi span{font-size:12.5px;color:#5a6569}
+  section.sec{margin-top:34px}
+  .sec>h2{font-family:var(--serif);font-size:21px;margin:0 0 4px}
+  .sec>p.lead{margin:0 0 14px;color:#5a6569;font-size:14px}
+  .insight{background:var(--basalt);color:#fff;border-radius:14px;padding:18px 22px;margin-top:16px}
+  .insight h3{margin:0 0 8px;font-size:15px;color:var(--tangerine)}
+  .insight ul{margin:0;padding-left:20px;font-size:14.5px}
+  .insight li{margin:4px 0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:14px}
+  .card h3{font-size:15.5px;margin:0 0 2px;line-height:1.5}
+  .card .meta{font-size:12px;color:#7a8589;margin-bottom:12px}
+  .bar{display:grid;grid-template-columns:minmax(120px,38%) 1fr 62px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+  .bar .lab{line-height:1.35}
+  .bar .track{background:var(--mist);border-radius:99px;height:14px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--sea);border-radius:99px;transition:width .6s}
+  .bar.top .fill{background:var(--tangerine)}
+  .bar .num{text-align:right;font-variant-numeric:tabular-nums;color:#4b565a}
+  .bar.top .num{color:var(--tangerine-dark);font-weight:700}
+  .comments{list-style:none;margin:0;padding:0}
+  .comments li{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--tangerine);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14px}
+  .comments small{color:#7a8589;margin-left:6px}
+  .note{margin:34px 0 40px;font-size:12.5px;color:#6a7579;border-top:1px dashed var(--soft);padding-top:14px}
+  .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .dl a{background:var(--tangerine);color:#1C2226;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:99px;padding:8px 16px}
+  .dl a.ghost{background:transparent;color:#fff;border:1px solid var(--soft)}
+  @media(max-width:560px){.bar{grid-template-columns:1fr 54px}.bar .track{grid-column:1/3;order:3}.bar .lab{grid-column:1}.bar .num{grid-column:2;grid-row:1}}
+  @media print{header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.insight{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag">설문 결과 리포트</span>
+  <h1>비 오는 날 제주 여행 불편 설문</h1>
+  <p id="sub"></p>
+  <div class="dl"><a href="설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
+</div></header>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <section class="sec"><div class="insight"><h3>한눈에 보는 핵심</h3><ul id="insights"></ul></div></section>
+  <section class="sec"><h2>문항별 결과</h2><p class="lead">막대는 응답자 중 해당 보기를 고른 비율입니다. 체크박스 문항은 복수 응답이라 합이 100%를 넘을 수 있어요. 가장 높은 보기는 주황색으로 표시했어요.</p><div id="charts"></div></section>
+  <section class="sec"><h2>자유 의견 (Q10)</h2><p class="lead" id="clead"></p><ul class="comments" id="comments"></ul></section>
+  <p class="note">※ 이 리포트의 응답 50개는 서비스 기획 중 흐름을 점검하려고 만든 <b>테스트용 가상 데이터</b>입니다. 실제 여행자 의견이 아니므로 실제 설문 결과로 인용하지 마세요. 데이터 흐름: 구글 폼 → 응답 50개 자동 제출 → 엑셀(.xlsx) → 이 리포트.</p>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+const pct = (n, t) => Math.round(1000 * n / t) / 10;
+const rows = DATA.rows.map(l => l.split('|'));
+const N = rows.length;
+const Q = DATA.questions;
+const count = Q.map((q, qi) => q.options.map((_, oi) => rows.filter(r => r[qi + 1].includes(String(oi))).length));
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const topOf = qi => { const c = count[qi - 1]; const m = Math.max(...c); return { label: Q[qi - 1].options[c.indexOf(m)], n: m, p: pct(m, N) }; };
+const cnt = (qi, oi) => count[qi - 1][oi];
+const comments = rows.filter(r => r[10] !== '-');
+
+document.getElementById('sub').textContent = `응답 ${N}명 · 설문 문항 ${Q.length}개 · 응답 시간 ${rows[0][0].slice(0,5)}~${rows[N-1][0].slice(0,5)}`;
+
+// KPI
+const k = [
+  [N + '명', '총 응답'],
+  [pct(cnt(3,2) + cnt(3,3), N) + '%', '일정이 대부분 바뀌었거나 포기'],
+  [pct(cnt(6,0) + cnt(6,1), N) + '%', '우천 알림·혜택을 받겠다'],
+  [pct(cnt(9,0) + cnt(9,1), N) + '%', '쿠폰이 있으면 재방문 의향']
+];
+document.getElementById('kpis').innerHTML = k.map(x => `<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+
+// 핵심 요약
+const t4 = topOf(4), t7 = topOf(7), t8 = topOf(8);
+const good = N - cnt(5, 4);
+const rank4 = count[3].map((n, i) => ({ label: Q[3].options[i], p: pct(n, N) })).sort((a, b) => b.p - a.p).slice(1, 3);
+document.getElementById('insights').innerHTML = [
+  `비 때문에 일정이 <b>일부 이상 바뀐 사람은 ${pct(cnt(3,1)+cnt(3,2)+cnt(3,3), N)}%</b>예요. 비가 오면 계획이 흔들리는 게 일반적인 경험이에요.`,
+  `가장 큰 불편은 <b>“${esc(t4.label)}”(${t4.p}%)</b>. 뒤를 이어 ${rank4.map(x => `“${esc(x.label)}”(${x.p}%)`).join(", ")} 순이에요.`,
+  `비 덕분에 <b>좋았던 순간이 있었다는 응답이 ${pct(good, N)}%</b>. 불편한 날이 ‘가능성의 날’이 될 여지가 있어요.`,
+  `가고 싶은 우천 한정 경험 1위는 <b>“${esc(t7.label)}”(${t7.p}%)</b>.`,
+  `다시 오게 만들 것 1위는 <b>“${esc(t8.label)}”(${t8.p}%)</b>.`
+].map(s => `<li>${s}</li>`).join('');
+
+// 차트
+document.getElementById('charts').innerHTML = Q.slice(0, 9).map((q, qi) => {
+  const c = count[qi], m = Math.max(...c);
+  const bars = q.options.map((o, oi) => `<div class="bar${c[oi] === m ? ' top' : ''}"><div class="lab">${esc(o)}</div><div class="track"><div class="fill" style="width:${pct(c[oi], N)}%"></div></div><div class="num">${pct(c[oi], N)}% <small>(${c[oi]})</small></div></div>`).join('');
+  return `<div class="card"><h3>Q${q.no}. ${esc(q.title)}</h3><div class="meta">${q.type === 'checkbox' ? '복수 선택' : '단일 선택'} · 응답 ${N}명</div>${bars}</div>`;
+}).join('');
+
+// 자유 의견
+document.getElementById('clead').textContent = `${comments.length}명이 의견을 남겼어요 (응답률 ${pct(comments.length, N)}%). 비슷한 의견은 묶어 보면 아래 흐름이에요: 실내 장소·날씨별 추천, 대기·이동 정보, 우비 대여, 안전 대체 코스.`;
+document.getElementById('comments').innerHTML = comments.map(r => `<li>${esc(DATA.comments[+r[10]])}<small>${r[0]}</small></li>`).join('');
+</script>
+</body>
+</html>
