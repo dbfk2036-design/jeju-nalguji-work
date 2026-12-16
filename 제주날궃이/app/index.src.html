@@ -440,7 +440,7 @@ function map(el){
   el.innerHTML = `${bar('비 오는 날 더 좋은 곳','home')}
   <div class="body">
     ${wxStrip('',true)}
-    <div class="chips fix"><button class="chip" data-reset>다시 보기</button>${chips}</div>
+    <div class="chips fix"><button class="chip" data-reset>전체보기</button>${chips}</div>
     ${say('숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!', state.kids?'아이와 걷기 괜찮은 곳만 모았어. 위험한 곳은 뺐어':'비 오는 날엔 동굴·숲·폭포가 제일 좋아','sun',true)}
     <div class="mapbox">${mapSvg(list, shown.map(o=>o.name))}</div>
     <p class="mapnote">약도라 실제 위치와 달라. 번호는 아래 카드야.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이야.':''} <button class="linkbtn" data-toast="시간은 어림값이고, 대기 시간 자료는 아직 없어">시간 안내</button></p>
