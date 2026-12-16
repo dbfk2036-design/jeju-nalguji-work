@@ -104,6 +104,13 @@
   .sum div:first-child{border-top:0}
   .sum b{min-width:78px;color:var(--apricot-d)}
   .tiny{font-size:11.5px;color:var(--soft);margin-top:10px}
+  .lock.go{background:var(--mint)}
+  .lock.go li{margin-bottom:3px}
+  .lock.go li b{display:inline;margin:0 4px 0 0}
+  .lock small{display:block;margin-top:6px;font-size:11.5px;color:var(--soft)}
+  .mlinks{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .mlink{border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;box-shadow:0 3px 0 var(--ink)}
+  .mlinks.sm .mlink{font-size:12px;padding:4px 10px;min-height:30px;box-shadow:0 2px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -111,7 +118,7 @@
 <div class="side">
   <h1>날궂이 제주 · 앱 시안</h1>
   <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이에요. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져요.</p>
-  <p class="demo">시연용이에요. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(폭포·동굴·숲 5곳)과 <b>oreums.json</b>(오름 6곳, 비 그친 뒤)이에요.</p>
+  <p class="demo">시연용이에요. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(폭포·동굴·숲·계곡 15곳)과 <b>oreums.json</b>(오름 6곳, 비 그친 뒤)이에요.</p>
   <p>
     <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="settings">설정</button>
   </p>
@@ -213,23 +220,29 @@ function home(el){
   <div class="foot"><button class="btn sm ghost" data-toast="언어 선택은 아직 준비 중이야 (있으면 좋음)">🌐 언어</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
 }
 
-/* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲) + oreums.json(비 그친 뒤 오름) ───── */
+/* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲·계곡) + oreums.json(비 그친 뒤 오름) ───── */
 let ITEMS = [];
+let LINKS = { 카카오:'https://map.kakao.com/link/search/', 네이버:'https://map.naver.com/p/search/' };
+const mapLinks = (o, cls='mlink') => `<a class="${cls}" href="${LINKS.카카오}${encodeURIComponent(o.q)}" target="_blank" rel="noopener">🟡 카카오맵</a><a class="${cls}" href="${LINKS.네이버}${encodeURIComponent(o.q)}" target="_blank" rel="noopener">🟢 네이버지도</a>`;
 function buildItems(P, O){
-  const rain = (P.장소||[]).map(p => ({ name:p.이름, kind:p.종류, loc:p.위치, point:p.비오는날_포인트, info:p.정보||[], warn:p.주의||[], mins:p.머무는_분||60, order:p.순서||99, group:'rain' }));
+  LINKS = P.지도링크 || LINKS;
+  const rain = (P.장소||[]).map(p => ({ name:p.이름, kind:p.종류, loc:p.위치, point:p.비오는날_포인트, info:p.정보||[], warn:p.주의||[], mins:p.머무는_분||60, order:p.순서||99, group:'rain',
+    addr:p.주소||'', park:p.주차||'', how:p.가는방법||[], q:p.지도검색어||p.이름 }));
   const after = (O.오름||[]).map(o => ({ name:o.이름, kind:'오름', loc:o.위치,
     point:'비 오는 날 오르는 곳은 아니에요. 비가 그치고 길이 마른 뒤에 걸어요.',
     info:[`해발 ${o.해발고도_m}m` + (o.주변지면_기준높이_m?` (주변 땅에서 약 ${o.주변지면_기준높이_m}m 높이)`:''), `정상까지 ${o.정상까지_분}분 · 왕복 ${o.왕복_분}분`, `추천 계절: ${o.추천계절}`],
     warn:['비 온 뒤엔 흙길이 미끄러울 수 있어요 (일반 안내)'].concat(o.탐방안내?[o.탐방안내]:[]),
-    story:o.얽힌이야기, mins:hi(o.왕복_분), order:100+lo(o.정상까지_분), group:'after' }));
+    story:o.얽힌이야기, mins:hi(o.왕복_분), order:100+lo(o.정상까지_분), group:'after',
+    addr:o.위치, park:'주차 정보는 지도 앱에서 확인해 주세요', how:['렌터카: 내비에 \'' + o.이름 + '\'을 입력해요','버스: 지도 앱 길찾기에서 확인해요'], q:o.이름 }));
   ITEMS = rain.concat(after);
 }
 const findItem = n => ITEMS.find(x => x.name === n);
-const KIND_ICON = { '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '오름':'⛰️' };
+const KIND_ICON = { '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '계곡':'🌊', '오름':'⛰️' };
 const FILTERS = [
   { id:'동굴', label:'동굴', test:o => o.kind==='동굴' },
   { id:'숲',   label:'숲',   test:o => o.kind==='숲' },
-  { id:'폭포', label:'폭포', test:o => o.kind==='폭포' }
+  { id:'폭포', label:'폭포', test:o => o.kind==='폭포' },
+  { id:'계곡', label:'계곡', test:o => o.kind==='계곡' }
 ];
 function recommend(){ return ITEMS.filter(o=>o.group==='rain').sort((a,b)=>a.order-b.order); }
 function filtered(){
@@ -240,7 +253,9 @@ function filtered(){
 }
 
 /* 약도(위치는 읍·면·동만 보고 어림잡은 모양) */
-const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176,176], '정방폭포':[202,180], '엉또폭포':[128,164],
+const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176,176], '정방폭포':[202,180], '엉또폭포':[132,172],
+              '사려니숲길':[236,120], '절물자연휴양림':[204,60], '천제연폭포':[102,172], '협재굴·쌍용굴 (한림공원)':[70,100], '한라수목원':[168,54],
+              '산방굴사':[82,154], '소정방폭포':[224,176], '제주곶자왈도립공원':[56,130], '쇠소깍':[264,170], '서귀포 치유의 숲':[150,152],
               '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[226,92] };
 function mapSvg(list){
   const pins = list.map(o=>{
@@ -268,7 +283,7 @@ function map(el){
   el.innerHTML = `${bar('비 오는 날 더 좋은 곳','home')}
   <div class="body">
     <div class="chips">${chips}<button class="chip" data-reset>다시 보기</button></div>
-    ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 비 오는 날 더 좋은 자연 코스를 보여 줄게' : '비 오는 날엔 동굴·숲·폭포가 제일 좋아! 오름은 비 그친 뒤에 따로 볼 수 있어','폭우나 호우특보가 있는 날엔 가기 전에 꼭 확인!','sun',true)}
+    ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 비 오는 날 더 좋은 자연 코스를 보여 줄게' : '비 오는 날엔 동굴·숲·폭포가 제일 좋아! 지도 앱 링크도 붙여 놨어. 오름은 비 그친 뒤에 따로 볼 수 있어','폭우나 호우특보가 있는 날엔 가기 전에 꼭 확인!','sun',true)}
     <div class="mapbox">${mapSvg(list)}</div>
     <p class="mapnote">약도예요 (실제 위치와 달라요). 핀을 누르면 아래 카드가 골라져요.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이에요.':''}</p>
     ${shown.length ? shown.map(card).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>다시 보기를 눌러 볼래?</p></div>`}
@@ -304,6 +319,12 @@ function place(el, name){
       ${o.info.map(t=>`<li>${esc(t)}</li>`).join('')}
       ${o.warn.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
     ${o.story?`<div class="card"><h3>제주 이야기</h3><p style="color:var(--ink);font-size:14px;line-height:1.55;margin-top:4px">${esc(o.story)}</p></div>`:''}
+    <div class="lock go"><b>🚗 가는 방법 · 주차</b><ul>
+      ${o.addr?`<li><b>주소</b> ${esc(o.addr)}</li>`:''}
+      ${o.park?`<li><b>주차</b> ${esc(o.park)}</li>`:''}
+      ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="mlinks">${mapLinks(o)}</div>
+      <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와요</small></div>
     <p class="tiny">${esc(META.비고)}</p>
   </div>
   <div class="foot">
@@ -334,7 +355,7 @@ function plan(el){
   } else {
     after = rows.map((r,i)=>`${i>0?'<p class="gap">이동 약 30분 (예시)</p>':''}
       <div class="stop"><div class="tm">${hhmm(r.start)}–${hhmm(r.end)}</div>
-        <div class="nm"><b>${esc(r.o.이름)}</b><span>왕복 ${esc(r.o.왕복_분)}분 · ${esc(r.o.위치)}</span></div>
+        <div class="nm"><b>${esc(r.o.name)}</b><span>머무는 시간 약 ${r.o.mins}분 · ${esc(r.o.loc)}</span><div class="mlinks sm">${mapLinks(r.o)}</div></div>
         <div class="ctl"><button data-up="${i}" aria-label="위로" ${i==0?'disabled':''}>▲</button><button data-down="${i}" aria-label="아래로" ${i==rows.length-1?'disabled':''}>▼</button><button data-del="${i}" aria-label="빼기">✕</button></div></div>`).join('');
   }
   el.innerHTML = `${bar('깨진 계획, 내가 다시 짤게','home')}
@@ -357,7 +378,7 @@ function done(el){
   el.innerHTML = `${bar('오늘은 이렇게 놀자!')}
   <div class="body done">
     ${say('우비 챙겼지? 비 오는 날엔 비 오는 대로 즐겨 보자','우비 수령은 아직 준비 중이라 직접 챙겨 가자. 폭우 특보 땐 가기 전에 꼭 확인!','happy')}
-    <div class="sum">${rows.map(r=>`<div><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.이름)} · 왕복 ${esc(r.o.왕복_분)}분</span></div>`).join('')}</div>
+    <div class="sum">${rows.map(r=>`<div><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.name)} · 약 ${r.o.mins}분</span></div>`).join('')}</div>
     <p class="tiny">길 안내와 대기 시간은 아직 없어요. 시연용 시간이에요.</p>
   </div>
   <div class="foot"><button class="btn main" data-toast="길 안내는 아직 준비 중이야">출발하기</button><button class="btn" data-go="home">처음으로</button></div>`;
