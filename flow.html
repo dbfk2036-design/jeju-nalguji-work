@@ -35,6 +35,13 @@
   .card b{display:block;font-size:13.5px;margin-bottom:2px}
   .card small{color:var(--muted);display:block;line-height:1.4}
   .card.d{border-style:dashed;border-color:var(--gray);background:#fafafa}
+  .card.new{border-color:#2A6F68;background:#E6F3F1}
+  .card.new .no{background:#2A6F68}
+  .lang{display:inline-block;background:#2A6F68;color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13.5px;margin-right:6px}
+  .lang i{font-style:normal;font-size:10px;background:#fff;color:#2A6F68;border-radius:99px;padding:0 6px;margin-left:4px}
+  .fx table td.k2{background:#f4f1e8;font-weight:700;width:150px}
+  .fx .blk{color:#B3262A;font-weight:700}
+  .fx .need{color:#1F5E58;font-weight:700}
   .card .no{float:right;font-size:11px;color:#fff;background:#B8641A;border-radius:99px;padding:0 7px}
   .card.d .no{background:var(--gray)}
   .tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--basalt);margin:4px -12px 0;background:#1C2226;color:#EEF0EC}
@@ -116,7 +123,7 @@
       <p class="shape">그림 모양: 앱 화면 + 카드 (실제 화면에 가깝게)</p>
       <div class="app">
         <div class="top">▼ 스마트폰 화면 — 탭마다 들어 있는 기능</div>
-        <div class="sosrow"><span class="sos">🆘 긴급 도움 (3)</span></div>
+        <div class="sosrow"><span class="lang">🌐 한 / EN <i>NEW</i></span> <span class="sos">🆘 긴급 도움 (3)</span></div>
         <div class="cols">
           <div class="col">
             <h3>🏠 오늘</h3>
@@ -130,6 +137,7 @@
             <p class="for">전날 밤 숙소에서 동선 짜기</p>
             <div class="card"><span class="no">4</span><b>이동 시간 기반 동선 정렬</b><small>이동 시간 순 자동 정렬</small></div>
             <div class="card d"><span class="no">9</span><b>가족용 코스 난이도·시설</b><small>난이도 · 수유실 · 유모차</small></div>
+            <div class="card new"><span class="no">N1</span><b>한글 목적지 카드</b><small>택시 기사·버스 기사에게 보여 주는 한글 이름·주소</small></div>
           </div>
           <div class="col">
             <h3>🗺 탐색</h3>
@@ -142,6 +150,8 @@
             <h3>⚙ 더보기</h3>
             <p class="for">처음 한 번 설정</p>
             <div class="card d"><span class="no">8</span><b>한·영 화면 + 통역</b><small>언어 전환, 통역 도우미</small></div>
+            <div class="card new"><span class="no">N2</span><b>이동수단 설정</b><small>렌터카 / 택시·버스 선택 → 동선·안내에 반영</small></div>
+            <div class="card new"><span class="no">N3</span><b>긴급 도움 영어 안내</b><small>영어 안내 + 관광통역 전화 연결</small></div>
           </div>
         </div>
         <div class="tabbar"><div>오늘</div><div>일정</div><div>탐색</div><div>더보기</div></div>
@@ -327,6 +337,24 @@
     </svg>
     </div>
     <div class="pick"><b>흐름 요약:</b> 오늘 탭 배너 → 대체 코스 → 장소 상세 → 일정 담기 → 이동 순서 확인까지 화면 이동 4번, 선택 3번(배너 누르기·마음에 드는 곳 있나·담을까)입니다. 빨간 4곳은 사용자 테스트로 확인한 것이 아니라 <b>구조와 기능 목록에서 예상한 헤맬 지점</b>이므로, 프로토타입 테스트에서 먼저 확인해 보세요.</div>
+  </section>
+  <!-- ================= 외국인 여행자 점검 ================= -->
+  <section class="journey fx">
+    <h2>외국인 여행자가 같은 흐름을 따라가면 · 막히는 곳과 추가 메뉴</h2>
+    <div class="scene"><b>에마 클라크(29, 영국 · 가상 인물)</b> — 한국어를 못 하고, 렌터카 없이 택시·버스로 다니는 3박 4일 개인 여행객. 둘째 날 아침, 비가 오는 상황에서 위 흐름과 똑같이 앱을 엽니다.
+      (설문 근거: 한국어 외 언어 정보 부족 12명(24%), 통역 희망 12명(24%), 영어로 쓴 주관식 5명(10%). 다만 설문에 '외국인 여부' 문항이 없어 응답자를 외국인으로 따로 구분할 수 없고, 이 인물은 위 숫자와 주관식 내용을 바탕으로 가정한 것입니다.)</div>
+    <table>
+      <tr><th>흐름 단계</th><th>막히는 곳 (예상)</th><th>필요한 메뉴·대응</th><th>우선순위</th></tr>
+      <tr><td class="k2">0. 앱 실행</td><td><span class="blk">첫 화면이 한국어뿐</span>이면 시작도 못 합니다. 지금 구조에서는 언어 전환(8번)이 더보기 안에 점선(있으면 좋음)으로 숨어 있습니다.</td><td class="need">첫 실행 시 언어 선택 + 모든 화면 위쪽 <b>🌐 한/EN 버튼</b>(N0, 그림에 추가)</td><td>꼭 필요</td></tr>
+      <tr><td class="k2">1. 오늘 탭 배너</td><td>"비 예보" 문구와 지역명이 한국어라 날씨를 파악하지 못합니다.</td><td class="need">배너·지역명 영문 병기</td><td>꼭 필요</td></tr>
+      <tr><td class="k2">2. 대체 코스 카드</td><td>장소 이름이 한글뿐이라 지도에서 찾거나 기사에게 말할 수 없습니다. 영어 검색도 안 됩니다.</td><td class="need">장소 이름 <b>영어·한글 병기</b>, 영어로 검색 가능(6번과 연결)</td><td>꼭 필요</td></tr>
+      <tr><td class="k2">3. 장소 상세</td><td>운영시간·메뉴·예약이 한국어이고 예약은 전화인 경우가 많아 <span class="blk">예약에서 막힙니다</span>.</td><td class="need">영어 설명·메뉴, 예약 링크가 없으면 전화 예약 문구 예시 제공 (통역 도우미 8번과 연결)</td><td>다음 단계</td></tr>
+      <tr><td class="k2">3→4. 이동</td><td>렌터카가 없어 택시·버스를 타야 하는데 <span class="blk">기사에게 영어가 안 통합니다</span>. 설문에서도 택시 불편이 9명(18%)입니다.</td><td class="need"><b>한글 목적지 카드(N1)</b> — 화면을 보여 주기만 하면 되는 한글 이름·주소·전화</td><td>꼭 필요</td></tr>
+      <tr><td class="k2">4. 일정 겹침 선택</td><td>"대체/추가/그대로" 문구를 번역해도 뜻이 헷갈릴 수 있습니다.</td><td class="need">버튼에 그림(아이콘)과 짧은 영어를 함께 표시</td><td>다음 단계</td></tr>
+      <tr><td class="k2">5. 이동 시간 정렬</td><td>동선이 렌터카 이동을 전제로 계산되면 택시·버스 사용자에게 시간이 안 맞습니다.</td><td class="need"><b>이동수단 설정(N2)</b> — 렌터카 / 택시·버스 선택을 동선 계산에 반영</td><td>다음 단계</td></tr>
+      <tr><td class="k2">비상 상황</td><td>긴급 버튼(3번)이 한국어 안내뿐이면, 도움을 요청해야 할 때 가장 크게 막힙니다.</td><td class="need"><b>긴급 도움 영어 안내(N3)</b> — 영어 안내 + 관광통역 전화 연결</td><td>꼭 필요</td></tr>
+    </table>
+    <div class="pick"><b>정리:</b> 가장 먼저 막히는 곳은 <b>0단계(언어)</b>와 <b>이동 단계(택시 기사)</b>입니다. 그래서 메뉴 그림에 ① 모든 화면의 🌐 언어 버튼, ② 일정 탭의 한글 목적지 카드(N1), ③ 더보기의 이동수단 설정(N2)과 긴급 도움 영어 안내(N3)를 청록색 <b>NEW</b>로 추가했습니다. 기존 8번(통역)은 그대로 '있으면 좋음'(점선)이고, 언어 전환만 8번에서 떼어 '꼭 필요'로 올릴 것을 제안합니다. 데이터는 시연용 가상 응답이고 외국인 응답자를 구분할 수 없어, 실제 외국인 여행자 인터뷰로 확인이 필요합니다.</div>
   </section>
   <p class="foot">'꼭 필요' = docs/기능후보.md의 먼저·다음(1·2·3·4·6·7번), '있으면 좋음' = 나중(5·8·9·10번). 근거 응답 50개는 시연용 가상 데이터입니다.</p>
 </div>
