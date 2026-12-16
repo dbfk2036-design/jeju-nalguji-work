@@ -94,6 +94,8 @@
   .note{margin:34px 0 40px;font-size:12.5px;color:#6a7579;border-top:1px dashed var(--soft);padding-top:14px}
   @media(max-width:560px){.bar{grid-template-columns:1fr 62px}.bar .track{grid-column:1/3;order:3}.bar .lab{grid-column:1}.bar .num{grid-column:2;grid-row:1}.theme{grid-template-columns:28px 1fr}.theme .n{grid-column:2;text-align:left}.in{grid-template-columns:30px 1fr}}
   .dl button{background:#fff;color:#1C2226;font:inherit;font-weight:700;font-size:13.5px;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
+  .toast{margin-top:12px;background:#FDF0E1;color:#1C2226;border:1px solid var(--tangerine);border-radius:10px;padding:10px 14px;font-size:13.5px;max-width:640px}
+  .toast a{color:var(--tangerine-dark);font-weight:700}
   @page{size:A4;margin:12mm}
   @media print{
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -114,7 +116,8 @@
   <span class="tag">설문 결과 리포트</span>
   <h1>비 오는 날 제주 여행 불편 설문</h1>
   <p id="sub"></p>
-  <div class="dl noprint"><button type="button" onclick="window.print()">🖨 PDF로 저장</button><a href="docs/설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a href="report.xlsx" download>📊 집계표+차트 (report.xlsx)</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
+  <div class="dl noprint"><button type="button" id="pdfBtn">🖨 PDF로 저장</button><a class="xl" href="docs/설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a class="xl" href="report.xlsx" download>📊 집계표+차트 (report.xlsx)</a><a class="ghost" id="newwin" href="" target="_blank" rel="noopener">↗ 새 창에서 열기</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
+  <div class="toast noprint" id="toast" hidden></div>
 </div></header>
 
 <main class="wrap">
@@ -271,6 +274,32 @@ $('groups').innerHTML = GR.map(g => {
 }).join('');
 
 $('insights').innerHTML = INS.map((x, i) => `<div class="in"><div class="no">${i + 1}</div><div><h3>${esc(x.t)}</h3><div class="ev">${x.ev.map(e => `<span><b>${esc(e[0])}</b>${esc(e[1])}</span>`).join('')}</div><p class="app"><i>앱 반영</i>${esc(x.app)}</p></div></div>`).join('');
+
+/* ───── 버튼: PDF 저장 · 엑셀 받기 (눌렀을 때 반응을 꼭 보여 줌) ───── */
+(function () {
+  var toast = $('toast'), t;
+  function say(html) { toast.innerHTML = html; toast.hidden = false; clearTimeout(t); t = setTimeout(function () { toast.hidden = true; }, 14000); }
+  var here = location.href.split('#')[0];
+  $('newwin').href = here;
+  var openLink = function (u, label) { return ' <a href="' + u + '" target="_blank" rel="noopener">' + label + '</a>'; };
+  $('pdfBtn').addEventListener('click', function () {
+    var fired = false, f = function () { fired = true; };
+    window.addEventListener('beforeprint', f, { once: true });
+    say('인쇄 창을 여는 중이에요…');
+    try { window.print(); } catch (e) {}
+    setTimeout(function () {
+      window.removeEventListener('beforeprint', f);
+      if (fired) say('인쇄 창에서 <b>대상을 “PDF로 저장”</b>, 용지를 <b>A4</b>로 고르세요. 창이 안 보이면 Ctrl+P(맥은 ⌘P)를 눌러 보세요.');
+      else say('이 화면에서는 인쇄 창이 열리지 않아요. 크롬·엣지 등 일반 브라우저에서 열어 다시 눌러 주세요.' + openLink(here, '▶ 새 창에서 열기') + ' · 또는 Ctrl+P(맥은 ⌘P)');
+    }, 900);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('a.xl'), function (a) {
+    a.addEventListener('click', function () {
+      var name = decodeURIComponent(a.getAttribute('href').split('/').pop());
+      say('<b>' + name + '</b> 내려받는 중이에요. 몇 초 안에 받은 파일이 안 보이면' + openLink(a.href, '▶ 새 창에서 열어 받기') + ' 를 눌러 주세요.');
+    });
+  });
+})();
 </script>
 </body>
 </html>
