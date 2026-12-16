@@ -196,6 +196,7 @@ function wxStrip(){
     <small>${WX.live ? '제주시 지금' : '제주시 (시연용 예시)'}</small></div>`;
 }
 async function loadWx(){
+  if(!/[?&]live=1/.test(location.search)) return;   // 기본은 시연용 "비 오는 날"로 고정, 주소 뒤에 ?live=1 을 붙이면 실제 날씨
   try{
     const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 4000);
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=33.5&longitude=126.53&current=temperature_2m,weather_code&timezone=Asia%2FSeoul', { signal: ctl.signal });
