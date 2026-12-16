@@ -100,14 +100,48 @@
   .jc{stroke:#D9484A;stroke-width:1.8;stroke-dasharray:5 4;fill:none}
   .jcall{box-sizing:border-box;width:100%;height:100%;background:#FDECEC;border:2px solid #D9484A;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.5;color:#1C2226;font-family:inherit}
   .jcall b{color:#B3262A}
+  /* 추천 메뉴 구조(꼭 필요 기능 기준) */
+  .rec{margin:24px 0 0;background:#EEF0EC;border:1px solid #2A3338;border-radius:18px;padding:18px 20px}
+  .rec h2{font-family:"Gowun Batang",Batang,Georgia,serif;margin:0 0 2px;font-size:22px}
+  .rec .shape{margin:0 0 10px;font-size:13px;color:var(--muted)}
+  .rec .rlegend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:0 0 8px}
+  .rec .rlegend span{display:flex;align-items:center;gap:7px}
+  .rbox{background:#fff;border:2px solid #1C2226;border-radius:14px;padding:6px;overflow-x:auto}
+  .rbox svg{width:100%;min-width:760px;height:auto;display:block}
+  .rbox text{font-family:inherit}
+  .rn-t{font-size:15px;font-weight:700;fill:#1C2226}
+  .rn-s{font-size:12px;fill:#4A555A}
+  .rn-w{fill:#EEF0EC}
+  .rn-tab{font-size:17px;font-weight:700;fill:#EEF0EC;text-anchor:middle}
+  .rn-tabs{font-size:11.5px;fill:#B9C4C6;text-anchor:middle}
+  .rn-step{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle}
+  .rn-no{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle}
 </style>
 </head>
 <body>
 <header>
   <h1>🍊 제주 여행 도우미 앱 — 메뉴 구조도</h1>
-  <p>같은 '꼭 필요' 기능을 서로 다른 구성·그림으로 정리한 A안과 B안 · 기능 번호는 docs/기능후보.md 기준</p>
+  <p>맨 위: 날궂이 제주 추천 구조(docs/기능목록.md 기준) · 아래 A안·B안·이용 흐름도는 이전 기능 후보 기준의 초기 안이에요</p>
 </header>
 <div class="wrap">
+
+  <!-- ===== 추천 메뉴 구조: docs/기능목록.md '꼭 필요' 기준 ===== -->
+  <section class="rec" id="rec">
+    <h2>추천 메뉴 구조 · 날궂이 제주 (꼭 필요 기능 4개 기준)</h2>
+    <p class="shape">그림 모양: 왼쪽에서 오른쪽으로 뻗는 나무(트리) — 앱 → 하단 탭 3개 → 기능. 핵심 페르소나 서은 씨의 아침 순서 ①②③을 따라 읽어요. 기능 번호는 docs/기능목록.md 기준이에요.</p>
+    <div class="rlegend">
+      <span><i class="sw"></i> 꼭 필요 (실선)</span>
+      <span><i class="sw d"></i> 있으면 좋음 (점선, 자리만 마련)</span>
+      <span>나중에(쿠폰·도장·예산)는 첫 구조에 넣지 않았어요</span>
+    </div>
+    <div class="rbox"><svg id="recsvg" viewBox="0 0 1000 700" role="img" aria-label="날궂이 제주 추천 메뉴 구조도"></svg></div>
+    <div class="why">
+      <h3>왜 이렇게 구성했나요</h3>
+      <p>서은 씨는 비 오는 날 아침에 알림을 받고 → 코스를 고르고 → 일정을 바꿔요. 그래서 탭도 <b>오늘 → 일정 → 설정</b> 순서로 두고, 알림을 누르면 곧바로 '오늘'이 열려요.</p>
+      <p>가장 큰 불편이 '갈 곳 정보를 못 찾는다'(44%)라서 첫 화면을 <b>비 오는 날 지도 한 장</b>으로 했고, 현지인 추천은 따로 검색 화면을 만들지 않고 같은 지도 위 핀으로 넣었어요.</p>
+      <p>꼭 필요 4개는 탭 3개 안에서 모두 해결되고, 점선 기능은 같은 탭 안에 자리만 잡아 두어서 나중에 붙여도 메뉴가 바뀌지 않아요.</p>
+    </div>
+  </section>
 
   <div class="legend">
     <span><i class="sw"></i> 꼭 필요 (실선)</span>
@@ -356,7 +390,67 @@
     </table>
     <div class="pick"><b>정리:</b> 가장 먼저 막히는 곳은 <b>0단계(언어)</b>와 <b>이동 단계(택시 기사)</b>입니다. 그래서 메뉴 그림에 ① 모든 화면의 🌐 언어 버튼, ② 일정 탭의 한글 목적지 카드(N1), ③ 더보기의 이동수단 설정(N2)과 긴급 도움 영어 안내(N3)를 청록색 <b>NEW</b>로 추가했습니다. 기존 8번(통역)은 그대로 '있으면 좋음'(점선)이고, 언어 전환만 8번에서 떼어 '꼭 필요'로 올릴 것을 제안합니다. 데이터는 시연용 가상 응답이고 외국인 응답자를 구분할 수 없어, 실제 외국인 여행자 인터뷰로 확인이 필요합니다.</div>
   </section>
-  <p class="foot">'꼭 필요' = docs/기능후보.md의 먼저·다음(1·2·3·4·6·7번), '있으면 좋음' = 나중(5·8·9·10번). 근거 응답 50개는 시연용 가상 데이터입니다.</p>
+  <p class="foot">아래쪽 A안·B안·이용 흐름도의 '꼭 필요' = 이전 docs/기능후보.md 기준(1·2·3·4·6·7번), '있으면 좋음' = 나중(5·8·9·10번). 맨 위 추천 구조는 새 docs/기능목록.md 기준이에요. 근거 응답은 시연용 가상 데이터입니다.</p>
 </div>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg', svg=document.getElementById('recsvg');
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e}
+  var tabs=[
+    {name:'오늘',sub:'첫 화면 · 지도 한 장',step:'②',leaves:[
+      {n:1,t:'비 오는 날 모드',s:'실내·우천 코스를 지도 한 화면에',solid:1},
+      {n:2,t:'현지인 추천 장소',s:'같은 지도 위 “현지인 추천” 핀·목록',solid:1},
+      {n:7,t:'대기·이동 정보',s:'장소 카드에 대기 시간·버스 대기',solid:0},
+      {n:8,t:'접근성·주차 필터',s:'계단·주차 거리·평지 여부로 거르기',solid:0},
+      {n:9,t:'우천 한정 경험',s:'폭포·빗속 숲길 등 ‘우천 한정’ 라벨',solid:0}]},
+    {name:'일정',sub:'오늘 일정 바꾸기',step:'③',leaves:[
+      {n:3,t:'우천 대체 일정',s:'깨진 계획을 대체 코스로 다시 짜 줌',solid:1}]},
+    {name:'설정',sub:'알림·동행·혜택',step:'',leaves:[
+      {n:4,t:'비 시작 알림',s:'하루 1회, 빈도는 직접 설정',solid:1},
+      {n:5,t:'동행 모드',s:'아이 동반·부모님 등 선택 → 코스 맞춤',solid:0},
+      {n:6,t:'한정 우비 수령',s:'수령처를 지도에 표시',solid:0}]}
+  ];
+  var Y0=92,STEP=66,LH=54,LX=560,LW=420,TX=250,TW=180,TH=70,RX=20,RW=150,RH=70;
+  var idx=0,tabC=[];
+  tabs.forEach(function(tb){tb.y0=Y0+STEP*idx;idx+=tb.leaves.length;tb.y1=Y0+STEP*(idx-1)+LH;tb.cy=(tb.y0+tb.y1)/2;tabC.push(tb.cy)});
+  var rootCy=tabC.reduce(function(a,b){return a+b},0)/3;
+  // 연결선 먼저
+  function curve(x1,y1,x2,y2,solid){var m=(x1+x2)/2;el('path',{d:'M'+x1+' '+y1+' C'+m+' '+y1+' '+m+' '+y2+' '+x2+' '+y2,fill:'none',stroke:solid?'#1C2226':'#9aa0a4','stroke-width':solid?2.5:2,'stroke-dasharray':solid?'':'6 5'})}
+  tabs.forEach(function(tb){
+    curve(RX+RW,rootCy,TX,tb.cy,1);
+    tb.leaves.forEach(function(lf,i){lf.cy=tb.y0+i*STEP+LH/2;curve(TX+TW,tb.cy,LX,lf.cy,lf.solid)})
+  });
+  // 알림 진입
+  el('rect',{x:RX,y:14,width:500,height:46,rx:23,fill:'#FDF0E1',stroke:'#E8913A','stroke-width':2.5});
+  el('circle',{cx:RX+24,cy:37,r:12,fill:'#B8641A'}); el('text',{x:RX+24,y:41.5,class:'rn-step'},'①');
+  el('text',{x:RX+46,y:33,class:'rn-t'},'📲 비가 시작되면 알림 한 번(4번)');
+  el('text',{x:RX+46,y:51,class:'rn-s'},'누르면 곧바로 ‘오늘’ 탭이 열려요');
+  el('path',{d:'M'+(TX+TW/2)+' 60 L'+(TX+TW/2)+' '+(tabs[0].cy-TH/2-4),fill:'none',stroke:'#E8913A','stroke-width':2.5});
+  el('path',{d:'M'+(TX+TW/2-6)+' '+(tabs[0].cy-TH/2-12)+' L'+(TX+TW/2)+' '+(tabs[0].cy-TH/2-2)+' L'+(TX+TW/2+6)+' '+(tabs[0].cy-TH/2-12),fill:'none',stroke:'#E8913A','stroke-width':2.5});
+  // 루트
+  el('rect',{x:RX,y:rootCy-RH/2,width:RW,height:RH,rx:16,fill:'#1C2226'});
+  el('text',{x:RX+RW/2,y:rootCy-4,class:'rn-tab'},'날궂이 제주');
+  el('text',{x:RX+RW/2,y:rootCy+16,class:'rn-tabs'},'앱 (하단 탭 3개)');
+  // 탭
+  tabs.forEach(function(tb){
+    el('rect',{x:TX,y:tb.cy-TH/2,width:TW,height:TH,rx:14,fill:'#2A3338',stroke:'#E8913A','stroke-width':3});
+    el('text',{x:TX+TW/2,y:tb.cy-2,class:'rn-tab'},tb.name);
+    el('text',{x:TX+TW/2,y:tb.cy+18,class:'rn-tabs'},tb.sub);
+    if(tb.step){el('circle',{cx:TX+TW-6,cy:tb.cy-TH/2+4,r:12,fill:'#B8641A'});el('text',{x:TX+TW-6,y:tb.cy-TH/2+8.5,class:'rn-step'},tb.step)}
+  });
+  // 기능
+  tabs.forEach(function(tb){tb.leaves.forEach(function(lf){
+    var y=lf.cy-LH/2, c=lf.solid?'#1C2226':'#9aa0a4';
+    el('rect',{x:LX,y:y,width:LW,height:LH,rx:12,fill:lf.solid?'#fff':'#fafafa',stroke:lf.solid?'#E8913A':'#9aa0a4','stroke-width':lf.solid?3:2,'stroke-dasharray':lf.solid?'':'7 5'});
+    el('text',{x:LX+16,y:y+23,class:'rn-t',fill:lf.solid?'#1C2226':'#6a7579'},lf.t);
+    el('text',{x:LX+16,y:y+41,class:'rn-s'},lf.s);
+    el('circle',{cx:LX+LW-24,cy:lf.cy,r:13,fill:lf.solid?'#B8641A':'#9aa0a4'});
+    el('text',{x:LX+LW-24,y:lf.cy+4.5,class:'rn-no'},lf.n);
+  })});
+  // 앞 표시
+  var last=tabs[2].leaves[2].cy+LH/2+22;
+  el('text',{x:LX,y:Math.min(last,690),'font-size':12,fill:'#4A555A'},'원 안의 숫자 = docs/기능목록.md의 기능 번호');
+})();
+</script>
 </body>
 </html>
