@@ -171,6 +171,8 @@
   .wx.mini .wxe svg{width:42px;height:36px}
   .wx.mini .wxt svg{width:12px;height:21px}
   .wx.mini .wxfc{width:26px;height:26px;vertical-align:-7px}
+  .pushcard .dropi{width:15px;height:18px;vertical-align:-4px}
+  .pin.m{background:var(--mint)}
 </style>
 </head>
 <body>
@@ -193,6 +195,7 @@
   <div class="screen" id="s-plan"></div>
   <div class="screen" id="s-done"></div>
   <div class="screen" id="s-settings"></div>
+  <div class="screen" id="s-local"></div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -300,7 +303,7 @@ function go(name, arg){ location.hash = '#/' + name + (arg!=null ? '/' + encodeU
 function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings };
+  const views = { push, home, map, place, plan, done, settings, local };
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -325,7 +328,7 @@ document.addEventListener('keydown', e => {   // 버튼 모양 칸(role=button)�
 function push(el){
   el.innerHTML = `<div class="lockscr">
     <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>${wxStrip()}
-    <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 🌧</span>
+    <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 <svg class="dropi" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 3 Q20 13 20 18 A8 8 0 0 1 4 18 Q4 13 12 3 Z" fill="#CFE6FF" stroke="#1C2226" stroke-width="2.6" stroke-linejoin="round"/><circle cx="9.5" cy="18" r="1.6" fill="#1C2226"/><circle cx="14.5" cy="18" r="1.6" fill="#1C2226"/><path d="M10 21 Q12 23 14 21" fill="none" stroke="#1C2226" stroke-width="1.8" stroke-linecap="round"/><circle cx="7.5" cy="21" r="1.5" fill="#FFB5C8"/><circle cx="16.5" cy="21" r="1.5" fill="#FFB5C8"/></svg></span>
       <div class="mini">${recommend().slice(0,3).map(o=>`<i>${esc(o.name)}</i>`).join('')}</div></div></button>
     <p class="hint">알림을 눌러 봐 (하루 1회만 와)</p>
   </div>`;
@@ -342,7 +345,7 @@ function home(el){
     <div class="pins">
       <div class="pin a big" data-go="map" role="button" tabindex="0"><i>🗺️</i><b>비 오는 날 지도 보기</b>안 젖고 놀 곳 한눈에</div>
       <div class="pins3">
-        <div class="pin dashp" data-toast="현지인 추천은 아직 준비 중이야 (있으면 좋음)" role="button" tabindex="0"><i>🏡</i><b>현지인 추천</b>준비 중</div>
+        <div class="pin m" data-go="local" role="button" tabindex="0"><i>🏡</i><b>현지인 추천</b>제주 사람 정보</div>
         <div class="pin l" data-go="plan" role="button" tabindex="0"><i>🗓️</i><b>일정 바꾸기</b>다시 짜기</div>
         <div class="pin p" data-go="settings" role="button" tabindex="0"><i>🔔</i><b>비 알림</b>딱 한 번만</div>
       </div>
@@ -422,7 +425,7 @@ function map(el){
   const chips = `<button class="chip ${state.kids?'on':''}" data-kids>${state.kids?'✓ ':''}👶 아이와 함께</button>`
     + FILTERS.map(f=>`<button class="chip ${state.filters.has(f.id)?'on':''}" data-f="${f.id}">${state.filters.has(f.id)?'✓ ':''}${KIND_ICON[f.id]} ${f.label}</button>`).join('')
     + `<button class="chip ${state.after?'on':''}" data-after>${state.after?'✓ ':''}비 그친 뒤(오름)</button>`
-    + `<button class="chip dash" data-toast="현지인 추천 데이터는 아직 없어 (있으면 좋음)">현지인 추천</button>`;
+    + `<button class="chip" data-go="local">🏡 현지인 추천</button>`;
   el.innerHTML = `${bar('비 오는 날 더 좋은 곳','home')}
   <div class="body">
     ${wxStrip('',true)}
@@ -559,6 +562,48 @@ function settings(el){
   $('#from',el).onchange=e=>{ s.from=e.target.value; };
   el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ s.who=b.dataset.who; settings(el); });
   $('#save',el).onclick=()=>{ saveSettings(); toast('저장했어!'); go('home'); };
+}
+
+/* ───── 현지인 추천 (검색으로 확인한 것만) ───── */
+const LOCAL = [
+  { name:'물영아리오름', tag:'제주 주민 글', q:'물영아리오름', rain:true,
+    why:'제주 동부에 사는 필자가 "비 오는 날 가면 더 좋은 오름"으로 꼽았어.',
+    info:['람사르 습지로 등재된 곳이라고 방문기에 나와 (2006년)','주차장이 넓고 입장료가 없다고 해','탐방로에 매점이 없어서 물은 미리 챙겨 가'],
+    warn:['비 온 뒤엔 흙길이 미끄러울 수 있어 (일반 안내)'],
+    src:'GQ Korea 「제주 주민의 테마별 제주 동쪽 오름 추천」 + 개인 방문기', url:'https://www.gqkorea.co.kr/2026/03/01/%ec%97%ac%ed%96%89%ec%9e%90%eb%8a%94-%ec%9e%98-%eb%aa%a8%eb%a5%b4%eb%8a%94-%ec%a0%9c%ec%a3%bc-%ec%a3%bc%eb%af%bc%ec%9d%98-%ed%85%8c%eb%a7%88%eb%b3%84-%ec%a0%9c%ec%a3%bc-%eb%8f%99%ec%aa%bd-%ec%98%a4/' },
+  { name:'국립제주박물관', tag:'비 와도 OK · 실내', q:'국립제주박물관', rain:true,
+    why:'제주시 안에 있고 상설전시가 무료라서, 비 오는 날 짧게 들르기 좋다고 여러 글에서 꼽아.',
+    info:['주소: 제주시 일주동로 17 (건입동)','상설전시 무료 (유료 특별전시는 따로)','주차 무료','09:00~18:00 · 입장 마감 17:30 (글마다 시간이 조금 달라)','매주 월요일 쉬어'],
+    warn:['문의: 064-720-8000 · 가기 전에 공식 안내로 확인해'],
+    src:'여러 여행·안내 사이트 종합 (공식 확인 전)', url:'' },
+  { name:'제주도립미술관', tag:'비 와도 OK · 실내', q:'제주도립미술관', rain:true,
+    why:'조용히 작품을 보고 싶은 날 좋다고 소개돼. 도민 할인이 있다는 글도 있어.',
+    info:['주소: 제주시 1100로 2894-78','성인 2,000원 · 청소년 1,000원 · 어린이 500원 (일반 안내)','주차 무료 (야외주차장)','10월~6월 09:00~18:00, 7~9월 09:00~20:00 · 월요일 휴관'],
+    warn:['도민 50% 할인은 블로그 한 곳 말이야. 공식으로 확인 못 했어','문의: 064-710-4300'],
+    src:'여러 안내 사이트 + 블로그 (공식 확인 전)', url:'' },
+  { name:'왈종미술관', tag:'비 와도 OK · 실내', q:'왈종미술관', rain:true,
+    why:'정방폭포 입구 가까이에 있어서, 서귀포 쪽 폭포 코스와 같이 묶기 좋아.',
+    info:['주소: 서귀포시 칠십리로214번길 30 (동홍동)','10:00~18:00 · 입장 마감 17:30','매주 월요일 휴관','주차 가능 (무료라는 안내가 있어)'],
+    warn:['입장료는 글마다 달라서 말하지 않을게. 가기 전에 확인해 (064-763-3600)'],
+    src:'여러 안내 사이트 종합 (공식 확인 전)', url:'' }
+];
+function local(el){
+  el.innerHTML = `${bar('현지인 추천','home')}
+  <div class="body">
+    ${say('제주 사는 사람 이야기, 찾은 만큼만 알려 줄게','검색한 자료 기준이야')}
+    <div class="lock soft"><b>솔직하게 말할게</b> · 제주 사람이 직접 쓴 추천 글은 1건만 찾았어. 나머지는 도민이 자주 간다는 게 아니라, 비 오는 날 좋다고 여러 글에서 겹쳐 나온 실내 곳이야. 시간·요금은 꼭 확인해.</div>
+    ${LOCAL.map((o,i)=>`<div class="card">
+      <div class="meta" style="margin:0 0 6px"><span class="tag l">${esc(o.tag)}</span></div>
+      <p style="font-weight:800;font-size:16px">${esc(o.name)}</p>
+      <p style="margin-top:6px">${esc(o.why)}</p>
+      <ul style="margin:8px 0 0 18px;padding:0;font-size:13.5px">${o.info.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      ${o.warn.length?`<div class="lock" style="margin:10px 0 6px">⚠ ${o.warn.map(esc).join('<br>⚠ ')}</div>`:''}
+      <p class="tiny" style="margin:6px 0 8px">출처: ${o.url?`<a href="${o.url}" target="_blank" rel="noopener">${esc(o.src)}</a>`:esc(o.src)}</p>
+      <div class="mlinks">${mapLinks(o)}</div>
+    </div>`).join('')}
+    <p class="tiny">현지인 추천은 더 모을 거야. 직접 아는 곳이 있으면 알려 줘.</p>
+  </div>
+  <div class="foot"><button class="btn main" data-go="map">비 오는 날 지도로</button></div>`;
 }
 
 /* ───── 시작 ───── */
