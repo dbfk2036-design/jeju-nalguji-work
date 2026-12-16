@@ -310,8 +310,10 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on
 
 /* ───── 이동(해시 라우터) ───── */
 function go(name, arg){ location.hash = '#/' + name + (arg!=null ? '/' + encodeURIComponent(arg) : ''); }
+let curRoute = null, prevRoute = null;
 function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
+  prevRoute = curRoute; curRoute = name;
   const a = arg ? decodeURIComponent(arg) : null;
   const views = { push, home, map, place, plan, done, settings };
   const fn = views[name] || push;
@@ -474,7 +476,7 @@ function place(el, name){
   const o = findItem(name);
   if(!o){ el.innerHTML = lostHtml('그 장소는 못 찾았어','이름이 바뀌었거나 없는 곳이야. 지도에서 다시 골라 볼래?','지도로 가기','map'); return; }
   const inPlan = state.plan.includes(o.name);
-  el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name),'map')}
+  el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name), prevRoute==='plan' ? 'plan' : 'map')}
   <div class="body">
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', firstSent(o.point), o.group==='after'?'sun':'happy')}
