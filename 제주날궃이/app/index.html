@@ -103,10 +103,12 @@
   .pushcard .mini{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
   .pushcard .mini i{font-style:normal;font-size:11.5px;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--apricot)}
   .hint{margin:14px 0 0;font-size:12.5px;color:var(--soft);text-align:center}
-  .wx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 14px 6px;padding:7px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--sea);font-size:14px;flex:none}
-  .wx .wxe{font-size:24px;line-height:1}
-  .wx .wxt{font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
-  .wx small{width:100%;font-size:11px;color:var(--soft);margin:-2px 0 0 2px}
+  .wx{display:flex;align-items:center;gap:14px;margin:0 14px 8px;padding:8px 18px;border:3px solid var(--ink);border-radius:24px;background:var(--sea);flex:none}
+  .wx .wxl{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .wx .wxe{font-size:38px;line-height:1}
+  .wx .wxt{font-weight:800;font-size:17px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 10px}
+  .wx .wxr b{display:block;font-size:17px}
+  .wx small{display:block;font-size:11.5px;color:var(--soft);margin-top:2px}
   .toast{position:absolute;left:16px;right:16px;top:64px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:none}
   .toast{transform:translateY(-8px)}
@@ -192,8 +194,8 @@ const tempEmoji = t => t<=5 ? '🥶' : t<=12 ? '🧥' : t<=22 ? '🙂' : t<=28 ?
 function wxStrip(){
   const [ic, nm] = wxInfo(WX.code), t = Math.round(WX.t);
   return `<div class="wx" role="status" aria-label="제주시 날씨 ${nm} ${t}도">
-    <span class="wxe">${ic}</span><b>${nm}</b><span class="wxt">🌡️ ${t}° ${tempEmoji(t)}</span>
-    <small>${WX.live ? '제주시 지금' : '제주시 (시연용 예시)'}</small></div>`;
+    <div class="wxl"><span class="wxe">${ic}</span><span class="wxt">🌡️ ${t}°</span></div>
+    <div class="wxr"><b>${nm} ${tempEmoji(t)}</b><small>${WX.live ? '제주시 지금' : '제주시 (시연용 예시)'}</small></div></div>`;
 }
 async function loadWx(){
   if(!/[?&]live=1/.test(location.search)) return;   // 기본은 시연용 "비 오는 날"로 고정, 주소 뒤에 ?live=1 을 붙이면 실제 날씨
