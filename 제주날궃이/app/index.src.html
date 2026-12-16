@@ -103,6 +103,10 @@
   .pushcard .mini{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
   .pushcard .mini i{font-style:normal;font-size:11.5px;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--apricot)}
   .hint{margin:14px 0 0;font-size:12.5px;color:var(--soft);text-align:center}
+  .wx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 14px 6px;padding:7px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--sea);font-size:14px;flex:none}
+  .wx .wxe{font-size:24px;line-height:1}
+  .wx .wxt{font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
+  .wx small{width:100%;font-size:11px;color:var(--soft);margin:-2px 0 0 2px}
   .toast{position:absolute;left:16px;right:16px;top:64px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:none}
   .toast{transform:translateY(-8px)}
@@ -180,6 +184,27 @@ const say = (text, sub='', kind='sun', calm=false) =>
 const bar = (title, back) =>
   `<div class="top">${back?`<button class="iconbtn" data-go="${back}" aria-label="뒤로">‹</button>`:''}<h2>${title}</h2></div>`;
 
+/* ───── 날씨(제주시): 인터넷이 되면 무료 공개 API(Open-Meteo)에서, 안 되면 시연용 값 ───── */
+const WX = { t:14, code:63, live:false, feel:null };
+const wxInfo = c => c===0 ? ['☀️','맑음'] : c<=2 ? ['🌤️','구름 조금'] : c===3 ? ['☁️','흐림'] : c<=48 ? ['🌫️','안개']
+  : c<=57 ? ['🌦️','이슬비'] : c<=65 ? ['🌧️','비'] : c<=77 ? ['❄️','눈'] : c<=82 ? ['🌦️','소나기'] : c<=86 ? ['🌨️','눈'] : ['⛈️','천둥·번개'];
+const tempEmoji = t => t<=5 ? '🥶' : t<=12 ? '🧥' : t<=22 ? '🙂' : t<=28 ? '😎' : '🥵';
+function wxStrip(){
+  const [ic, nm] = wxInfo(WX.code), t = Math.round(WX.t);
+  return `<div class="wx" role="status" aria-label="제주시 날씨 ${nm} ${t}도">
+    <span class="wxe">${ic}</span><b>${nm}</b><span class="wxt">🌡️ ${t}° ${tempEmoji(t)}</span>
+    <small>${WX.live ? '제주시 지금' : '제주시 (시연용 예시)'}</small></div>`;
+}
+async function loadWx(){
+  try{
+    const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 4000);
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=33.5&longitude=126.53&current=temperature_2m,weather_code&timezone=Asia%2FSeoul', { signal: ctl.signal });
+    clearTimeout(tm); if(!r.ok) throw 0;
+    const j = await r.json(); const c = j.current;
+    if(c && typeof c.temperature_2m==='number'){ WX.t=c.temperature_2m; WX.code=c.weather_code; WX.live=true; route(); }
+  }catch(e){ /* 실패하면 시연용 값을 그대로 써요 */ }
+}
+
 let toastT;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2400); }
 
@@ -215,9 +240,9 @@ function push(el){
 
 /* ───── ① 홈 ───── */
 function home(el){
-  el.innerHTML = `${bar('오늘의 날궂이')}
+  el.innerHTML = `${bar('오늘의 날궂이')}${wxStrip()}
   <div class="body">
-    <div class="banner">🌧 오늘 제주에 비 와. 비 오는 날 더 좋은 곳으로 짜 놨어 <small style="font-weight:400;color:#4A555A">(시연용 소식)</small></div>
+    <div class="banner">${WX.live && !(WX.code>=51 && WX.code<=99) ? `${wxInfo(WX.code)[0]} 지금 제주는 ${wxInfo(WX.code)[1]}이야. 비 오면 바로 말해 줄게, 갈 곳은 미리 봐 둬!` : `🌧 오늘 제주에 비 와. 비 오는 날 더 좋은 곳으로 짜 놨어 ${WX.live?'':'<small style="font-weight:400;color:#4A555A">(시연용 소식)</small>'}`}</div>
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!','오늘 눌러 볼 곳은 이거 네 개뿐이야')}
     <div class="pins">
       <div class="pin a" data-go="map"><i>🗺️</i><b>비 오는 날 지도</b>안 젖고 놀 곳 한눈에</div>
@@ -303,7 +328,7 @@ function map(el){
     + FILTERS.map(f=>`<button class="chip ${state.filters.has(f.id)?'on':''}" data-f="${f.id}">${state.filters.has(f.id)?'✓ ':''}${KIND_ICON[f.id]} ${f.label}</button>`).join('')
     + `<button class="chip ${state.after?'on':''}" data-after>${state.after?'✓ ':''}비 그친 뒤(오름)</button>`
     + `<button class="chip dash" data-toast="현지인 추천 데이터는 아직 없어 (있으면 좋음)">현지인 추천</button>`;
-  el.innerHTML = `${bar('비 오는 날 더 좋은 곳','home')}
+  el.innerHTML = `${bar('비 오는 날 더 좋은 곳','home')}${wxStrip()}
   <div class="body">
     <div class="chips fix"><button class="chip" data-reset>다시 보기</button>${chips}</div>
     ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 숙소에서 가까운 순으로 보여 줄게' : '숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!', state.kids?'아이와 걷기 괜찮은 곳만 모았어. 위험한 곳은 뺐어':'비 오는 날엔 동굴·숲·폭포가 제일 좋아','sun',true)}
@@ -445,6 +470,7 @@ async function start(){
   const [P, O] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O)]);
   META = { 비고: (P.비고||'') };
   buildItems(P, O);
+  loadWx();
   if(!location.hash) location.hash = '#/push';
   route();
 }
