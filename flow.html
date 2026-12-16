@@ -147,19 +147,19 @@
     </div>
   </section>
   <section class="rec" id="rec2">
-    <h2>추천 ② 허브형 · 구름 카드 (꼭 필요 4개 기준)</h2>
-    <p class="shape">그림 모양: 구름 한 개 + 파스텔 스티커 카드 4장 — 탭 없이 홈 한 화면에서 바로 갈라져요. 점선 스티커는 카드에 붙은 '있으면 좋음' 기능이에요.</p>
+    <h2>추천 ② 허브형 · 우산 모양 (꼭 필요 4개 기준)</h2>
+    <p class="shape">그림 모양: 우산 한 개 — 살(패널) 4칸이 꼭 필요 기능 4개이고, 탭 없이 홈 한 화면에서 바로 갈라져요. 아래 매달린 점선 부적은 칸에 붙은 '있으면 좋음' 기능이에요.</p>
     <div class="rlegend">
-      <span><i class="sw"></i> 꼭 필요 (실선 카드)</span>
-      <span><i class="sw d"></i> 있으면 좋음 (점선 스티커)</span>
+      <span><i class="sw"></i> 꼭 필요 (실선 우산 칸)</span>
+      <span><i class="sw d"></i> 있으면 좋음 (점선 부적)</span>
       <span>①②③ = 서은 씨의 아침 순서</span>
     </div>
     <div class="rbox"><svg id="recsvg2" viewBox="0 0 780 700" role="img" aria-label="허브형 추천 메뉴 구조도"></svg></div>
     <div class="why">
       <h3>왜 이렇게 구성했나요</h3>
-      <p>탭을 없애고 홈 한 장에 큰 카드 4장을 놓았어요. 아이 손을 잡고 한 손으로 쓰는 서은 씨도 <b>누르는 곳이 4곳뿐</b>이라 헤매지 않아요.</p>
-      <p>구름과 파스텔 카드로 '비 오는 날도 귀엽고 기대되는 날'이라는 분위기를 만들어, 캡처해서 공유하고 싶어지는 첫 화면을 노렸어요.</p>
-      <p>'있으면 좋음' 기능은 관련 카드에 스티커로 붙여서, 나중에 켜도 홈 구성이 크게 바뀌지 않아요.</p>
+      <p>탭을 없애고 홈 한 장에 큰 우산 칸 4개을 놓았어요. 아이 손을 잡고 한 손으로 쓰는 서은 씨도 <b>누르는 곳이 4곳뿐</b>이라 헤매지 않아요.</p>
+      <p>우산과 파스텔 색 칸으로 '비 오는 날도 귀엽고 기대되는 날'이라는 분위기를 만들어, 캡처해서 공유하고 싶어지는 첫 화면을 노렸어요.</p>
+      <p>'있으면 좋음' 기능은 관련 칸 아래에 부적처럼 매달아서, 나중에 켜도 홈 구성이 크게 바뀌지 않아요.</p>
     </div>
   </section>
   </div>
@@ -167,8 +167,8 @@
   <section class="cmp" id="cmprec">
     <h2>두 구성 비교 · 장점과 단점</h2>
     <table>
-      <tr><th></th><th>① 탭형 (나무)</th><th>② 허브형 (구름 카드)</th></tr>
-      <tr><td class="k">한 줄 요약</td><td>하단 탭 3개 + 첫 화면이 지도</td><td>탭 없이 홈 한 장에서 카드 4장으로 갈라짐</td></tr>
+      <tr><th></th><th>① 탭형 (나무)</th><th>② 허브형 (우산)</th></tr>
+      <tr><td class="k">한 줄 요약</td><td>하단 탭 3개 + 첫 화면이 지도</td><td>탭 없이 홈 한 장에서 우산 칸 4개으로 갈라짐</td></tr>
       <tr><td class="k">장점</td><td class="pro">
         · 대부분의 앱과 같은 구조라 설명 없이 쓸 수 있어요<br>
         · 첫 화면이 곧 지도라 가장 큰 불편(갈 곳 정보 44%)을 바로 풀어요<br>
@@ -506,45 +506,56 @@
 <script>
 (function(){
   var NS='http://www.w3.org/2000/svg', svg=document.getElementById('recsvg2');
-  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e}
-  // 구름 (윤곽 → 안쪽 채움)
-  var shapes=[['circle',{cx:330,cy:108,r:38}],['circle',{cx:385,cy:84,r:48}],['circle',{cx:440,cy:98,r:42}],['circle',{cx:470,cy:122,r:30}],['circle',{cx:305,cy:128,r:26}],['rect',{x:300,y:104,width:196,height:50,rx:25}]];
-  shapes.forEach(function(s){var a=Object.assign({},s[1]);a.fill='#B9C4C6';a.stroke='#B9C4C6';a['stroke-width']=7;el(s[0],a)});
-  shapes.forEach(function(s){var a=Object.assign({},s[1]);a.fill='#F4F8F7';a.stroke='none';el(s[0],a)});
-  el('text',{x:398,y:112,'text-anchor':'middle',class:'rc-t'},'오늘의 날궂이');
-  el('text',{x:398,y:132,'text-anchor':'middle',class:'rc-s'},'알림을 누르면 여기로');
-  el('circle',{cx:330,cy:62,r:13,fill:'#B8641A'});el('text',{x:330,y:66.5,class:'rn-step'},'\u2460');
-  // 빗방울
-  [[345,172],[385,182],[430,172],[470,184]].forEach(function(p){el('path',{d:'M'+p[0]+' '+p[1]+' q-6 10 0 14 q6 -4 0 -14z',fill:'#6FB3AA',opacity:.85})});
-  el('text',{x:760,y:34,'text-anchor':'end','font-size':12,fill:'#6a7579'},'\u2699 설정은 오른쪽 위 프로필에');
-  // 카드
-  var cards=[
-    {x:30,y:215,c:'#FFE3CC',e:'\uD83D\uDDFA\uFE0F',t:'비 오는 날 지도',s:'실내·우천 코스를 한 화면에',n:1,step:'\u2461',st:[['\u23F1 대기·이동 정보',7],['\u267F 접근성 필터',8]]},
-    {x:410,y:215,c:'#D6F0EA',e:'\uD83C\uDFE1',t:'현지인 추천',s:'제주 사람이 고른 우천 장소',n:2,step:'',st:[['\uD83C\uDF27 우천 한정 경험',9]]},
-    {x:30,y:425,c:'#E6DEFF',e:'\uD83D\uDDD3\uFE0F',t:'일정 바꾸기',s:'깨진 계획을 대체 코스로',n:3,step:'\u2462',st:[['\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 동행 칩',5]]},
-    {x:410,y:425,c:'#FFDCE6',e:'\uD83D\uDD14',t:'비 알림',s:'하루 1회, 빈도는 직접 설정',n:4,step:'',st:[['\uD83E\uDDE5 우비 수령처',6]]}
+  function el(n,a,t,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;(p||svg).appendChild(e);return e}
+  var defs=el('defs',{});var cp=el('clipPath',{id:'domeclip'},null,defs);
+  var dome='M40 330 Q40 90 390 90 Q740 90 740 330';
+  el('path',{d:dome+' Z'},null,cp);
+  var P=[
+    {c:'#FFE3CC',e:'\uD83D\uDDFA\uFE0F',t:'비 오는 날 지도',s:'실내·우천 코스 한눈에',n:1,step:'\u2461',st:[['\u23F1 대기·이동',7],['\u267F 접근성',8]]},
+    {c:'#D6F0EA',e:'\uD83C\uDFE1',t:'현지인 추천',s:'제주 사람이 고른 곳',n:2,step:'',st:[['\uD83C\uDF27 우천 한정 경험',9]]},
+    {c:'#E6DEFF',e:'\uD83D\uDDD3\uFE0F',t:'일정 바꾸기',s:'깨진 계획 → 대체 코스',n:3,step:'\u2462',st:[['\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 동행 칩',5]]},
+    {c:'#FFDCE6',e:'\uD83D\uDD14',t:'비 알림',s:'하루 1회·빈도 설정',n:4,step:'',st:[['\uD83E\uDDE5 우비 수령처',6]]}
   ];
-  var W=340,H=130;
-  cards.forEach(function(k){var cx=k.x+W/2;el('path',{d:'M398 190 C398 '+(k.y<300?205:300)+' '+(k.x<200?150:640)+' '+(k.y<300?195:320)+' '+cx+' '+(k.y-2),fill:'none',stroke:'#1C2226','stroke-width':2})});
-  cards.forEach(function(k){
-    var cx=k.x+W/2;
-    el('rect',{x:k.x,y:k.y,width:W,height:H,rx:26,fill:k.c,stroke:'#E8913A','stroke-width':3});
-    el('text',{x:k.x+30,y:k.y+68,'font-size':40},k.e);
-    el('text',{x:k.x+88,y:k.y+60,class:'rc-t'},k.t);
-    el('text',{x:k.x+88,y:k.y+84,class:'rc-s'},k.s);
-    el('circle',{cx:k.x+W-24,cy:k.y+24,r:14,fill:'#B8641A'});el('text',{x:k.x+W-24,y:k.y+28.5,class:'rn-no'},k.n);
-    if(k.step){el('circle',{cx:k.x+22,cy:k.y+18,r:12,fill:'#1C2226'});el('text',{x:k.x+22,y:k.y+22.5,class:'rn-step'},k.step)}
-    // 점선 스티커
-    var sx=k.x+14,sy=k.y+H+10;
-    k.st.forEach(function(s){
-      var w=s[0].length*12+46;
-      el('rect',{x:sx,y:sy,width:w,height:34,rx:17,fill:'#fff',stroke:'#9aa0a4','stroke-width':2,'stroke-dasharray':'6 4'});
-      el('text',{x:sx+14,y:sy+22,class:'rc-c'},s[0]);
-      el('circle',{cx:sx+w-16,cy:sy+17,r:10,fill:'#9aa0a4'});el('text',{x:sx+w-16,y:sy+21,'font-size':11,'font-weight':700,fill:'#fff','text-anchor':'middle'},s[1]);
-      sx+=w+8;
+  var BW=175,X0=40;
+  // 빗방울 장식
+  [[30,60],[75,30],[705,48],[750,92],[20,150],[760,170]].forEach(function(p){el('path',{d:'M'+p[0]+' '+p[1]+' q-6 10 0 14 q6 -4 0 -14z',fill:'#6FB3AA',opacity:.8})});
+  // 손잡이 (캐노피 뒤)
+  el('path',{d:'M390 330 V580 q0 44 -42 44 q-40 0 -40 -38',fill:'none',stroke:'#1C2226','stroke-width':9,'stroke-linecap':'round'});
+  // 패널 (돔 안으로 클립)
+  var g=el('g',{'clip-path':'url(#domeclip)'});
+  P.forEach(function(p,i){el('rect',{x:X0+i*BW,y:60,width:BW,height:272,fill:p.c},null,g)});
+  // 갈빗대
+  [1,2,3].forEach(function(i){var bx=X0+i*BW;el('path',{d:'M390 86 Q'+((bx+390)/2)+' 180 '+bx+' 330',fill:'none',stroke:'#1C2226','stroke-width':2.5})});
+  el('path',{d:dome,fill:'none',stroke:'#1C2226','stroke-width':4});
+  el('line',{x1:390,y1:90,x2:390,y2:64,stroke:'#1C2226','stroke-width':4});el('circle',{cx:390,cy:60,r:6,fill:'#E8913A'});
+  // 가장자리 물결(스캘럽)
+  P.forEach(function(p,i){var x0=X0+i*BW;el('path',{d:'M'+x0+' 330 A'+(BW/2)+' 26 0 0 0 '+(x0+BW)+' 330 Z',fill:p.c,stroke:'#1C2226','stroke-width':3})});
+  // 패널 내용 + 스티커(매달린 부적)
+  P.forEach(function(p,i){
+    var cx=X0+i*BW+BW/2, ty=i==0||i==3?226:214; 
+    el('text',{x:cx,y:ty+4,'font-size':32,'text-anchor':'middle'},p.e);
+    el('text',{x:cx,y:ty+34,'text-anchor':'middle',class:'rc-t','font-size':15},p.t);
+    el('text',{x:cx,y:ty+53,'text-anchor':'middle',class:'rc-s','font-size':11.5},p.s);
+    el('circle',{cx:cx,cy:ty+78,r:13,fill:'#B8641A'});el('text',{x:cx,y:ty+82.5,class:'rn-no'},p.n);
+    if(p.step){el('circle',{cx:cx-56,cy:ty+78,r:11,fill:'#1C2226'});el('text',{x:cx-56,y:ty+82,class:'rn-step'},p.step)}
+    var y=356, from=y-0;
+    p.st.forEach(function(s){
+      var w=Math.max(130,s[0].length*12+40);
+      el('line',{x1:cx,y1:from,x2:cx,y2:y+6,stroke:'#9aa0a4','stroke-width':2,'stroke-dasharray':'3 3'});
+      el('rect',{x:cx-w/2,y:y+6,width:w,height:34,rx:17,fill:'#fff',stroke:'#9aa0a4','stroke-width':2,'stroke-dasharray':'6 4'});
+      el('text',{x:cx-w/2+14,y:y+28,class:'rc-c'},s[0]);
+      el('circle',{cx:cx+w/2-16,cy:y+23,r:10,fill:'#9aa0a4'});el('text',{x:cx+w/2-16,y:y+27,'font-size':11,'font-weight':700,fill:'#fff','text-anchor':'middle'},s[1]);
+      from=y+40;y+=56;
     });
   });
-  el('text',{x:30,y:690,'font-size':12,fill:'#4A555A'},'원 안의 숫자 = docs/기능목록.md의 기능 번호');
+  // 알림 진입(손잡이 아래)
+  el('rect',{x:420,y:560,width:340,height:46,rx:23,fill:'#FDF0E1',stroke:'#E8913A','stroke-width':2.5});
+  el('circle',{cx:446,cy:583,r:12,fill:'#B8641A'});el('text',{x:446,y:587.5,class:'rn-step'},'\u2460');
+  el('text',{x:468,y:579,class:'rn-t','font-size':14},'\uD83D\uDCF2 비가 시작되면 알림(4번)');
+  el('text',{x:468,y:597,class:'rn-s'},'누르면 우산이 활짝 펼쳐져요');
+  el('path',{d:'M420 583 L402 596',stroke:'#E8913A','stroke-width':2.5,fill:'none'});
+  el('text',{x:760,y:34,'text-anchor':'end','font-size':12,fill:'#6a7579'},'\u2699 설정은 오른쪽 위 프로필에');
+  el('text',{x:30,y:690,'font-size':12,fill:'#4A555A'},'원 안의 숫자 = docs/기능목록.md의 기능 번호 · 우산 = 홈 한 화면');
 })();
 </script>
 </body>
