@@ -60,7 +60,7 @@
   <section class="sec"><div class="insight"><h3>한눈에 보는 핵심</h3><ul id="insights"></ul></div></section>
   <section class="sec"><h2>문항별 결과</h2><p class="lead">막대는 응답자 중 해당 보기를 고른 비율입니다. 체크박스 문항은 복수 응답이라 합이 100%를 넘을 수 있어요. 가장 높은 보기는 주황색으로 표시했어요.</p><div id="charts"></div></section>
   <section class="sec"><h2>자유 의견 (Q10)</h2><p class="lead" id="clead"></p><ul class="comments" id="comments"></ul></section>
-  <p class="note">※ 이 리포트의 응답 50개는 서비스 기획 중 흐름을 점검하려고 만든 <b>테스트용 가상 데이터</b>입니다. 실제 여행자 의견이 아니므로 실제 설문 결과로 인용하지 마세요. 데이터 흐름: 구글 폼 → 응답 50개 자동 제출 → 엑셀(.xlsx) → 이 리포트.</p>
+  <p class="note">※ 이 리포트의 응답 <span id="nn"></span>개는 서비스 기획 중 흐름을 점검하려고 만든 <b>테스트용 가상 데이터</b>입니다. 실제 여행자 의견이 아니므로 실제 설문 결과로 인용하지 마세요. 데이터 흐름: 구글 폼 → 가상 응답 자동 제출 → 엑셀(.xlsx) → 이 리포트.</p>
 </main>
 
 <script>
@@ -73,6 +73,7 @@ const count = Q.map((q, qi) => q.options.map((_, oi) => rows.filter(r => r[qi + 
 const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const topOf = qi => { const c = count[qi - 1]; const m = Math.max(...c); return { label: Q[qi - 1].options[c.indexOf(m)], n: m, p: pct(m, N) }; };
 const cnt = (qi, oi) => count[qi - 1][oi];
+document.getElementById("nn").textContent = N;
 const comments = rows.filter(r => r[10] !== '-');
 
 document.getElementById('sub').textContent = `응답 ${N}명 · 설문 문항 ${Q.length}개 · 응답 시간 ${rows[0][0].slice(0,5)}~${rows[N-1][0].slice(0,5)}`;
@@ -106,7 +107,7 @@ document.getElementById('charts').innerHTML = Q.slice(0, 9).map((q, qi) => {
 }).join('');
 
 // 자유 의견
-document.getElementById('clead').textContent = `${comments.length}명이 의견을 남겼어요 (응답률 ${pct(comments.length, N)}%). 비슷한 의견은 묶어 보면 아래 흐름이에요: 실내 장소·날씨별 추천, 대기·이동 정보, 우비 대여, 안전 대체 코스.`;
+document.getElementById('clead').textContent = `${comments.length}명이 의견을 남겼어요 (응답률 ${pct(comments.length, N)}%). 비슷한 의견은 묶어 보면 아래 흐름이에요: 실내 장소·날씨별 추천, 대기·이동 정보, 우비 대여, 안전 대체 코스, 영어 안내(외국인).`;
 document.getElementById('comments').innerHTML = comments.map(r => `<li>${esc(DATA.comments[+r[10]])}<small>${r[0]}</small></li>`).join('');
 </script>
 </body>

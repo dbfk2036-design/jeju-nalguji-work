@@ -120,3 +120,81 @@ function dumpResponses() {
     Logger.log('R' + JSON.stringify(row));
   });
 }
+
+/**
+ * 서로 다른 여행자 50명을 더 제출 (20대 커플·가족·혼자·외국인·친구모임 섞음)
+ *  - 이미 50개가 있는 폼에 추가로 50개를 넣어 총 100개로 만듭니다. (100개 이상이면 멈춤, 도중에 끊기면 다시 실행해 나머지만 채움)
+ */
+var GROUPS = [
+  { n: 12, comp: 1, age: [1, 1, 2], foreign: false,   // 20대 커플
+    c: ['커플 여행인데 비가 와서 갈 곳이 없었어요. 둘이 갈 수 있는 실내 데이트 코스가 있으면 좋겠어요.',
+        '비 오는 날 감성 카페를 찾았는데 대기가 너무 길었어요. 혼잡도 정보가 필요해요.',
+        '비 오는 날에만 열리는 포토스팟 같은 걸 알려 주면 인스타에 올리기 좋을 것 같아요.'] },
+  { n: 9, comp: 2, age: [2, 3], foreign: false,       // 아이 동반 가족
+    c: ['아이와 함께라 비 오는 날 이동이 너무 힘들었어요. 유모차 가능한 실내 장소를 알려 주세요.',
+        '아이가 지루해해서 체험 프로그램을 찾았는데 정보가 없었어요. 우천 시 체험 목록이 있으면 좋겠어요.',
+        '우비를 아이 사이즈로 빌릴 수 있는 곳이 있으면 좋겠어요.'] },
+  { n: 5, comp: 3, age: [3, 4], foreign: false,       // 성인 가족·부모님
+    c: ['부모님이 비 오는 날 미끄러운 길을 힘들어하셨어요. 안전하고 평평한 코스 정보가 필요해요.',
+        '비가 오면 렌터카 운전이 부담돼요. 택시나 셔틀로 갈 수 있는 곳을 알려 주면 좋겠어요.'] },
+  { n: 9, comp: 0, age: [1, 2, 3], foreign: false,    // 혼자 여행
+    c: ['혼자 여행이라 비 오는 날 숙소에만 있게 됐어요. 혼자 즐길 수 있는 우천 코스가 있으면 좋겠어요.',
+        '혼자서 안개 낀 숲길을 걸었는데 정말 좋았어요. 안전 정보만 같이 알려 주면 좋겠어요.',
+        '비 오는 날 혼밥 가능한 식당을 한눈에 볼 수 있으면 좋겠어요.'] },
+  { n: 10, comp: 0, comp2: 1, age: [1, 2, 3], foreign: true,   // 외국인
+    c: ['It was hard to find rainy-day activities in English. I stayed in my hotel most of the day.',
+        'Buses were confusing in the rain and there was no English real-time info. I would love an English app.',
+        'I loved the misty forest, but I did not know where it was safe to go on a rainy day.',
+        'A rain-only waterfall trip sounds amazing. Please tell tourists about it in English!',
+        'A free rain poncho at the airport would be a really nice welcome.'] },
+  { n: 5, comp: 1, age: [1, 2, 4], foreign: false,    // 친구 모임
+    c: ['친구들이랑 왔는데 비 때문에 야외 일정이 다 취소됐어요. 단체로 갈 수 있는 실내 체험이 있으면 좋겠어요.',
+        '비 오는 날 여럿이 택시를 잡기가 정말 어려웠어요.'] }
+];
+// 외국인은 정보 접근이 가장 불편(Q4 ②), 한정 우비·날씨 도장 선호가 높게
+var GW = { true: { 4: [14, 40, 18, 12, 8, 5, 3], 8: [34, 12, 30, 14, 10] } };
+
+function submitMore50() {
+  var form = FormApp.openById(FORM_ID), TOTAL = 100;
+  var before = form.getResponses().length;
+  if (before >= TOTAL) { Logger.log('이미 응답이 ' + before + '개 있어 실행을 멈췄어요.'); return; }
+  SEED = 20270101 + before;
+  var people = [], i, j, t;
+  GROUPS.forEach(function (g) { for (i = 0; i < g.n; i++) people.push(g); });
+  for (i = people.length - 1; i > 0; i--) { j = Math.floor(rng() * (i + 1)); t = people[i]; people[i] = people[j]; people[j] = t; }
+  people = people.slice(Math.max(0, before - 50), TOTAL - 50);
+  var items = form.getItems(), ok = 0;
+  people.forEach(function (g) {
+    var resp = form.createResponse();
+    items.forEach(function (item) {
+      var no = qNo(item);
+      if (!no) return;
+      var type = item.getType(), cfg = Q[no] ? { w: (GW[g.foreign] && GW[g.foreign][no]) || Q[no].w, max: Q[no].max, excl: Q[no].excl } : null;
+      if (type === FormApp.ItemType.MULTIPLE_CHOICE) {
+        var mc = item.asMultipleChoiceItem(), cs = mc.getChoices().map(function (c) { return c.getValue(); }), k;
+        if (no === 1) k = g.age[Math.floor(rng() * g.age.length)];
+        else if (no === 2) k = rng() < 0.9 ? (g.comp2 !== undefined && rng() < 0.5 ? g.comp2 : g.comp) : weighted([1, 1, 1, 1, 1]);
+        else k = weighted(cfg.w);
+        resp.withItemResponse(mc.createResponse(cs[Math.min(k, cs.length - 1)]));
+      } else if (type === FormApp.ItemType.CHECKBOX) {
+        var cb = item.asCheckboxItem(), cv = cb.getChoices().map(function (c) { return c.getValue(); });
+        resp.withItemResponse(cb.createResponse(pickMany(cfg).map(function (x) { return cv[x]; })));
+      } else if (type === FormApp.ItemType.PARAGRAPH_TEXT) {
+        if (rng() < 0.85) resp.withItemResponse(item.asParagraphTextItem().createResponse(g.c[Math.floor(rng() * g.c.length)]));
+      }
+    });
+    resp.submit(); ok++;
+    Utilities.sleep(300);
+  });
+  Logger.log('완료: ' + ok + '개 제출 (폼 응답 총 ' + form.getResponses().length + '개)');
+}
+
+// 중복 실행 등으로 100개를 넘었을 때, 가장 늦게 제출된 것부터 지워 100개로 맞춤
+function trimTo100() {
+  var form = FormApp.openById(FORM_ID), rs = form.getResponses();
+  rs.sort(function (a, b) { return a.getTimestamp() - b.getTimestamp(); });
+  var extra = rs.length - 100;
+  if (extra <= 0) { Logger.log('응답 ' + rs.length + '개 — 정리할 것이 없어요.'); return; }
+  rs.slice(100).forEach(function (r) { form.deleteResponse(r.getId()); });
+  Logger.log('초과 ' + extra + '개(가장 늦게 제출된 것)를 지웠어요. 현재 ' + form.getResponses().length + '개');
+}
