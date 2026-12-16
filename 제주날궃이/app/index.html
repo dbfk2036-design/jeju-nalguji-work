@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>날궂이 제주 — 앱 시안</title>
+<style>
+  :root{
+    --apricot:#FFD9B8; --apricot-d:#B8641A; --mint:#C4EBE2; --mint-d:#2F7F72;
+    --lav:#DDD5FF; --lav-d:#5B4BB0; --pink:#FFDCE6; --pink-d:#B03A62;
+    --ink:#1C2226; --soft:#4A555A; --paper:#FFFDF8; --sea:#E8F4F6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:#EFE8DA;color:var(--ink);font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:28px;padding:12px}
+  .side{max-width:250px;font-size:13px;color:var(--soft)}
+  .side h1{font-size:19px;margin:0 0 6px;color:var(--ink)}
+  .side p{margin:0 0 8px}
+  .side button{font:inherit;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;margin:2px 4px 2px 0}
+  .side .demo{background:#fff;border:2px dashed #8c969a;border-radius:12px;padding:8px 10px;font-size:12px}
+  .phone{position:relative;width:390px;height:min(844px,calc(100dvh - 24px));background:var(--paper);border:4px solid var(--ink);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 0 rgba(28,34,38,.15)}
+  @media(max-width:700px){
+    body{padding:0;display:block;background:var(--paper)}
+    .side{display:none}
+    .phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  }
+  .screen{display:none;flex:1;min-height:0;flex-direction:column}
+  .screen.on{display:flex}
+  .top{display:flex;align-items:center;gap:8px;padding:14px 14px 8px;flex:none}
+  .top h2{margin:0;font-size:17px;flex:1}
+  .iconbtn{width:42px;height:42px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:18px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+  .body{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 20px}
+  .foot{flex:none;padding:10px 16px 16px;border-top:3px solid var(--ink);background:var(--paper)}
+  button{font:inherit;cursor:pointer}
+  .btn{border:3px solid var(--ink);border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px;background:#fff;color:var(--ink);min-height:48px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;width:100%}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .btn.main{background:var(--apricot)} .btn.mint{background:var(--mint)}
+  .btn.sm{width:auto;min-height:40px;padding:7px 14px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+  .btn.ghost{box-shadow:none;border-style:dashed;border-color:#8c969a;color:#5b676b;font-weight:600}
+  .btn+.btn{margin-top:10px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .say{display:flex;gap:8px;align-items:flex-end;margin:6px 0 14px}
+  .say svg{width:54px;height:46px;flex:none}
+  .bubble{background:#fff;border:3px solid var(--ink);border-radius:20px 20px 20px 6px;padding:9px 13px;font-size:14.5px;font-weight:600}
+  .bubble.calm{background:var(--lav)}
+  .bubble small{display:block;font-weight:400;color:var(--soft);font-size:12px;margin-top:2px}
+  .banner{background:var(--sea);border:3px solid var(--ink);border-radius:16px;padding:9px 13px;font-size:14px;font-weight:600;margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;background:#fff;cursor:pointer;min-height:36px}
+  .chip.on{background:var(--mint)}
+  .chip.dash{border-style:dashed;border-color:#8c969a;color:#5b676b;font-weight:500}
+  .card{border:3px solid var(--ink);border-radius:18px;padding:12px;background:#fff;margin-bottom:11px}
+  .card.sel{outline:4px solid var(--apricot-d);outline-offset:1px}
+  .card h3{margin:0 0 2px;font-size:17px}
+  .card p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;margin-right:5px;background:var(--apricot)}
+  .tag.m{background:var(--mint)}.tag.l{background:var(--lav)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .meta span{font-size:12.5px;background:#F3EFE6;border-radius:999px;padding:3px 10px}
+  .lock{background:var(--lav);border:3px solid var(--ink);border-radius:16px;padding:10px 13px;font-size:13.5px;margin:10px 0}
+  .lock b{display:block;margin-bottom:2px}
+  .lock ul{margin:0;padding-left:18px}
+  .pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+  .pin{border:3px solid var(--ink);border-radius:20px;padding:14px 10px 12px;text-align:center;cursor:pointer;font-size:12.5px;color:var(--soft);box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .pin:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .pin b{display:block;font-size:16px;color:var(--ink);margin:3px 0 2px}
+  .pin i{font-style:normal;font-size:28px}
+  .pin.a{background:var(--apricot)}.pin.m{background:var(--mint)}.pin.l{background:var(--lav)}.pin.p{background:var(--pink)}
+  .mapbox{border:3px solid var(--ink);border-radius:18px;overflow:hidden;margin-bottom:12px;background:var(--sea)}
+  .mapbox svg{display:block;width:100%;height:auto}
+  .mapnote{font-size:11.5px;color:var(--soft);margin:-6px 0 12px}
+  .stop{display:flex;gap:10px;align-items:flex-start;border:3px solid var(--ink);border-radius:16px;padding:10px;background:#fff;margin-bottom:6px}
+  .stop .tm{font-weight:700;font-size:13px;min-width:78px;color:var(--apricot-d)}
+  .stop .nm{flex:1}.stop .nm b{display:block;font-size:15px}.stop .nm span{font-size:12.5px;color:var(--soft)}
+  .stop .ctl{display:flex;flex-direction:column;gap:4px}
+  .stop .ctl button{border:2px solid var(--ink);background:#fff;border-radius:8px;width:30px;height:26px;font-size:12px;padding:0}
+  .gap{font-size:12px;color:var(--soft);text-align:center;margin:0 0 6px}
+  .col2{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}
+  .before{background:#F3EFE6;border:3px dashed #8c969a;border-radius:16px;padding:10px 13px;font-size:13.5px;color:#5b676b;margin-bottom:8px}
+  .before s{opacity:.8}
+  .setrow{display:flex;justify-content:space-between;align-items:center;border:3px solid var(--ink);border-radius:16px;padding:10px 13px;margin-bottom:10px;background:#fff;font-weight:600;font-size:14.5px}
+  .setrow small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+  .switch{width:54px;height:30px;border-radius:999px;border:3px solid var(--ink);background:#ddd;position:relative;cursor:pointer;flex:none}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);transition:left .15s}
+  .switch.on{background:var(--mint)}.switch.on::after{left:26px}
+  select{font:inherit;border:3px solid var(--ink);border-radius:12px;padding:5px 8px;background:#fff}
+  /* 알림(잠금 화면) */
+  .lockscr{flex:1;background:linear-gradient(#DDD5FF,#FFE3CC);display:flex;flex-direction:column;align-items:center;padding:60px 18px 20px}
+  .lockscr .clock{font-size:64px;font-weight:700;letter-spacing:-2px;margin:0}
+  .lockscr .date{margin:0 0 40px;font-size:14px;color:var(--soft)}
+  .pushcard{width:100%;border:3px solid var(--ink);border-radius:20px;background:#fff;padding:12px 14px;display:flex;gap:10px;cursor:pointer;box-shadow:0 6px 0 rgba(28,34,38,.2);text-align:left;font:inherit}
+  .pushcard svg{width:46px;height:40px;flex:none}
+  .pushcard b{display:block;font-size:14.5px}.pushcard span{font-size:12.5px;color:var(--soft)}
+  .pushcard .mini{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+  .pushcard .mini i{font-style:normal;font-size:11.5px;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--apricot)}
+  .hint{margin:14px 0 0;font-size:12.5px;color:var(--soft);text-align:center}
+  .toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1;transform:none}
+  .empty{text-align:center;padding:20px 10px}
+  .empty svg{width:96px;height:80px}
+  .done h1{font-size:23px;margin:4px 0 8px}
+  .sum{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:10px 14px;margin:10px 0}
+  .sum div{display:flex;gap:10px;padding:6px 0;font-size:14px;border-top:2px solid #EEE7D8}
+  .sum div:first-child{border-top:0}
+  .sum b{min-width:78px;color:var(--apricot-d)}
+  .tiny{font-size:11.5px;color:var(--soft);margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="side">
+  <h1>날궂이 제주 · 앱 시안</h1>
+  <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이에요. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져요.</p>
+  <p class="demo">시연용이에요. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>oreums.json</b>(오름 6곳)이에요.</p>
+  <p>
+    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="settings">설정</button>
+  </p>
+</div>
+
+<div class="phone" id="phone">
+  <!-- 알림(잠금 화면) -->
+  <div class="screen" id="s-push"></div>
+  <div class="screen" id="s-home"></div>
+  <div class="screen" id="s-map"></div>
+  <div class="screen" id="s-place"></div>
+  <div class="screen" id="s-plan"></div>
+  <div class="screen" id="s-done"></div>
+  <div class="screen" id="s-settings"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ───── 데이터: oreums.json (불러오지 못하면 아래 사본을 써요) ───── */
+const FALLBACK = {"제목":"제주 오름 6곳","비고":"높이와 걷는 시간은 대략적인 값이며 공식 자료와 대조하지 않았습니다.","오름":[{"이름":"성산일출봉","위치":"서귀포시 성산읍 성산리","해발고도_m":182,"주변지면_기준높이_m":null,"정상까지_분":25,"왕복_분":"50~60","추천계절":"봄","얽힌이야기":"약 5천 년 전 얕은 바닷속에서 화산이 터져 생긴 봉우리로, 2007년 유네스코 세계자연유산에 올랐습니다."},{"이름":"새별오름","위치":"제주시 애월읍 봉성리","해발고도_m":519,"주변지면_기준높이_m":119,"정상까지_분":25,"왕복_분":"50","추천계절":"가을","얽힌이야기":"초저녁 하늘에 홀로 뜬 샛별처럼 들판 위에 외롭게 서 있다고 해서 '새별오름'이라는 이름이 붙었습니다."},{"이름":"다랑쉬오름","위치":"제주시 구좌읍 세화리","해발고도_m":382,"주변지면_기준높이_m":227,"정상까지_분":30,"왕복_분":"60~90","추천계절":"가을","얽힌이야기":"분화구가 보름달처럼 둥글어 '달랑쉬'라 불리던 데서 이름이 왔다는 이야기가 있고, '오름의 여왕'으로 불립니다."},{"이름":"용눈이오름","위치":"제주시 구좌읍 종달리","해발고도_m":247,"주변지면_기준높이_m":88,"정상까지_분":20,"왕복_분":"40~60","추천계절":"가을","얽힌이야기":"용이 누워 있던 자리 같다고 해서 '용눈이'라는 이름이 붙었다는 이야기가 있습니다.","탐방안내":"정해진 탐방로로만 걷고, 모자와 겉옷을 챙기고, 쓰레기는 되가져가 주세요."},{"이름":"따라비오름","위치":"서귀포시 표선면 가시리","해발고도_m":342,"주변지면_기준높이_m":107,"정상까지_분":20,"왕복_분":"60","추천계절":"가을","얽힌이야기":"'땅할아버지'라는 뜻의 '따애비'에서 이름이 왔다는 설이 있습니다."},{"이름":"아부오름","위치":"제주시 구좌읍 송당리","해발고도_m":301,"주변지면_기준높이_m":51,"정상까지_분":"5~10","왕복_분":"20~30","추천계절":"봄, 가을","얽힌이야기":"이름이 '앞오름'에서 왔다는 설과 '아버지 오름'에서 왔다는 설이 있고, 분화구 안 삼나무로 영화 촬영지로 알려졌습니다."}]};
+let DATA = null;
+
+/* ───── 도우미 ───── */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nums = v => (String(v).match(/\d+/g) || []).map(Number);
+const lo = v => Math.min(...nums(v)), hi = v => Math.max(...nums(v));
+const pad = n => String(n).padStart(2,'0');
+const hhmm = m => pad(Math.floor(m/60)%24) + ':' + pad(m%60);
+const state = { plan: [], filters: new Set(), showAll: false, sel: null, localMode: false,
+                settings: { alarm: true, from: '07:00', who: 'kids' } };
+try { const s = JSON.parse(localStorage.getItem('nalguji-settings')||'null'); if (s) state.settings = Object.assign(state.settings, s); } catch(e){}
+function saveSettings(){ try{ localStorage.setItem('nalguji-settings', JSON.stringify(state.settings)); }catch(e){} }
+
+function mongi(kind='sun', cls=''){
+  const fill = kind==='rain' ? '#DDD5FF' : kind==='happy' ? '#FFD9B8' : '#DDD5FF';
+  const face = kind==='calm'
+    ? '<circle cx="40" cy="45" r="3.4" fill="#1C2226"/><circle cx="58" cy="45" r="3.4" fill="#1C2226"/><path d="M44 51 L54 51" stroke="#1C2226" stroke-width="3.5" stroke-linecap="round"/>'
+    : kind==='happy'
+    ? '<path d="M26 32 Q44 8 66 26" fill="none" stroke="#E8913A" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="44" r="3.4" fill="#1C2226"/><circle cx="58" cy="44" r="3.4" fill="#1C2226"/><path d="M42 50 Q49 59 56 50 Z" fill="#fff" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>'
+    : '<circle cx="40" cy="45" r="3.4" fill="#1C2226"/><circle cx="58" cy="45" r="3.4" fill="#1C2226"/><path d="M44 52 Q49 58 54 52" fill="none" stroke="#1C2226" stroke-width="3.5" stroke-linecap="round"/><circle cx="34" cy="52" r="4" fill="#FFB5C8"/><circle cx="64" cy="52" r="4" fill="#FFB5C8"/>';
+  const drops = kind==='rain' ? '<g stroke="#6FB3AA" stroke-width="3.5" stroke-linecap="round"><line x1="30" y1="68" x2="27" y2="76"/><line x1="48" y1="70" x2="45" y2="78"/><line x1="66" y1="68" x2="63" y2="76"/></g>' : '';
+  return `<svg class="${cls}" viewBox="0 0 96 82" aria-hidden="true"><path d="M22 62 C8 62 6 40 24 38 C24 20 52 14 62 30 C80 26 92 44 78 58 C76 62 70 62 66 62 Z" fill="${fill}" stroke="#1C2226" stroke-width="4" stroke-linejoin="round"/>${face}${drops}</svg>`;
+}
+const say = (text, sub='', kind='sun', calm=false) =>
+  `<div class="say">${mongi(kind)}<div class="bubble${calm?' calm':''}">${text}${sub?`<small>${sub}</small>`:''}</div></div>`;
+const bar = (title, back) =>
+  `<div class="top">${back?`<button class="iconbtn" data-go="${back}" aria-label="뒤로">‹</button>`:''}<h2>${title}</h2></div>`;
+
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2400); }
+
+/* ───── 이동(해시 라우터) ───── */
+function go(name, arg){ location.hash = '#/' + name + (arg!=null ? '/' + encodeURIComponent(arg) : ''); }
+function route(){
+  const [, name='push', arg] = (location.hash || '#/push').split('/');
+  const a = arg ? decodeURIComponent(arg) : null;
+  const views = { push, home, map, place, plan, done, settings };
+  const fn = views[name] || push;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  const el = $('#s-' + (views[name] ? name : 'push'));
+  el.classList.add('on');
+  fn(el, a);
+  const body = el.querySelector('.body'); if (body) body.scrollTop = 0;
+}
+addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g){ if (g.dataset.local) state.localMode = true; else if (g.dataset.go==='map') state.localMode = false; go(g.dataset.go, g.dataset.arg); return; }
+  const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
+});
+
+/* ───── 알림 ───── */
+function push(el){
+  el.innerHTML = `<div class="lockscr">
+    <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>
+    <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 오늘 코스 3개 짜 놨어</b><span>아이랑 가기 좋은 코스야, 눌러 봐 🌧</span>
+      <div class="mini">${recommend().slice(0,3).map(o=>`<i>${esc(o.이름)}</i>`).join('')}</div></div></button>
+    <p class="hint">알림을 눌러 봐요 (하루 1회만 와요)</p>
+  </div>`;
+}
+
+/* ───── ① 홈 ───── */
+function home(el){
+  el.innerHTML = `${bar('오늘의 날궂이')}
+  <div class="body">
+    <div class="banner">🌧 오늘 제주에 비 와. 몽이가 코스 미리 봐 놨어 <small style="font-weight:400;color:#4A555A">(시연용 소식)</small></div>
+    ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!','오늘 눌러 볼 곳은 이거 네 개뿐이야')}
+    <div class="pins">
+      <div class="pin a" data-go="map"><i>🗺️</i><b>비 오는 날 지도</b>안 젖고 놀 곳 한눈에</div>
+      <div class="pin m" data-go="map" data-local="1"><i>🏡</i><b>현지인 추천</b>제주 사람이 고른 곳</div>
+      <div class="pin l" data-go="plan"><i>🗓️</i><b>일정 바꾸기</b>깨진 계획, 내가 다시 짤게</div>
+      <div class="pin p" data-go="settings"><i>🔔</i><b>비 알림</b>비 시작할 때 딱 한 번만</div>
+    </div>
+    <p class="tiny">제주 섬 지도의 핀 4개가 꼭 필요 기능 4개예요. 상세 시안은 flow.html을 봐 주세요.</p>
+  </div>
+  <div class="foot"><button class="btn sm ghost" data-toast="언어 선택은 아직 준비 중이야 (있으면 좋음)">🌐 언어</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
+}
+
+/* ───── 추천 데이터 ───── */
+function sortedOreums(){ return [...DATA.오름].sort((a,b)=>lo(a.정상까지_분)-lo(b.정상까지_분) || hi(a.왕복_분)-hi(b.왕복_분)); }
+function recommend(){ return sortedOreums(); }
+const FILTERS = [
+  { id:'short', label:'짧게 걷기', test:o => lo(o.정상까지_분) <= 20 },
+  { id:'fall',  label:'가을 추천', test:o => o.추천계절.includes('가을') },
+  { id:'spring',label:'봄 추천',   test:o => o.추천계절.includes('봄') }
+];
+function filtered(){
+  let list = sortedOreums();
+  for (const f of FILTERS) if (state.filters.has(f.id)) list = list.filter(f.test);
+  return list;
+}
+
+/* 약도(위치는 읍·면만 보고 어림잡은 모양) */
+const POS = { '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,76], '용눈이오름':[304,96], '따라비오름':[238,152], '아부오름':[228,94] };
+function mapSvg(list){
+  const ids = new Set(list.map(o=>o.이름));
+  const pins = DATA.오름.map(o=>{
+    const [x,y] = POS[o.이름] || [180,120], on = ids.has(o.이름), sel = state.sel===o.이름;
+    return `<g class="mp" data-pin="${esc(o.이름)}" style="cursor:pointer" opacity="${on?1:.25}">
+      <path d="M${x-11} ${y-4} A11 11 0 1 1 ${x+11} ${y-4} L${x} ${y+14} Z" fill="${sel?'#B8641A':'#E8913A'}" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${x}" cy="${y-8}" r="4.5" fill="#fff"/>
+      ${sel?`<text x="${x}" y="${y-26}" text-anchor="middle" font-size="12" font-weight="700" fill="#1C2226" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(o.이름)}</text>`:''}</g>`;
+  }).join('');
+  return `<svg viewBox="0 0 380 230" role="img" aria-label="제주 섬 약도와 오름 핀">
+    <rect width="380" height="230" fill="#E8F4F6"/>
+    <path d="M30 118 C30 70 80 38 150 30 C210 22 280 28 330 56 C366 78 372 120 350 150 C326 190 262 208 190 208 C110 208 46 180 30 118 Z" fill="#FFF3DC" stroke="#1C2226" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M150 140 L186 88 L222 140 Z" fill="#A9C2B0" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M176 107 L186 88 L196 107 L190 104 L186 110 L182 104 Z" fill="#fff" stroke="#1C2226" stroke-width="1.5" stroke-linejoin="round"/>
+    <text x="186" y="158" text-anchor="middle" font-size="11" fill="#4A555A">한라산</text>${pins}</svg>`;
+}
+
+/* ───── ② 지도 ───── */
+function map(el){
+  const list = filtered();
+  const shown = state.showAll ? list : list.slice(0,3);
+  const chips = FILTERS.map(f=>`<button class="chip ${state.filters.has(f.id)?'on':''}" data-f="${f.id}">${state.filters.has(f.id)?'✓ ':''}${f.label}</button>`).join('')
+    + `<button class="chip dash" data-toast="현지인 추천 데이터는 아직 없어 (있으면 좋음)">현지인 추천</button><button class="chip dash" data-toast="아이 동반 정보는 아직 없어 (있으면 좋음)">아이와 함께</button>`;
+  el.innerHTML = `${bar('안 젖고 놀 곳, 여기 다 있어','home')}
+  <div class="body">
+    <div class="chips">${chips}<button class="chip" data-reset>다시 보기</button></div>
+    ${say(state.localMode ? '현지인 추천은 아직 준비 중이야. 대신 제주 오름 이야기로 보여 줄게' : '오름은 밖이라서, 비 그친 뒤에 가기 좋은 곳이야. 실내 코스 데이터는 아직 없어','오늘은 이 중에서 골라 봐 · 비 오는 날 길 상태 꼭 확인!','sun',true)}
+    <div class="mapbox">${mapSvg(list)}</div>
+    <p class="mapnote">약도예요 (실제 위치와 달라요). 핀을 누르면 아래 카드가 골라져요.</p>
+    ${shown.length ? shown.map(card).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>다시 보기를 눌러 볼래?</p></div>`}
+    ${list.length>3 ? `<button class="btn sm" data-more style="width:100%">${state.showAll?'3곳만 볼래':`나머지 ${list.length-3}곳도 볼래`}</button>` : ''}
+  </div>`;
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const id=b.dataset.f; state.filters.has(id)?state.filters.delete(id):state.filters.add(id); state.showAll=false; map(el); });
+  const r=el.querySelector('[data-reset]'); if(r) r.onclick=()=>{ state.filters.clear(); state.sel=null; state.showAll=false; map(el); };
+  const m=el.querySelector('[data-more]'); if(m) m.onclick=()=>{ state.showAll=!state.showAll; map(el); };
+  el.querySelectorAll('[data-pin]').forEach(p=>p.onclick=()=>{ state.sel=p.dataset.pin; if(!list.slice(0,state.showAll?99:3).some(o=>o.이름===state.sel)) state.showAll=true; map(el);
+    const c=el.querySelector('[data-card="'+CSS.escape(state.sel)+'"]'); if(c) c.scrollIntoView({block:'center'}); });
+}
+function card(o){
+  const inPlan = state.plan.includes(o.이름);
+  return `<div class="card ${state.sel===o.이름?'sel':''}" data-card="${esc(o.이름)}">
+    <span class="tag m">${esc(o.추천계절)} 추천</span>${lo(o.정상까지_분)<=20?'<span class="tag">짧게 걷기</span>':''}
+    <h3>${esc(o.이름)}</h3><p>${esc(o.위치)}</p>
+    <div class="meta"><span>⛰ 정상까지 ${esc(o.정상까지_분)}분</span><span>🔁 왕복 ${esc(o.왕복_분)}분</span><span>📏 ${esc(o.해발고도_m)}m</span></div>
+    <button class="btn sm main" data-go="place" data-arg="${esc(o.이름)}" style="width:100%">${inPlan?'일정에 있어 · 자세히':'자세히 볼래'}</button></div>`;
+}
+
+/* ───── ③ 장소 상세 ───── */
+function place(el, name){
+  const o = DATA.오름.find(x=>x.이름===name);
+  if(!o){ go('map'); return; }
+  const inPlan = state.plan.includes(o.이름);
+  const rel = o.주변지면_기준높이_m ? ` (주변 땅에서 약 ${o.주변지면_기준높이_m}m 높이)` : '';
+  el.innerHTML = `${bar(esc(o.이름),'map')}
+  <div class="body">
+    <p style="margin:0 0 6px"><span class="tag m">${esc(o.추천계절)} 추천</span><span class="tag l">${esc(o.위치)}</span></p>
+    ${say('여기 어때?', '문 열었는지, 걷는 시간은 얼마인지부터 봐')}
+    <div class="lock"><b>🔒 알아 두면 좋은 것</b><ul>
+      <li>해발 ${esc(o.해발고도_m)}m${esc(rel)}</li>
+      <li>정상까지 ${esc(o.정상까지_분)}분 · 왕복 ${esc(o.왕복_분)}분</li>
+      <li>비 온 뒤엔 흙길이 미끄러울 수 있어요. 미끄럽지 않은 신발을 신고 쉬엄쉬엄 걸어요 <small>(일반 안내)</small></li>
+      ${o.탐방안내?`<li>${esc(o.탐방안내)}</li>`:''}</ul></div>
+    <div class="card"><h3>제주 이야기</h3><p style="color:var(--ink);font-size:14px;line-height:1.55;margin-top:4px">${esc(o.얽힌이야기)}</p></div>
+    <p class="tiny">${esc(DATA.비고)}</p>
+  </div>
+  <div class="foot">
+    ${inPlan ? `<button class="btn mint" data-go="plan">이미 일정에 있어 · 일정 보러 가기</button>`
+             : `<button class="btn main" id="addplan">오늘 일정으로 바꾸기</button>`}
+    <button class="btn" data-go="map">다른 곳 볼래</button>
+  </div>`;
+  const add = el.querySelector('#addplan');
+  if(add) add.onclick=()=>{ state.plan.push(o.이름); toast('일정에 넣었어! 이제 순서를 맞춰 보자'); go('plan'); };
+}
+
+/* ───── ④ 일정 바꾸기 ───── */
+function planTimes(){
+  let t = 10*60, out = [];
+  state.plan.forEach((n,i)=>{
+    const o = DATA.오름.find(x=>x.이름===n), dur = hi(o.왕복_분);
+    if(i>0) t += 30;
+    out.push({ o, start:t, end:t+dur }); t += dur;
+  });
+  return out;
+}
+function plan(el){
+  const rows = planTimes();
+  const before = `<div class="before"><b>바꾸기 전</b> (어제 짠 계획)<br><s>해안 산책 · 오름 오르기</s> → 비 때문에 못 가</div>`;
+  let after;
+  if(!rows.length){
+    after = `<div class="empty">${mongi('rain')}<p><b>어라, 아직 고른 곳이 없네.</b><br>먼저 갈 곳을 골라 볼까?</p><button class="btn main" data-go="map">지도 보러 가기</button></div>`;
+  } else {
+    after = rows.map((r,i)=>`${i>0?'<p class="gap">이동 약 30분 (예시)</p>':''}
+      <div class="stop"><div class="tm">${hhmm(r.start)}–${hhmm(r.end)}</div>
+        <div class="nm"><b>${esc(r.o.이름)}</b><span>왕복 ${esc(r.o.왕복_분)}분 · ${esc(r.o.위치)}</span></div>
+        <div class="ctl"><button data-up="${i}" aria-label="위로" ${i==0?'disabled':''}>▲</button><button data-down="${i}" aria-label="아래로" ${i==rows.length-1?'disabled':''}>▼</button><button data-del="${i}" aria-label="빼기">✕</button></div></div>`).join('');
+  }
+  el.innerHTML = `${bar('깨진 계획, 내가 다시 짤게','home')}
+  <div class="body">
+    ${say('이동 시간까지 넣어서 짰어. 순서는 ▲▼로 바꿀 수 있어','이동 시간·시작 시간(10:00)은 시연용 예시야', rows.length?'happy':'sun')}
+    ${before}<b style="font-size:14px">바꾼 뒤</b><div style="margin-top:6px">${after}</div>
+    ${rows.length?`<button class="btn sm" data-go="map" style="width:100%;margin-top:6px">갈 곳 더 넣기</button>`:''}
+  </div>
+  <div class="foot"><button class="btn main" id="confirm" ${rows.length?'':'disabled'}>이대로 확정!</button></div>`;
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; [state.plan[i-1],state.plan[i]]=[state.plan[i],state.plan[i-1]]; plan(el); });
+  el.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.down; [state.plan[i+1],state.plan[i]]=[state.plan[i],state.plan[i+1]]; plan(el); });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ state.plan.splice(+b.dataset.del,1); plan(el); });
+  const c = el.querySelector('#confirm'); if(c && rows.length) c.onclick=()=>go('done');
+}
+
+/* ───── 완료 ───── */
+function done(el){
+  const rows = planTimes();
+  if(!rows.length){ go('plan'); return; }
+  el.innerHTML = `${bar('오늘은 이렇게 놀자!')}
+  <div class="body done">
+    ${say('우비 챙겼지? 비 그치면 신나게 걸어 보자','우비 수령은 아직 준비 중이라 직접 챙겨 가자','happy')}
+    <div class="sum">${rows.map(r=>`<div><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${esc(r.o.이름)} · 왕복 ${esc(r.o.왕복_분)}분</span></div>`).join('')}</div>
+    <p class="tiny">길 안내와 대기 시간은 아직 없어요. 시연용 시간이에요.</p>
+  </div>
+  <div class="foot"><button class="btn main" data-toast="길 안내는 아직 준비 중이야">출발하기</button><button class="btn" data-go="home">처음으로</button></div>`;
+}
+
+/* ───── ⑤ 알림·설정 ───── */
+function settings(el){
+  const s = state.settings;
+  const who = [['kids','아이와 함께'],['couple','친구·연인'],['solo','혼자'],['parents','부모님과']];
+  el.innerHTML = `${bar('몽이가 알려 줄 때, 내가 정해','home')}
+  <div class="body">
+    ${say('비 시작할 때 딱 한 번만 말할게. 시끄럽게 안 해')}
+    <div class="setrow"><div>비 시작 알림<small>하루 최대 1회</small></div><div class="switch ${s.alarm?'on':''}" id="sw" role="switch" aria-checked="${s.alarm}" tabindex="0"></div></div>
+    <div class="setrow"><div>알림 시작 시간<small>이 시간 이후에만 말할게</small></div>
+      <select id="from">${['06:00','07:00','08:00','09:00'].map(t=>`<option ${t===s.from?'selected':''}>${t}</option>`).join('')}</select></div>
+    <p style="font-weight:700;margin:14px 0 4px;font-size:14px">누구랑 와? <span class="tag" style="background:#fff;border-style:dashed">있으면 좋음</span></p>
+    <div class="chips">${who.map(([id,l])=>`<button class="chip ${s.who===id?'on':''}" data-who="${id}">${s.who===id?'✓ ':''}${l}</button>`).join('')}</div>
+    <p class="tiny">${s.alarm?'':'알림을 꺼도 괜찮아. 홈 맨 위에서 오늘 비는 알려 줄게'}</p>
+    <p class="tiny">동행 선택은 지금은 저장만 해요. 지도 필터 반영은 준비 중이에요.</p>
+  </div>
+  <div class="foot"><button class="btn main" id="save">저장하고 홈으로</button></div>`;
+  $('#sw',el).onclick=()=>{ s.alarm=!s.alarm; settings(el); };
+  $('#from',el).onchange=e=>{ s.from=e.target.value; };
+  el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ s.who=b.dataset.who; settings(el); });
+  $('#save',el).onclick=()=>{ saveSettings(); toast('저장했어!'); go('home'); };
+}
+
+/* ───── 시작 ───── */
+async function start(){
+  try { const r = await fetch('oreums.json'); if(!r.ok) throw 0; DATA = await r.json(); }
+  catch(e){ DATA = FALLBACK; }
+  if(!location.hash) location.hash = '#/push';
+  route();
+}
+start();
+</script>
+</body>
+</html>
