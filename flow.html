@@ -62,6 +62,37 @@
   .pro{color:#1f7a45}.con{color:#b5472f}
   .pick{margin-top:12px;padding:12px 14px;background:#FDF0E1;border-radius:10px;font-size:14.5px}
   .foot{font-size:12.5px;color:#B9C4C6;margin-top:14px}
+  /* 이용 흐름도 */
+  .journey{margin:28px 0 0;background:#EEF0EC;border:1px solid #2A3338;border-radius:18px;padding:18px 20px}
+  .journey h2{font-family:"Gowun Batang",Batang,Georgia,serif;margin:0 0 4px;font-size:21px}
+  .journey .scene{background:#fff;border:1px solid var(--line);border-left:5px solid #E8913A;border-radius:12px;padding:10px 14px;margin:10px 0 12px;font-size:14px}
+  .journey .scene b{color:#B8641A}
+  .jlegend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;margin:0 0 8px;color:#1C2226}
+  .jlegend span{display:flex;align-items:center;gap:7px}
+  .jl{width:22px;height:14px;border-radius:4px;border:2px solid #1C2226;background:#fff;display:inline-block}
+  .jl.dec{transform:rotate(45deg) scale(.8);background:#FDF0E1;border-color:#E8913A;border-radius:2px;width:14px;height:14px}
+  .jl.red{border-color:#D9484A;background:#FDECEC}
+  .jl.dash{border-style:dashed;border-color:#9aa0a4;background:#fafafa}
+  .jbox{background:#fff;border:2px solid #1C2226;border-radius:14px;padding:6px;overflow-x:auto}
+  .jbox svg{width:100%;min-width:760px;height:auto;display:block}
+  .jbox text{font-family:inherit}
+  .jn{fill:#fff;stroke:#1C2226;stroke-width:2}
+  .jn.se{fill:#1C2226}
+  .jd{fill:#FDF0E1;stroke:#E8913A;stroke-width:2.5}
+  .jn.red{fill:#FDECEC;stroke:#D9484A;stroke-width:2.5}
+  .jn.dash{fill:#fafafa;stroke:#9aa0a4;stroke-dasharray:6 5}
+  .jt{font-size:14px;font-weight:700;fill:#1C2226;text-anchor:middle}
+  .jt.w{fill:#EEF0EC}
+  .js{font-size:12px;fill:#4A555A;text-anchor:middle}
+  .js.w{fill:#B9C4C6}
+  .ja{stroke:#1C2226;stroke-width:2;fill:none;marker-end:url(#ah)}
+  .ja.r{stroke:#D9484A;marker-end:url(#ahr)}
+  .jy{font-size:12px;font-weight:700;fill:#B8641A}
+  .jbadge{fill:#D9484A}
+  .jbn{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle}
+  .jc{stroke:#D9484A;stroke-width:1.8;stroke-dasharray:5 4;fill:none}
+  .jcall{box-sizing:border-box;width:100%;height:100%;background:#FDECEC;border:2px solid #D9484A;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.5;color:#1C2226;font-family:inherit}
+  .jcall b{color:#B3262A}
 </style>
 </head>
 <body>
@@ -200,6 +231,103 @@
     </table>
     <div class="pick"><b>추천:</b> 두 핵심 그룹(20대 연인·친구, 가족)이 일정과 날씨를 자주 고민하므로 <b>A안의 탭 구조</b>를 기본으로 하되, 흩어진 정보를 줄이기 위해 <b>탐색 탭을 B안처럼 "장소를 누르면 모든 정보가 한 번에 보이는 지도"</b>로 만드는 절충을 권합니다.</div>
   </div>
+  <!-- ================= 이용 흐름도 ================= -->
+  <section class="journey">
+    <h2>이용 흐름도 · 둘째 날 아침, 비 오는 날 오늘 일정 정하기 (A안 기준)</h2>
+    <div class="scene"><b>박정훈(38, 가족 여행객)</b> — 여행 둘째 날 오전 7:30, 숙소에서 7세 아이를 준비시키는 중입니다. 창밖에 비가 오고, 어제 짜 둔 야외 일정을 그대로 할 수 없어 앱을 열었습니다.
+      (가족 그룹은 날씨로 일정이 틀어진 경험이 11명(79%), 도움 받을 곳을 몰라 당황한 경험이 6명(43%)이라 핵심 페르소나로 골랐습니다.)</div>
+    <div class="jlegend">
+      <span><i class="jl"></i> 화면·단계</span>
+      <span><i class="jl dec"></i> 선택 지점</span>
+      <span><i class="jl red"></i> 헤맬 만한 지점 (빨강)</span>
+      <span><i class="jl dash"></i> 아직 없는 기능('있으면 좋음')</span>
+    </div>
+    <div class="jbox">
+    <svg viewBox="0 0 1000 1050" role="img" aria-label="비 오는 날 아침 오늘 일정 정하기 이용 흐름도">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1C2226"/></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D9484A"/></marker>
+      </defs>
+
+      <!-- 시작 -->
+      <rect class="jn se" x="100" y="10" width="280" height="54" rx="27"/>
+      <text class="jt w" x="240" y="33">둘째 날 아침 7:30, 비</text><text class="js w" x="240" y="51">숙소에서 앱 실행</text>
+      <path class="ja" d="M240 64 L240 100"/>
+
+      <!-- 1 오늘 탭 -->
+      <rect class="jn" x="100" y="100" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="126">🏠 오늘 탭 (첫 화면)</text><text class="js" x="240" y="146">상단에 비 예보 + 대체 코스 제안 배너(2번)</text>
+      <path class="ja" d="M240 164 L240 208"/>
+
+      <!-- D1 -->
+      <polygon class="jd" points="240,208 370,250 240,292 110,250"/>
+      <text class="jt" x="240" y="246">배너를 누를까?</text><text class="js" x="240" y="264">(눈에 띄는가)</text>
+      <path class="ja" d="M240 292 L240 340"/><text class="jy" x="250" y="320">예</text>
+      <path class="ja r" d="M370 250 L430 250"/><text class="jy" x="388" y="242" style="fill:#B3262A">아니오</text>
+      <rect class="jn red" x="430" y="222" width="190" height="56" rx="10"/>
+      <text class="jt" x="525" y="246">🗺 탐색 탭에서 직접 검색</text><text class="js" x="525" y="264">비 정보 없이 일반 검색 결과(6번)</text>
+
+      <!-- 2 대체 코스 -->
+      <rect class="jn" x="100" y="340" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="366">☔ 대체 코스 제안 화면</text><text class="js" x="240" y="386">실내 후보 카드 3곳 (식당·카페 한눈 카드 포함, 1번)</text>
+      <path class="ja" d="M240 404 L240 428"/>
+
+      <!-- D2 -->
+      <polygon class="jd" points="240,428 370,470 240,512 110,470"/>
+      <text class="jt" x="240" y="466">마음에 드는 곳이 있나?</text><text class="js" x="240" y="484">(아이와 갈 만한가)</text>
+      <path class="ja" d="M240 512 L240 560"/><text class="jy" x="250" y="540">예</text>
+      <path class="ja" d="M370 470 L430 470"/><text class="jy" x="388" y="462">아니오</text>
+      <rect class="jn" x="430" y="442" width="190" height="56" rx="10"/>
+      <text class="jt" x="525" y="466">↺ 다른 후보 더 보기</text><text class="js" x="525" y="484">위 후보 화면으로 돌아감</text>
+
+      <!-- 3 장소 상세 -->
+      <rect class="jn" x="100" y="560" width="280" height="72" rx="10"/>
+      <text class="jt" x="240" y="586">📍 장소 상세</text><text class="js" x="240" y="606">대기 인원 · 오늘 휴무 · 예약 링크</text>
+      <rect class="jn dash" x="130" y="612" width="220" height="16" rx="6" style="stroke-width:1.5"/>
+      <text class="js" x="240" y="624" style="font-size:11px">(없음) 아이 걷기 난이도 · 수유실 (9번)</text>
+      <path class="ja" d="M240 632 L240 668"/>
+
+      <!-- D3 -->
+      <polygon class="jd" points="240,668 370,710 240,752 110,710"/>
+      <text class="jt" x="240" y="706">오늘 일정에 담을까?</text><text class="js" x="240" y="724">(대기·가격 괜찮은가)</text>
+      <path class="ja" d="M240 752 L240 800"/><text class="jy" x="250" y="780">예</text>
+      <path class="ja" d="M370 710 L430 710"/><text class="jy" x="388" y="702">아니오</text>
+      <rect class="jn" x="430" y="682" width="190" height="56" rx="10"/>
+      <text class="jt" x="525" y="706">↺ 후보 목록으로</text><text class="js" x="525" y="724">다른 장소 고르기</text>
+
+      <!-- 4 일정 탭 -->
+      <rect class="jn red" x="100" y="800" width="280" height="68" rx="10"/>
+      <text class="jt" x="240" y="826">🗓 일정 탭 — 어제 일정과 겹침</text><text class="js" x="240" y="846">‘대체 / 추가 / 그대로’ 중 선택하기</text>
+      <path class="ja" d="M240 868 L240 906"/>
+
+      <!-- 5 정렬 확인 -->
+      <rect class="jn red" x="100" y="906" width="280" height="68" rx="10"/>
+      <text class="jt" x="240" y="932">⏱ 이동 시간 순 정렬 확인 (4번)</text><text class="js" x="240" y="952">순서와 출발 시각 살펴보기</text>
+      <path class="ja" d="M240 974 L240 1000"/>
+
+      <!-- 끝 -->
+      <rect class="jn se" x="100" y="1000" width="280" height="40" rx="20"/>
+      <text class="jt w" x="240" y="1025">오늘 일정 확정 → 출발 🚗</text>
+
+      <!-- 빨강 번호 배지 + 설명 -->
+      <circle class="jbadge" cx="620" cy="222" r="13"/><text class="jbn" x="620" y="227">1</text>
+      <circle class="jbadge" cx="380" cy="560" r="13"/><text class="jbn" x="380" y="565">2</text>
+      <circle class="jbadge" cx="380" cy="800" r="13"/><text class="jbn" x="380" y="805">3</text>
+      <circle class="jbadge" cx="380" cy="906" r="13"/><text class="jbn" x="380" y="911">4</text>
+
+      <path class="jc" d="M633 232 L690 232"/>
+      <path class="jc" d="M393 566 L690 590"/>
+      <path class="jc" d="M393 806 L690 826"/>
+      <path class="jc" d="M393 912 L690 940"/>
+
+      <foreignObject x="690" y="170" width="300" height="130"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>① 비 예보 배너를 놓침</b><br>배너가 안 보이면 탐색 탭으로 가서, 비 맞춤 정보 없이 일반 검색을 하게 됩니다. 같은 날씨 기능이 오늘·탐색 탭에 나뉜 구조라서 생기는 문제입니다.</div></foreignObject>
+      <foreignObject x="690" y="535" width="300" height="140"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>② 아이와 갈 수 있는지 알 수 없음</b><br>걷는 난이도·수유실 정보(9번)는 '있으면 좋음'이라 아직 없습니다. 장소를 골라 놓고도 확신이 없어 다른 앱을 검색하다 이탈할 수 있습니다.</div></foreignObject>
+      <foreignObject x="690" y="770" width="300" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>③ 어제 일정과 겹침</b><br>"대체할지·추가할지·그대로 둘지"를 묻는 문구가 어려우면 일정이 뒤엉키거나 어제 일정을 날릴까 봐 망설입니다.</div></foreignObject>
+      <foreignObject x="690" y="905" width="300" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>④ 정렬 결과가 어색함</b><br>이동 시간만 보고 정렬하면 식당 대기·점심 시간이 반영되지 않아 순서나 출발 시각이 현실과 맞지 않을 수 있습니다.</div></foreignObject>
+    </svg>
+    </div>
+    <div class="pick"><b>흐름 요약:</b> 오늘 탭 배너 → 대체 코스 → 장소 상세 → 일정 담기 → 이동 순서 확인까지 화면 이동 4번, 선택 3번(배너 누르기·마음에 드는 곳 있나·담을까)입니다. 빨간 4곳은 사용자 테스트로 확인한 것이 아니라 <b>구조와 기능 목록에서 예상한 헤맬 지점</b>이므로, 프로토타입 테스트에서 먼저 확인해 보세요.</div>
+  </section>
   <p class="foot">'꼭 필요' = docs/기능후보.md의 먼저·다음(1·2·3·4·6·7번), '있으면 좋음' = 나중(5·8·9·10번). 근거 응답 50개는 시연용 가상 데이터입니다.</p>
 </div>
 </body>
