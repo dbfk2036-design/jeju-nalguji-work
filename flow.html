@@ -87,6 +87,7 @@
   .jn.se{fill:#1C2226}
   .jd{fill:#FDF0E1;stroke:#E8913A;stroke-width:2.5}
   .jn.red{fill:#FDECEC;stroke:#D9484A;stroke-width:2.5}
+  .jd.red{fill:#FDECEC;stroke:#D9484A;stroke-width:2.5}
   .jn.dash{fill:#fafafa;stroke:#9aa0a4;stroke-dasharray:6 5}
   .jt{font-size:14px;font-weight:700;fill:#1C2226;text-anchor:middle}
   .jt.w{fill:#EEF0EC}
@@ -192,6 +193,111 @@
       <tr><td class="k">잘 맞는 단계</td><td>기능이 많아지는 정식 출시 이후</td><td>첫 버전(꼭 필요 4개)과 홍보·공유</td></tr>
     </table>
     <div class="pick"><b>추천:</b> 첫 버전은 <b>허브형의 홈 + 지도 화면은 탭형처럼 풀스크린</b>으로 섞어 보세요. 홈은 구름 카드로 귀엽게 시작하되, '비 오는 날 지도'를 누르면 곧바로 지도가 열리고, 기능이 늘어나는 단계에서 탭형으로 옮겨 가면 돼요. 어느 쪽이든 최종 선택은 사용자 테스트(서은 씨 같은 가족 5~6팀)로 확인하는 게 좋아요.</div>
+  </section>
+
+  <section class="journey" id="journey2">
+    <h2>이용 흐름도 · 서은 씨의 둘째 날 아침, 비 오는 날 오늘 일정 정하기 (추천 허브형 기준)</h2>
+    <div class="scene"><b>서은(41, 초등학교 교사)</b> — 여행 둘째 날 아침 7:30, 숙소 거실에서 초2·5살 아이 아침을 차리는 중이에요. 창밖에 비가 와서 어제 짠 해안 산책과 오름 일정을 못 해요. 아이들이 지루해하기 전에 <b>차에 타기 전까지</b> 오늘 갈 곳을 정해야 해요.
+      (아이 동반 가족은 '갈 곳 정보를 찾기 어렵다' 56%, '이동이 힘들다' 38%, 일정이 대부분 바뀌거나 포기 56% — 가상 응답 기준, 자세한 내용은 docs/페르소나.md)</div>
+    <div class="jlegend">
+      <span><i class="jl"></i> 화면·단계</span>
+      <span><i class="jl dec"></i> 선택 지점</span>
+      <span><i class="jl red"></i> 헤맬 만한 지점 (빨강, ①~⑥)</span>
+      <span><i class="jl dash"></i> 아직 없는 기능('있으면 좋음')</span>
+    </div>
+    <div class="jbox">
+    <svg viewBox="0 0 1000 1420" role="img" aria-label="서은 씨의 비 오는 날 아침 이용 흐름도">
+
+      <rect class="jn se" x="100" y="10" width="280" height="54" rx="27"/>
+      <text class="jt w" x="240" y="33">둘째 날 아침 7:30, 비</text><text class="js w" x="240" y="51">숙소 거실, 아이 아침 준비 중</text>
+      <path class="ja" d="M240 64 L240 100"/>
+
+      <rect class="jn" x="100" y="100" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="126">📲 잠금 화면 알림</text><text class="js" x="240" y="146">"비가 시작됐어요. 오늘 코스를 바꿔 볼까요?" (4번)</text>
+      <path class="ja" d="M240 164 L240 208"/>
+
+      <polygon class="jd" points="240,208 370,250 240,292 110,250"/>
+      <text class="jt" x="240" y="246">알림을 누를까?</text><text class="js" x="240" y="264">(바로 볼 수 있는가)</text>
+      <path class="ja" d="M240 292 L240 340"/><text class="jy" x="250" y="320">예</text>
+      <path class="ja r" d="M370 250 L430 250"/><text class="jy" x="388" y="242" style="fill:#B3262A">아니오</text>
+      <rect class="jn red" x="430" y="222" width="190" height="56" rx="10"/>
+      <text class="jt" x="525" y="246">앱 아이콘을 직접 눌러 열기</text><text class="js" x="525" y="264">홈에서 비 소식 찾기</text>
+      <path class="ja r" d="M525 278 L525 392 L380 392"/>
+      <circle class="jbadge" cx="430" cy="222" r="12"/><text class="jbn" x="430" y="226.5">①</text>
+      <path class="jc" d="M620 250 L650 250"/>
+      <foreignObject x="650" y="204" width="340" height="92"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>① 알림을 놓치면</b> 앱을 직접 열어야 해요. 홈 맨 위에 '오늘 비' 배너를 두면 알림 없이도 같은 흐름이 이어져요.</div></foreignObject>
+
+      <rect class="jn" x="100" y="340" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="366">🏠 홈 · 우산 한 장</text><text class="js" x="240" y="386">칸 4개: 지도 · 현지인 추천 · 일정 · 알림</text>
+      <path class="ja" d="M240 404 L240 428"/>
+      <circle class="jbadge" cx="100" cy="340" r="12"/><text class="jbn" x="100" y="344.5">②</text>
+      <path class="jc" d="M380 360 L650 360"/>
+      <foreignObject x="650" y="318" width="340" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>② 칸 이름이 비슷해요.</b> '비 오는 날 지도'와 '현지인 추천'의 차이를 몰라 망설여요. 지도 안의 필터로 합치거나 칸마다 한 줄 설명을 달아요.</div></foreignObject>
+
+      <polygon class="jd red" points="240,428 370,470 240,512 110,470"/>
+      <text class="jt" x="240" y="466">어느 칸부터?</text><text class="js" x="240" y="484">(지도 / 일정)</text>
+      <path class="ja" d="M240 512 L240 560"/><text class="jy" x="250" y="540">지도부터</text>
+      <path class="ja r" d="M370 470 L430 470"/><text class="jy" x="388" y="462" style="fill:#B3262A">일정</text>
+      <rect class="jn red" x="430" y="442" width="190" height="56" rx="10"/>
+      <text class="jt" x="525" y="466">🗓 일정 칸이 비어 있음</text><text class="js" x="525" y="484">대체 코스가 아직 없음</text>
+      <path class="ja r" d="M525 498 L525 592 L380 592"/>
+      <circle class="jbadge" cx="430" cy="442" r="12"/><text class="jbn" x="430" y="446.5">③</text>
+      <path class="jc" d="M620 470 L650 470"/>
+      <foreignObject x="650" y="424" width="340" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>③ 일정부터 누르면 빈 화면이에요.</b> 대체 코스가 아직 없어서 막혀요. 빈 화면 대신 '먼저 갈 곳을 골라요' 안내와 지도로 가는 버튼을 둬요.</div></foreignObject>
+
+      <rect class="jn" x="100" y="560" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="586">🗺 비 오는 날 지도</text><text class="js" x="240" y="606">실내·우천 코스 + 현지인 추천 핀 (1·2번)</text>
+      <path class="ja" d="M240 624 L240 668"/>
+
+
+      <rect class="jn red" x="100" y="668" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="694">📍 후보 카드 3곳</text><text class="js" x="240" y="714">이름·거리·실내/실외 (아이 정보 없음)</text>
+      <path class="ja" d="M240 732 L240 776"/>
+      <circle class="jbadge" cx="100" cy="668" r="12"/><text class="jbn" x="100" y="672.5">④</text>
+      <rect class="jn dash" x="430" y="676" width="190" height="48" rx="10"/>
+      <text class="jt" x="525" y="697">⏱ 대기·이동 정보 (7번)</text><text class="js" x="525" y="713">동행 칩(5번)도 아직 없음</text>
+      <path class="ja" d="M380 700 L430 700" style="stroke-dasharray:5 4"/>
+      <path class="jc" d="M620 700 L650 700"/>
+      <foreignObject x="650" y="650" width="340" height="100"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>④ 후보 카드 정보가 부족해요.</b> 아이 입장 가능 여부·대기·이동 시간이 안 보이면 다른 앱을 검색하러 나가요. 첫 버전에도 '아이 동반 가능'과 대기 시간만은 카드에 넣어요.</div></foreignObject>
+
+      <polygon class="jd" points="240,776 370,818 240,860 110,818"/>
+      <text class="jt" x="240" y="814">마음에 드는 곳이 있나?</text><text class="js" x="240" y="832">(아이와 갈 만한가)</text>
+      <path class="ja" d="M240 860 L240 904"/><text class="jy" x="250" y="888">예</text>
+      <path class="ja r" d="M370 818 L430 818"/><text class="jy" x="388" y="810" style="fill:#B3262A">아니오</text>
+      <rect class="jn red" x="430" y="790" width="160" height="56" rx="10"/>
+      <text class="jt" x="510" y="814">필터를 바꿔 다시 보기</text><text class="js" x="510" y="832">지도로 되돌아감</text>
+      <path class="ja r" d="M510 790 L510 612 L380 612"/>
+      <circle class="jbadge" cx="430" cy="790" r="12"/><text class="jbn" x="430" y="794.5">⑤</text>
+      <path class="jc" d="M590 818 L650 818"/>
+      <foreignObject x="650" y="776" width="340" height="88"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>⑤ 마음에 안 들 때</b> 되돌아갈 길이 막막해요. 지도 맨 위에 필터 칩과 '다시 보기' 버튼을 고정해요.</div></foreignObject>
+
+      <rect class="jn" x="100" y="904" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="930">📌 장소 상세</text><text class="js" x="240" y="950">'오늘 일정으로 바꾸기' 버튼</text>
+      <path class="ja" d="M240 968 L240 1004"/>
+
+      <rect class="jn red" x="100" y="1004" width="280" height="64" rx="10"/>
+      <text class="jt" x="240" y="1030">🗓 일정 바꾸기 화면 (3번)</text><text class="js" x="240" y="1050">원래 야외 일정 ↔ 대체 코스</text>
+      <path class="ja" d="M240 1068 L240 1112"/>
+      <circle class="jbadge" cx="100" cy="1004" r="12"/><text class="jbn" x="100" y="1008.5">⑥</text>
+      <path class="jc" d="M380 1036 L650 1036"/>
+      <foreignObject x="650" y="988" width="340" height="100"><div xmlns="http://www.w3.org/1999/xhtml" class="jcall"><b>⑥ 원래 일정과 대체 코스가 섞여 보여요.</b> 무엇이 오늘 일정인지 헷갈려요. '바꾸기 전/후' 두 칸으로 나누고 확정 버튼은 하나만 두어요.</div></foreignObject>
+
+      <polygon class="jd" points="240,1112 370,1154 240,1196 110,1154"/>
+      <text class="jt" x="240" y="1150">이대로 확정할까?</text><text class="js" x="240" y="1168">(시간·이동이 괜찮은가)</text>
+      <path class="ja" d="M240 1196 L240 1240"/><text class="jy" x="250" y="1224">예</text>
+      <path class="ja" d="M370 1154 L430 1154"/><text class="jy" x="388" y="1146">아니오</text>
+      <rect class="jn" x="430" y="1126" width="190" height="56" rx="10"/>
+      <text class="jt" x="525" y="1150">✏ 순서·시간 직접 고치기</text><text class="js" x="525" y="1168">끝나면 다시 확정 화면</text>
+      <path class="ja" d="M525 1182 L525 1267 L380 1267"/>
+
+      <rect class="jn se" x="100" y="1240" width="280" height="54" rx="27"/>
+      <text class="jt w" x="240" y="1263">오늘 일정 확정 → 차에 타 출발</text><text class="js w" x="240" y="1281">(아이들 지루해지기 전)</text>
+      <path class="ja" d="M240 1294 L240 1334" style="stroke-dasharray:5 4"/>
+      <rect class="jn dash" x="100" y="1334" width="280" height="54" rx="10"/>
+      <text class="jt" x="240" y="1358">🧥 우비 수령처 안내 (6번)</text><text class="js" x="240" y="1376">'있으면 좋음' — 첫 버전엔 없어요</text>
+    </svg>
+    </div>
+    <div class="pick"><b>정리:</b> 가장 먼저 막히는 곳은 <b>① 알림을 놓쳤을 때</b>와 <b>④ 후보 카드 정보 부족</b>이에요. 서은 씨는 아이를 챙기며 한 손으로 쓰고 시간이 없어서, 선택 지점은 4번(알림, 어느 칸, 마음에 드나, 확정할까)으로 줄였어요. ②③⑤⑥은 화면 문구와 버튼 위치로 고칠 수 있는 헤맴이에요.</div>
   </section>
 
   <div class="legend">
