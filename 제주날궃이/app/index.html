@@ -96,7 +96,8 @@
   /* 알림(잠금 화면) */
   .lockscr{flex:1;background:linear-gradient(#DDD5FF,#FFE3CC);display:flex;flex-direction:column;align-items:center;padding:60px 18px 20px}
   .lockscr .clock{font-size:64px;font-weight:700;letter-spacing:-2px;margin:0}
-  .lockscr .date{margin:0 0 40px;font-size:14px;color:var(--soft)}
+  .lockscr .wx{margin:0 0 26px;width:100%;background:rgba(255,255,255,.7)}
+  .lockscr .date{margin:0 0 14px;font-size:14px;color:var(--soft)}
   .pushcard{width:100%;border:3px solid var(--ink);border-radius:20px;background:#fff;padding:12px 14px;display:flex;gap:10px;cursor:pointer;box-shadow:0 6px 0 rgba(28,34,38,.2);text-align:left;font:inherit}
   .pushcard svg{width:46px;height:40px;flex:none}
   .pushcard b{display:block;font-size:14.5px}.pushcard span{font-size:12.5px;color:var(--soft)}
@@ -234,7 +235,7 @@ document.addEventListener('click', e => {
 /* ───── 알림 ───── */
 function push(el){
   el.innerHTML = `<div class="lockscr">
-    <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>
+    <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>${wxStrip()}
     <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 🌧</span>
       <div class="mini">${recommend().slice(0,3).map(o=>`<i>${esc(o.name)}</i>`).join('')}</div></div></button>
     <p class="hint">알림을 눌러 봐요 (하루 1회만 와요)</p>
