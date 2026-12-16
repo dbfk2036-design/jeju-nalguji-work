@@ -96,6 +96,8 @@
   .dl button{background:#fff;color:#1C2226;font:inherit;font-weight:700;font-size:13.5px;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
   .toast{margin-top:12px;background:#FDF0E1;color:#1C2226;border:1px solid var(--tangerine);border-radius:10px;padding:10px 14px;font-size:13.5px;max-width:640px}
   .toast a{color:var(--tangerine-dark);font-weight:700}
+  .toast .cp{margin-left:8px;background:var(--tangerine);border:0;border-radius:99px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer}
+  .toast small{display:block;word-break:break-all;color:#5a6569;margin-top:4px}
   @page{size:A4;margin:12mm}
   @media print{
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -279,8 +281,11 @@ $('insights').innerHTML = INS.map((x, i) => `<div class="in"><div class="no">${i
 (function () {
   var toast = $('toast'), t;
   function say(html) { toast.innerHTML = html; toast.hidden = false; clearTimeout(t); t = setTimeout(function () { toast.hidden = true; }, 14000); }
-  var here = location.href.split('#')[0];
+  var PUBLIC = 'https://dbfk2036-design.github.io/oreum-story/제주날궃이/report.html';
+  var here = /^https?:/.test(location.href) ? location.href.split('#')[0] : PUBLIC;
+  var copyBtn = function () { return ' <button type="button" class="cp" data-u="' + PUBLIC + '">주소 복사</button>'; };
   $('newwin').href = here;
+  toast.addEventListener('click', function (e) { var b = e.target; if (!b.classList || !b.classList.contains('cp')) return; var u = b.getAttribute('data-u'); var ok = function () { b.textContent = '복사됨 ✓'; }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, function () { window.prompt('주소를 복사하세요 (Ctrl+C)', u); }); else window.prompt('주소를 복사하세요 (Ctrl+C)', u); });
   var openLink = function (u, label) { return ' <a href="' + u + '" target="_blank" rel="noopener">' + label + '</a>'; };
   $('pdfBtn').addEventListener('click', function () {
     var fired = false, f = function () { fired = true; };
@@ -289,14 +294,14 @@ $('insights').innerHTML = INS.map((x, i) => `<div class="in"><div class="no">${i
     try { window.print(); } catch (e) {}
     setTimeout(function () {
       window.removeEventListener('beforeprint', f);
-      if (fired) say('인쇄 창에서 <b>대상을 “PDF로 저장”</b>, 용지를 <b>A4</b>로 고르세요. 창이 안 보이면 Ctrl+P(맥은 ⌘P)를 눌러 보세요.');
-      else say('이 화면에서는 인쇄 창이 열리지 않아요. 크롬·엣지 등 일반 브라우저에서 열어 다시 눌러 주세요.' + openLink(here, '▶ 새 창에서 열기') + ' · 또는 Ctrl+P(맥은 ⌘P)');
+      if (fired) say('인쇄 창에서 <b>프린터를 “Microsoft Print to PDF”(또는 PDF로 저장)</b>로 고르고 <b>인쇄</b>를 누르세요. 용지는 A4예요. 이 앱 화면은 미리보기가 없고, 크롬·엣지에서 열면 미리보기를 볼 수 있어요.' + copyBtn());
+      else say('이 화면에서는 인쇄가 제대로 안 될 수 있어요. <b>크롬·엣지 주소창에 아래 주소를 붙여넣어</b> 열고 다시 눌러 주세요.<br><small>' + PUBLIC + '</small>' + copyBtn());
     }, 900);
   });
   Array.prototype.forEach.call(document.querySelectorAll('a.xl'), function (a) {
     a.addEventListener('click', function () {
       var name = decodeURIComponent(a.getAttribute('href').split('/').pop());
-      say('<b>' + name + '</b> 내려받는 중이에요. 몇 초 안에 받은 파일이 안 보이면' + openLink(a.href, '▶ 새 창에서 열어 받기') + ' 를 눌러 주세요.');
+      say('<b>' + name + '</b> 내려받는 중이에요. 받은 파일이 안 보이거나 "링크를 열 수 없다"는 메시지가 뜨면, <b>크롬·엣지에서 이 리포트를 열고</b> 다시 눌러 주세요.<br><small>' + PUBLIC + '</small>' + copyBtn());
     });
   });
 })();
