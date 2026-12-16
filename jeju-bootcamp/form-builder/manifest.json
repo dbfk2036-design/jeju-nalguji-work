@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "폼 빌더 — 설문지(.md·.xlsx) → 구글 폼",
+  "version": "1.3.0",
+  "version_name": "1.3.0",
+  "description": "설문지 .md 또는 엑셀(.xlsx) 파일을 올리면 제목·섹션·문항·선택지를 읽어, 지금 열린 구글 폼 편집 화면에 한 번에 만들어 줍니다. 다른 설문지 파일에도 쓸 수 있어요.",
+  "permissions": ["debugger", "scripting"],
+  "host_permissions": ["https://docs.google.com/forms/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://docs.google.com/forms/d/*/edit*",
+        "https://docs.google.com/forms/u/*/d/*/edit*"
+      ],
+      "js": ["parser.js", "xlsx.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["template/survey-template.xlsx"],
+      "matches": ["https://docs.google.com/*"]
+    }
+  ],
+  "action": { "default_title": "설문지(.md · .xlsx) 를 올려서 구글 폼 만들기" }
+}
