@@ -80,9 +80,33 @@
   .theme .n{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:#4b565a}.theme .n b{display:block;font-size:20px;font-family:var(--serif);color:var(--basalt)}
   details{margin-top:12px;font-size:13.5px}summary{cursor:pointer;color:var(--tangerine-dark);font-weight:700}
   details ul{padding-left:18px;margin:8px 0}details li{margin:3px 0}
+  /* 응답자 그룹 */
+  .gbar{display:flex;height:38px;border-radius:10px;overflow:hidden;margin:4px 0 6px}
+  .gbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:700;min-width:0;white-space:nowrap}
+  .ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-top:14px}
+  .gc{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--gc,var(--sea));border-radius:14px;padding:18px 20px}
+  .gc .gh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .gc h3{margin:0;font-size:17px;line-height:1.4}.gc .sub{font-size:12px;color:#7a8589;margin:2px 0 0}
+  .gc .share{text-align:right;font-family:var(--serif);font-size:26px;line-height:1;color:var(--tangerine-dark);flex:none}.gc .share small{display:block;font-family:var(--sans);font-size:11.5px;color:#6a7579;margin-top:3px}
+  .gc dl{margin:12px 0 0;display:grid;grid-template-columns:78px 1fr;gap:8px 10px;font-size:13.5px}
+  .gc dt{color:#6a7579;font-weight:700}.gc dd{margin:0}
+  .gc .hl{background:rgba(232,145,58,.14);border-radius:8px;padding:6px 10px}
   .note{margin:34px 0 40px;font-size:12.5px;color:#6a7579;border-top:1px dashed var(--soft);padding-top:14px}
   @media(max-width:560px){.bar{grid-template-columns:1fr 62px}.bar .track{grid-column:1/3;order:3}.bar .lab{grid-column:1}.bar .num{grid-column:2;grid-row:1}.theme{grid-template-columns:28px 1fr}.theme .n{grid-column:2;text-align:left}.in{grid-template-columns:30px 1fr}}
-  @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.in{break-inside:avoid}}
+  .dl button{background:#fff;color:#1C2226;font:inherit;font-weight:700;font-size:13.5px;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
+  @page{size:A4;margin:12mm}
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .noprint,.dl{display:none!important}
+    body{background:#fff;font-size:12px}
+    header{padding:22px 0 34px}.wrap{max-width:none;padding:0 4mm}
+    .kpis{margin-top:-18px}
+    .sec>h2,.sec>p.lead{break-after:avoid}
+    .card,.in,.gc,.theme,.kpi,.donutbox,.cols,.stack,.bar,.an,.legend div,details{break-inside:avoid;page-break-inside:avoid}
+    .ggrid{grid-template-columns:1fr 1fr}
+    details{display:block}details>ul{display:block}
+    .ins{break-inside:auto}
+  }
 </style>
 </head>
 <body>
@@ -90,12 +114,13 @@
   <span class="tag">설문 결과 리포트</span>
   <h1>비 오는 날 제주 여행 불편 설문</h1>
   <p id="sub"></p>
-  <div class="dl"><a href="docs/설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
+  <div class="dl noprint"><button type="button" onclick="window.print()">🖨 PDF로 저장</button><a href="docs/설문결과.xlsx" download>📥 엑셀로 받기 (설문결과.xlsx)</a><a href="report.xlsx" download>📊 집계표+차트 (report.xlsx)</a><a class="ghost" href="docs/설문지.md">설문지 보기</a></div>
 </div></header>
 
 <main class="wrap">
   <div class="kpis" id="kpis"></div>
   <section class="sec"><h2>핵심 인사이트 5가지</h2><p class="lead">아래 문항별 결과와 자유 의견을 바탕으로 뽑았어요. 각 인사이트에는 근거 숫자와 앱에 반영할 방향을 한 줄씩 붙였어요.</p><div class="ins" id="insights"></div></section>
+  <section class="sec"><h2>응답자 그룹 4가지</h2><p class="lead" id="glead"></p><div class="gbar" id="gbar"></div><div class="ggrid" id="groups"></div></section>
   <section class="sec"><h2>문항별 결과</h2><p class="lead">문항 성격에 맞춰 그래프를 골랐어요. 단일 선택은 원형·세로 막대·누적 막대, 복수 선택은 많이 고른 순서의 가로 막대예요(합이 100%를 넘을 수 있어요). 주황색이 가장 높은 항목이에요.</p><div id="charts"></div></section>
   <section class="sec"><h2>자유 의견 (Q10) — 비슷한 내용끼리 묶어 보기</h2><p class="lead" id="clead"></p><div class="card" id="themes"></div></section>
   <p class="note">※ 이 리포트는 <b id="src"></b> 의 응답 <b id="nn"></b>개로 만들었어요. 응답은 서비스 기획 중 흐름을 점검하려고 만든 <b>테스트용 가상 데이터</b>라서 실제 여행자 의견이 아니에요. 실제 설문 결과로 인용하지 마세요. 자유 의견 묶음은 키워드 기준의 자동 분류예요.</p>
@@ -215,6 +240,36 @@ const INS = [
     ev: [[f(r8[0].p), `“${r8[0].label}” (Q8 1위)`], [f(P(8, 3)), '비 온 날만큼 쓰는 쿠폰 (Q8)'], [f(P(9, 0, 1)), '쿠폰이 있으면 재방문 의향 (Q9)']],
     app: '비 오는 날 도착하면 우비를 주고, 비 온 날 수만큼 다음 여행 쿠폰으로 쌓아 줘요.' }
 ];
+/* ───── 응답자 그룹: 동행(Q2)으로 나누고, 그룹마다 연령·이동·불편·원하는 것을 계산 ───── */
+const compOf = r => Q[1].options.indexOf(r[2]);
+const GR = [
+  { name: '감성 탐험 친구·연인', comp: [1], color: '#E8913A', who: '친구·연인과 함께 온 여행자' },
+  { name: '아이 동반 실속 가족', comp: [2], color: '#6FB3AA', who: '아이를 데리고 온 가족' },
+  { name: '실내 코스 찾는 부모님 동행', comp: [3], color: '#364247', who: '성인 가족·부모님과 함께 온 여행자' },
+  { name: '자유로운 혼행 여행자', comp: [0], color: '#B8641A', who: '혼자 온 여행자' }
+];
+GR.forEach(g => {
+  g.rs = rows.filter(r => g.comp.includes(compOf(r))); g.n = g.rs.length;
+  g.cnt = qi => Q[qi - 1].options.map((o, oi) => ({ label: o, n: g.rs.filter(r => sel(Q[qi - 1], r)[oi]).length, p: pct(g.rs.filter(r => sel(Q[qi - 1], r)[oi]).length, g.n) })).sort((a, c) => c.n - a.n);
+  g.share = (qi, ...ois) => pct(g.rs.filter(r => ois.some(oi => sel(Q[qi - 1], r)[oi])).length, g.n);
+});
+const inGroups = GR.reduce((s, g) => s + g.n, 0);
+$('glead').textContent = `동행(Q2)이 같은 사람끼리 묶어 대표 그룹 4개로 나눴어요. 동행에 따라 연령·이동·불편·원하는 것이 뚜렷하게 달라서예요. 나머지 동행(기타) ${N - inGroups}명(${f(pct(N - inGroups))})은 규모가 작아 제외했어요. ※ 설문에 ‘이동 수단’ 문항은 없어서, 이동은 Q4 “이동이 힘들다” 선택 비율과 Q3 일정 변경, Q10 이동·교통 언급으로 대신 봤어요.`;
+$('gbar').innerHTML = GR.map(g => `<div style="width:${pct(g.n)}%;background:${g.color}" title="${esc(g.name)}">${esc(g.name.split(' ').slice(-1)[0])} ${f(pct(g.n))}</div>`).join('') + (N - inGroups ? `<div style="width:${pct(N - inGroups)}%;background:#B9C4C6;color:#364247">기타</div>` : '');
+const moveRe = /버스|택시|렌터카|운전|정류장|셔틀|이동/;
+$('groups').innerHTML = GR.map(g => {
+  const ages = g.cnt(1), young = g.share(1, 1, 2), top4 = g.cnt(4), top8 = g.cnt(8), top7 = g.cnt(7);
+  const cm = g.rs.map(r => (r[10] || '').trim()).filter(Boolean), mv = cm.filter(t => moveRe.test(t)).length;
+  const wantAll = top8[0].label, wantExp = top7[0].label;
+  return `<div class="gc" style="--gc:${g.color}"><div class="gh"><div><h3>${esc(g.name)}</h3><p class="sub">${esc(g.who)}</p></div><div class="share">${f(pct(g.n))}<small>${g.n}명</small></div></div><dl>
+    <dt>동행</dt><dd>${esc(Q[1].options[g.comp[0]])}</dd>
+    <dt>연령</dt><dd>${esc(ages[0].label)} ${f(ages[0].p)} 중심 · 20~30대 ${f(young)}</dd>
+    <dt>이동</dt><dd>“이동이 힘들다” ${f(g.share(4, 2))} · 일정이 대부분 바뀜/포기 ${f(g.share(3, 2, 3))}${cm.length ? ` · 의견 중 이동·교통 언급 ${mv}/${cm.length}명` : ''}</dd>
+    <dt>가장 큰 불편</dt><dd class="hl">${esc(top4[0].label)} <b>${f(top4[0].p)}</b><br><small>다음: ${esc(top4[1].label)} ${f(top4[1].p)}</small></dd>
+    <dt>가장 원하는 것</dt><dd class="hl">${esc(wantAll)} <b>${f(top8[0].p)}</b> <small>(다시 찾게 만들 것 · Q8)</small><br><small>가 보고 싶은 경험: ${esc(wantExp)} ${f(top7[0].p)} (Q7)</small></dd>
+    <dt>재방문 의향</dt><dd>쿠폰이 있으면 ${f(g.share(9, 0, 1))}</dd></dl></div>`;
+}).join('');
+
 $('insights').innerHTML = INS.map((x, i) => `<div class="in"><div class="no">${i + 1}</div><div><h3>${esc(x.t)}</h3><div class="ev">${x.ev.map(e => `<span><b>${esc(e[0])}</b>${esc(e[1])}</span>`).join('')}</div><p class="app"><i>앱 반영</i>${esc(x.app)}</p></div></div>`).join('');
 </script>
 </body>
