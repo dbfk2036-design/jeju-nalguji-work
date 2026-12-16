@@ -12,7 +12,7 @@
     del: /^(질문 삭제|Delete)$/i
   };
 
-  var TYPE_VALUE = { radio: '2', checkbox: '4', paragraph: '1' }; // 구글 폼 내부 유형 코드
+  var TYPE_VALUE = { radio: '2', checkbox: '4', paragraph: '1', short: '0' }; // 구글 폼 내부 유형 코드
 
   /* ───────── 유틸 ───────── */
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -252,7 +252,7 @@
             try { await setType(qEl, TYPE_VALUE[it.type]); }
             catch (e) { problems.push('Q' + it.no + ' 유형: ' + e.message); log('⚠ Q' + it.no + ' 유형 변경 실패 — 직접 바꿔 주세요.'); }
           }
-          if (it.type !== 'paragraph') {
+          if (it.type === 'radio' || it.type === 'checkbox') {
             var res = await fillOptions(it.options);
             if (!res.ok) problems.push('Q' + it.no + ' 보기가 일부 다르게 입력됨');
           }
@@ -284,23 +284,28 @@
     '.prev{background:#f6f3ea;border-radius:8px;padding:8px;max-height:150px;overflow:auto;font-size:12px;line-height:1.5}' +
     '.go{width:100%;border:0;border-radius:10px;padding:10px;background:#f58a1f;color:#fff;font-weight:700;font-size:14px;cursor:pointer}' +
     '.go:disabled{background:#ccc;cursor:not-allowed}' +
+    '.dl{width:100%;border:1.5px solid #0e7c86;border-radius:10px;padding:8px;background:#e8f6f6;color:#0a5a63;font-weight:700;font-size:13px;cursor:pointer}' +
     '.stop{width:100%;border:1px solid #ccc;border-radius:10px;padding:8px;background:#fff;cursor:pointer;margin-top:6px;display:none}' +
     '.log{background:#111;color:#cfe;border-radius:8px;padding:8px;font:12px/1.5 monospace;max-height:160px;overflow:auto;white-space:pre-wrap;display:none;margin-top:8px}' +
     '.note{color:#a33;font-size:12px;line-height:1.5}' +
     'label{display:flex;gap:6px;align-items:flex-start;line-height:1.4}' +
     '</style>' +
     '<div class="panel" id="panel">' +
-    '<h3>📋 설문지.md → 구글 폼</h3>' +
-    '<div class="row"><input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain"></div>' +
+    '<h3>📋 설문 → 구글 폼 <span id="ver" style="font-size:11px;font-weight:400;color:#888"></span></h3>' +
+    '<div class="row"><button class="dl" id="dl">📥 엑셀 양식 다운로드</button></div>' +
+    '<div class="row" id="status" style="font-size:12px;line-height:1.5"></div>' +
+    '<div class="row"><input type="file" id="file" accept=".xlsx,.csv,.md,.markdown,.txt"></div>' +
+    '<div class="row"><textarea id="paste" placeholder="(선택) 파일 대신 마크다운 내용을 여기에 붙여넣어도 됩니다" style="width:100%;height:48px;font-size:12px;border:1px solid #ccc;border-radius:8px;padding:6px"></textarea></div>' +
     '<div class="row prev" id="prev" style="display:none"></div>' +
     '<div class="row"><label><input type="checkbox" id="hdr" checked> 폼 제목·설명도 입력</label>' +
-    '<label><input type="checkbox" id="clr" checked> 새 폼이면 기본 빈 질문은 지우기</label></div>' +
+    '<label><input type="checkbox" id="clr" checked> 새 폼이면 기본 빈 질문은 지우기</label>' +
+    '<label><input type="checkbox" id="opn" checked> 입력이 끝나면 폼 화면(미리보기) 새 탭으로 열기</label></div>' +
     '<div class="row note" id="warn">이미 질문이 있는 폼에는 <b>지금 선택된 항목 바로 아래</b>에 이어서 들어갑니다. 같은 질문이 중복되지 않게 주의하세요.</div>' +
     '<button class="go" id="go" disabled>폼에 입력하기</button>' +
     '<button class="stop" id="stop">중지</button>' +
     '<div class="log" id="log"></div>' +
     '</div>' +
-    '<button class="fab" id="fab">📋 설문지.md 입력</button>';
+    '<button class="fab" id="fab">📋 설문 입력</button>';
   document.documentElement.appendChild(host);
 
   var $ = function (id) { return root.getElementById(id); };
@@ -317,15 +322,109 @@
     el.scrollTop = el.scrollHeight;
   }
 
+  function setStatus(msg, isError) {
+    var s = $('status');
+    s.textContent = msg;
+    s.style.color = isError ? '#c00' : '#0a5a63';
+  }
+
+  var VERSION = (function () { try { return chrome.runtime.getManifest().version; } catch (e) { return '?'; } })();
+
+  // result: 파서가 돌려준 {title, description, items, warnings}
+  function accept(result, label) {
+    parsed = result;
+    renderParsed();
+    var q = parsed.items.filter(function (x) { return x.kind === 'question'; }).length;
+    if (q === 0) {
+      $('go').disabled = true;
+      setStatus('질문을 찾지 못했어요. ' + label + ' 형식을 확인해 주세요.', true);
+    } else {
+      setStatus('✔ 읽기 완료: 질문 ' + q + '개' + (parsed.warnings.length ? ' (확인 필요 ' + parsed.warnings.length + '건)' : '') + '. 아래 [폼에 입력하기]를 눌러 주세요.');
+    }
+  }
+
+  function showParsed(text, kind) {
+    try {
+      if (!window.SurveyMdParser) throw new Error('parser.js 가 로드되지 않았어요. chrome://extensions 에서 확장 프로그램을 새로고침(↻)한 뒤 이 페이지도 새로고침해 주세요.');
+      if (kind === 'csv') accept(window.SurveyMdParser.parseRows(window.SurveyMdParser.parseCsv(text)), 'CSV');
+      else accept(window.SurveyMdParser.parse(String(text)), '마크다운(**Q1. …** / - ① …)');
+    } catch (e) {
+      parsed = null;
+      $('go').disabled = true;
+      setStatus('✗ 읽기 실패: ' + e.message, true);
+    }
+  }
+
+  function readTextFile(f, kind) {
+    var rd = new FileReader();
+    rd.onerror = function () { setStatus('✗ 파일을 읽지 못했어요: ' + (rd.error && rd.error.message), true); };
+    rd.onload = function () {
+      var text = String(rd.result);
+      // UTF-8 이 아니면 한국어 윈도우 기본 인코딩(EUC-KR)으로 한 번 더 시도
+      if (text.indexOf('�') !== -1) {
+        var rd2 = new FileReader();
+        rd2.onload = function () { showParsed(String(rd2.result), kind); };
+        rd2.readAsText(f, 'euc-kr');
+      } else {
+        showParsed(text, kind);
+      }
+    };
+    rd.readAsText(f, 'UTF-8');
+  }
+
+  function readFile(f) {
+    setStatus('파일 읽는 중… ' + f.name);
+    var name = f.name.toLowerCase();
+    if (/\.xlsx$/.test(name)) {
+      f.arrayBuffer().then(function (buf) {
+        if (!window.SurveyXlsx) throw new Error('xlsx.js 가 로드되지 않았어요. 확장 프로그램을 새로고침(↻)해 주세요.');
+        return window.SurveyXlsx.readRows(buf, '설문');
+      }).then(function (rows) {
+        accept(window.SurveyMdParser.parseRows(rows), '엑셀 양식');
+      }).catch(function (e) {
+        parsed = null; $('go').disabled = true;
+        setStatus('✗ 엑셀을 읽지 못했어요: ' + e.message, true);
+      });
+    } else if (/\.xls$/.test(name)) {
+      setStatus('✗ .xls(옛 형식)는 읽을 수 없어요. 엑셀에서 "다른 이름으로 저장" → .xlsx 로 저장해 주세요.', true);
+    } else if (/\.csv$/.test(name)) {
+      readTextFile(f, 'csv');
+    } else {
+      readTextFile(f, 'md');
+    }
+  }
+
   $('file').addEventListener('change', function () {
     var f = this.files && this.files[0];
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () {
-      parsed = window.SurveyMdParser.parse(String(rd.result));
+    if (f) readFile(f);
+  });
+  $('paste').addEventListener('input', function () {
+    if (this.value.trim()) showParsed(this.value, 'md');
+  });
+
+  // 엑셀 양식 내려받기: 확장 프로그램에 들어 있는 양식을 파일로 저장
+  $('dl').addEventListener('click', function () {
+    fetch(chrome.runtime.getURL('template/survey-template.xlsx'))
+      .then(function (r) { if (!r.ok) throw new Error('양식 파일을 찾지 못했어요 (HTTP ' + r.status + ')'); return r.blob(); })
+      .then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '설문양식.xlsx';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        setStatus('📥 설문양식.xlsx 를 내려받았어요. 엑셀로 고친 뒤 아래에서 선택해 주세요.');
+      })
+      .catch(function (e) { setStatus('✗ 양식 다운로드 실패: ' + e.message, true); });
+  });
+
+  $('ver').textContent = 'v' + VERSION;
+  setStatus('준비됨 — 엑셀 양식(.xlsx)을 내려받아 작성한 뒤 선택하세요. (.csv / .md 도 가능)');
+
+  function renderParsed() {
+    {
       var qn = parsed.items.filter(function (x) { return x.kind === 'question'; });
       var sn = parsed.items.filter(function (x) { return x.kind === 'section'; });
-      var icon = { radio: '◉', checkbox: '☑', paragraph: '¶' };
+      var icon = { radio: '◉', checkbox: '☑', paragraph: '¶', short: '▭' };
       var prev = $('prev');
       prev.style.display = 'block';
       prev.textContent = '';
@@ -344,9 +443,19 @@
         var d = document.createElement('div'); d.style.color = '#a33'; d.textContent = '⚠ ' + w; prev.appendChild(d);
       });
       $('go').disabled = qn.length === 0;
-    };
-    rd.readAsText(f, 'UTF-8');
-  });
+    }
+  }
+
+  // 이 폼의 응답 화면(미리보기) 주소: …/forms/d/<ID>/edit → …/forms/d/<ID>/viewform
+  function openForm() {
+    var m = /^(\/forms\/(?:u\/\d+\/)?d\/[^/]+)\/edit/.exec(location.pathname);
+    if (!m) { logLine('⚠ 폼 주소를 알 수 없어 새 탭을 열지 못했어요.'); return; }
+    chrome.runtime.sendMessage({ type: 'OPEN_URL', url: location.origin + m[1] + '/viewform' }, function (r) {
+      var err = chrome.runtime.lastError;
+      if (err || !r || !r.ok) logLine('⚠ 폼 화면을 열지 못했어요: ' + ((r && r.error) || (err && err.message) || ''));
+      else logLine('🔗 폼 화면을 새 탭으로 열었어요.');
+    });
+  }
 
   $('go').addEventListener('click', async function () {
     if (!parsed) return;
@@ -356,6 +465,7 @@
     $('log').textContent = '';
     try {
       var problems = await run(parsed, { setHeader: $('hdr').checked, clearBlank: $('clr').checked }, logLine);
+      if ($('opn').checked) openForm();
       logLine(problems.length ? '\n완료 (문제 ' + problems.length + '건):\n- ' + problems.join('\n- ') : '\n✅ 모두 입력했어요. 폼에서 내용을 확인해 주세요.');
     } catch (e) {
       logLine('✗ 중단됨: ' + e.message);

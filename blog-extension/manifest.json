@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "네이버 블로그 글 자동 입력 (계정 프로필 전환)",
+  "version": "0.1.0",
+  "description": "구옥고치기(리빙)·뷰티초보 계정 프로필을 골라 제목·본문·태그를 네이버 블로그 글쓰기 화면에 자동 입력합니다. 발행은 직접 누릅니다.",
+  "permissions": ["storage", "clipboardWrite"],
+  "host_permissions": ["https://blog.naver.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://blog.naver.com/*"],
+      "all_frames": true,
+      "js": ["profiles.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

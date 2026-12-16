@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "설문지.md → 구글 폼 자동 입력",
-  "version": "1.0.0",
-  "description": "설문지.md 파일을 올리면 지금 열려 있는 구글 폼 편집 화면에 제목·섹션·질문·보기를 자동으로 입력합니다.",
-  "permissions": ["debugger"],
+  "name": "설문 엑셀·MD → 구글 폼 자동 입력",
+  "version": "1.2.2",
+  "version_name": "1.2.2",
+  "description": "엑셀 양식(.xlsx)이나 설문지.md 를 올리면 지금 열려 있는 구글 폼 편집 화면에 제목·섹션·질문·보기를 자동으로 입력합니다.",
+  "permissions": ["debugger", "scripting"],
   "host_permissions": ["https://docs.google.com/forms/*"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
@@ -12,9 +13,15 @@
         "https://docs.google.com/forms/d/*/edit*",
         "https://docs.google.com/forms/u/*/d/*/edit*"
       ],
-      "js": ["parser.js", "content.js"],
+      "js": ["parser.js", "xlsx.js", "content.js"],
       "run_at": "document_idle"
     }
   ],
-  "action": { "default_title": "설문지.md 올려서 폼에 입력" }
+  "web_accessible_resources": [
+    {
+      "resources": ["template/survey-template.xlsx"],
+      "matches": ["https://docs.google.com/*"]
+    }
+  ],
+  "action": { "default_title": "설문 엑셀·MD 를 올려서 폼에 입력" }
 }

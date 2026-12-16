@@ -28,6 +28,13 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     );
     return true; // 비동기 응답
   }
+  if (msg && msg.type === 'OPEN_URL' && /^https:\/\/docs\.google\.com\/forms\//.test(msg.url)) {
+    chrome.tabs.create({ url: msg.url, active: true, openerTabId: sender.tab.id }).then(
+      function () { sendResponse({ ok: true }); },
+      function (e) { sendResponse({ ok: false, error: String(e && e.message) }); }
+    );
+    return true;
+  }
   if (msg && msg.type === 'DETACH') {
     chrome.debugger.detach({ tabId: sender.tab.id }).then(
       function () { sendResponse({ ok: true }); },
@@ -37,6 +44,28 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
   }
 });
 
-chrome.action.onClicked.addListener(function (tab) {
-  if (tab.id != null) chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PANEL' }).catch(function () {});
+function badge(tabId, text, color) {
+  chrome.action.setBadgeBackgroundColor({ color: color, tabId: tabId });
+  chrome.action.setBadgeText({ text: text, tabId: tabId });
+  setTimeout(function () { chrome.action.setBadgeText({ text: '', tabId: tabId }); }, 4000);
+}
+
+// 툴바 아이콘 클릭: 패널 열기. 화면에 스크립트가 아직 없으면(확장 설치/새로고침 직후 등) 직접 넣고 다시 시도.
+chrome.action.onClicked.addListener(async function (tab) {
+  if (tab.id == null) return;
+  if (!/^https:\/\/docs\.google\.com\/forms\/(u\/\d+\/)?d\/[^/]+\/edit/.test(tab.url || '')) {
+    badge(tab.id, '폼?', '#c00'); // 구글 폼 "편집" 화면이 아님
+    return;
+  }
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PANEL' });
+  } catch (e) {
+    try {
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['parser.js', 'xlsx.js', 'content.js'] });
+      await new Promise(function (r) { setTimeout(r, 300); });
+      await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PANEL' });
+    } catch (e2) {
+      badge(tab.id, '오류', '#c00');
+    }
+  }
 });
