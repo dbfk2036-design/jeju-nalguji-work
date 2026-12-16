@@ -199,16 +199,16 @@
 <section>
 <p class="eyebrow">FLOW · 이용 흐름</p>
 <h2>서은 씨의 둘째 날 아침, 일정을 정할 때까지</h2>
-<p class="sub">선택 지점은 4번: 알림을 누를까 · 어느 칸부터 · 마음에 드나 · 확정할까</p>
+<p class="sub">선택 지점은 4번: 알림을 누를까 · 어디부터 볼까 · 마음에 드나 · 확정할까</p>
 <div class="flow">
-<div class="card rise" style="--i:1;"><p class="num">STEP 1</p><h3>알림 · 홈</h3><p class="txt">“비가 시작됐어요” 알림을 눌러 우산 홈으로</p></div>
+<div class="card rise" style="--i:1;"><p class="num">STEP 1</p><h3>알림 · 홈</h3><p class="txt">“비 시작! 숙소에서 가까운 곳 3개 골라 놨어” 알림을 눌러 홈으로</p></div>
 <div class="arrow"></div>
-<div class="card rise" style="--i:2;"><p class="num">STEP 2</p><h3>지도 · 후보</h3><p class="txt">후보 카드 3곳에서 아이와 갈 곳 고르기</p></div>
+<div class="card rise" style="--i:2;"><p class="num">STEP 2</p><h3>지도 · 후보</h3><p class="txt">가까운 순 후보 3곳에서 아이와 갈 곳을 골라 일정에 담기</p></div>
 <div class="arrow"></div>
-<div class="card rise" style="--i:3;"><p class="num">STEP 3</p><h3>일정 바꾸기</h3><p class="txt">전/후를 비교해 확정 버튼 하나로 출발</p></div>
+<div class="card rise" style="--i:3;"><p class="num">STEP 3</p><h3>일정 바꾸기</h3><p class="txt">이동 시간까지 넣은 전/후를 비교해 확정 버튼 하나로 출발</p></div>
 </div>
 <div class="band rise" style="--i:4;"><p class="tag">목표</p><p class="msg">차에 타기 전, 아이들이 지루해지기 전에 오늘 일정을 정한다.</p></div>
-<aside>흐름도는 flow.html에서 그림으로 볼 수 있습니다. 헤맬 만한 지점은 빨간색으로 표시했습니다.</aside>
+<aside>흐름도는 flow.html에서 그림으로 볼 수 있습니다. 헤맬 만한 지점은 빨간색으로 표시했습니다. 앱 시안에서는 확정 뒤에 오늘 일정 요약(완료 화면)이 한 장 더 나옵니다.</aside>
 </section>
 
 <!-- 16 헤맬 지점 -->
@@ -243,17 +243,19 @@
 
 <!-- 18 화면 5개 -->
 <section class="light">
-<p class="eyebrow">SCREENS · 처음 만들 화면 5개</p>
-<h2>화면 다섯 개면 아침 흐름이 이어진다</h2>
-<table class="tbl" style="font-size:26px;">
-<tr><th style="width:20%;">화면</th><th style="width:44%;">목적</th><th>다음 이동</th></tr>
-<tr><td><b>① 홈 (우산)</b></td><td>오늘 뭘 할지 한 번에 고르기</td><td>지도 · 일정 · 설정</td></tr>
-<tr><td><b>② 비 오는 날 지도</b></td><td>실내·우천 코스를 지도에서 고르기</td><td>장소 상세</td></tr>
-<tr><td><b>③ 장소 상세</b></td><td>정할지 판단하고 일정에 넣기</td><td>일정 바꾸기</td></tr>
-<tr><td><b>④ 일정 바꾸기</b></td><td>깨진 일정을 대체 코스로 확정</td><td>확정 · 출발</td></tr>
-<tr><td><b>⑤ 알림·설정</b></td><td>하루 1회 알림, 동행·언어 설정</td><td>홈</td></tr>
+<p class="eyebrow">SCREENS · 앱 시안 화면 7개</p>
+<h2>화면 일곱 개면 아침 흐름이 이어진다</h2>
+<table class="tbl" style="font-size:22px;">
+<tr><th style="width:24%;">화면</th><th style="width:44%;">목적</th><th>다음 이동</th></tr>
+<tr><td><b>⓪ 알림 (잠금 화면)</b></td><td>비 시작을 알리고 가까운 3곳 제안</td><td>홈</td></tr>
+<tr><td><b>① 홈</b></td><td>날씨 확인, 오늘 뭘 할지 한 번에 고르기</td><td>지도 · 일정 · 설정</td></tr>
+<tr><td><b>② 비 오는 날 지도</b></td><td>우천 코스를 약도에서 고르기 (필터 9개)</td><td>장소 상세</td></tr>
+<tr><td><b>③ 장소 상세</b></td><td>한눈에 보고 정한 뒤 일정에 담기</td><td>일정 바꾸기</td></tr>
+<tr><td><b>④ 일정 바꾸기</b></td><td>깨진 일정을 대체 코스로 확정</td><td>완료</td></tr>
+<tr><td><b>⑤ 완료</b></td><td>오늘 일정 요약, 지도 앱으로 출발</td><td>처음으로</td></tr>
+<tr><td><b>⑥ 알림·설정</b></td><td>하루 1회 알림, 시작 시간, 동행 저장</td><td>홈</td></tr>
 </table>
-<aside>화면마다 꼭 들어갈 요소는 docs/화면목록.md에 있습니다. 헤맬 지점 ①~⑥의 해결책이 각 화면의 요소로 들어갑니다.</aside>
+<aside>화면마다 들어간 요소는 docs/화면목록.md에 있습니다. 처음 계획의 5개에서 알림과 완료가 독립 화면이 되어 7개입니다. 현지인 추천은 별도 화면이 아니라 지도의 장소 목록에 합쳤고, 대기 시간은 자료가 없어 넣지 않았습니다.</aside>
 </section>
 
 <!-- 19 로드맵 -->
