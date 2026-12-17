@@ -483,9 +483,11 @@ function recommendExps(need, who, n=3){
     .filter(r=>r.s>=2).sort((p,q)=>q.s-p.s).slice(0,n).map(r=>r.x);
 }
 
-/* ───── 취향 입력 (질문 5개, 한 화면에 하나) ───── */
+/* ───── 취향 입력 (질문 6개, 한 화면에 하나) ───── */
+const RAINING = a => a.weather==='비 오는 날';
 const TASTE_Q = [
   { k:'need', q:'오늘 여행에서 뭘 채우고 싶어요?', say:'오늘은 어떤 마음이야?', opts:NEEDS.map(n=>[n.i, n.k, n.say]) },
+  { k:'weather', q:'지금 날씨는 어때요?', say:'지금 밖은 어때?', opts:[['☔','비 오는 날','지금 비가 오고 있어'],['🌤️','비 그친 뒤','비가 그쳤거나 곧 그쳐']] },
   { k:'who',  q:'누구와 가나요?', say:'누구랑 가는지 알려 줘!', opts:[['👶','아이와 가족'],['💑','연인·부부'],['🧑‍🤝‍🧑','친구'],['🚶','혼자']] },
   { k:'walk', q:'오늘 컨디션은 어때요?', say:'오늘 몸은 어때?', opts:[['😴','좀 피곤해요'],['🙂','보통이에요'],['💪','가뿐해요']] },
   { k:'time', q:'시간은 얼마나 있나요?', say:'오늘 시간은 얼마나 돼?', opts:[['⏱️','2~3시간'],['🌤️','반나절'],['🗓️','하루 종일']] },
@@ -558,8 +560,10 @@ function needScore(o, a){
   const [p, why] = f(o, (o.분위기||[]).join(' '), a);
   return { pts:Math.min(3,p), why: p ? `${NEED_ICON[a.need]} ${why}` : null };
 }
+/* 비 오는 날이면 oreums.json의 비오는날_가능이 '가능'인 오름만 (system-prompt.md 규칙 6과 같은 기준) */
+const eligibleOreums = a => RAINING(a) ? OREUMS.filter(o=>o.비오는날_가능==='가능') : OREUMS;
 function recommendOreums(a){
-  return OREUMS.map(o=>scoreOreum(o,a))
+  return eligibleOreums(a).map(o=>scoreOreum(o,a))
     .sort((x,y)=> (y.pts-x.pts) || ((OREUM_HOME[x.o.이름]||60)-(OREUM_HOME[y.o.이름]||60)))
     .slice(0,3);
 }
@@ -626,7 +630,7 @@ function fbForAi(){
 /* AI가 내가 👎 한 곳을 골라 오면 앱이 비슷한 다른 곳으로 바꿔요 */
 function swapDisliked(items, a){
   const mine = myVotes(), used = new Set(items.map(r=>r.o.이름));
-  const spare = OREUMS.map(o=>scoreOreum(o,a)).sort((x,y)=>y.pts-x.pts).filter(r=>!used.has(r.o.이름) && !(mine[r.o.이름] && mine[r.o.이름].v==='down'));
+  const spare = eligibleOreums(a).map(o=>scoreOreum(o,a)).sort((x,y)=>y.pts-x.pts).filter(r=>!used.has(r.o.이름) && !(mine[r.o.이름] && mine[r.o.이름].v==='down'));
   return items.map(r=>{
     if(!(mine[r.o.이름] && mine[r.o.이름].v==='down') || !spare.length) return r;
     const s = spare.shift();
@@ -660,7 +664,7 @@ const aiOn = () => { const c = aiConf(); return c.mode==='mock' || (c.mode==='pr
 const AI_STATE = { key:'', status:'idle', items:null, msg:'' };
 /* AI에게 보낼 요청: 취향 + 오름 데이터(추천에 필요한 항목만) */
 function buildAiRequest(a){
-  const req = { 취향:{ 마음:a.need, 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
+  const req = { 취향:{ 마음:a.need, 날씨:a.weather, 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
     오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
       어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능,
       비오는날_메모:o.비오는날_메모||'', 추천계절:o.추천계절||'',
@@ -673,35 +677,40 @@ function buildAiRequest(a){
 const nearPlaces = name => ITEMS.filter(x=>x.group==='rain' && regionOf(x.name)===regionOf(name)).slice(0,3);
 /* 받을 답의 형식: { 추천:[{이름, 제목, 이유, 꿀팁, 코스} x3], 안내 } — 맞지 않으면 버리고 규칙 추천으로 대신해요.
    제목·꿀팁은 없어도 받아 줘요(예전 형식 답도 화면이 비지 않게) */
-function parseAiAnswer(raw){
+function parseAiAnswer(raw, a={}){
   let v = raw;
   if(v && typeof v==='object' && typeof v.text==='string') v = v.text;       // { text:"..." } 모양도 받아 줘
   if(typeof v==='string'){ const m = v.match(/\{[\s\S]*\}/); if(!m) throw new Error('JSON이 없어'); v = JSON.parse(m[0]); }
-  const arr = v && v.추천;
-  if(!Array.isArray(arr) || arr.length!==3) throw new Error('추천이 3개가 아니야');
+  const arr = v && v.추천, rain = RAINING(a);
+  // 비 오는 날엔 '가능' 오름이 모자라면 1~2곳만 와도 받아 줘 (system-prompt.md 규칙 6)
+  if(!Array.isArray(arr) || (rain ? (arr.length<1 || arr.length>3) : arr.length!==3)) throw new Error(rain && Array.isArray(arr) && !arr.length ? '비 오는 동안 오를 수 있는 오름이 없대' : '추천이 3개가 아니야');
   const seen = new Set();
-  return arr.map(x=>{
+  const items = arr.map(x=>{
     const o = OREUMS.find(q=>q.이름===x.이름);
     if(!o) throw new Error('목록에 없는 오름: '+x.이름);
+    if(rain && o.비오는날_가능!=='가능') throw new Error('비 오는 날 못 가는 오름: '+x.이름);
     if(seen.has(o.이름)) throw new Error('같은 오름이 겹쳐: '+x.이름); seen.add(o.이름);
     if(typeof x.이유!=='string' || !x.이유.trim() || typeof x.코스!=='string' || !x.코스.trim()) throw new Error('이유·코스가 비어 있어');
     const s = v => typeof v==='string' ? v.trim() : '';
     return { o, title:s(x.제목), why:x.이유.trim(), tip:s(x.꿀팁), course:x.코스.trim() };
   });
+  items.note = typeof v.안내==='string' ? v.안내.trim() : '';
+  return items;
 }
-async function askAi(a){ return swapDisliked(await askAiRaw(a), a); }   // 앱이 마지막으로 한 번 더: 👎 한 곳은 빼기
+async function askAi(a){ const raw = await askAiRaw(a), out = swapDisliked(raw, a); out.note = raw.note||''; return out; }   // 앱이 마지막으로 한 번 더: 👎 한 곳은 빼기
 async function askAiRaw(a){
   const c = aiConf();
   if(c.mode==='mock'){   // 연습용: 외부 전송 없음. 규칙 추천을 AI 답 형식으로 포장
     const rec = recommendOreums(a);
     const dong = o => (String(o.위치||'').match(/[^\s()]+(?:읍|면|동|리)(?=[\s)]|$)/g)||[]).pop() || o.이름+' 입구';
     const ro = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 && c%28!==8 ? '으로' : '로'; };
+    if(!rec.length) throw new Error('비 오는 동안 오를 수 있는 오름이 없어');
     return parseAiAnswer({ 추천: rec.map(r=>{ const o=r.o, near=nearPlaces(o.이름)[0];
       return { 이름:o.이름,
         제목:'(연습용) '+((o.분위기||[])[0]||'오름')+' 보러 가는 길',
         이유:(r.why[0]||'숙소에서 가까워')+'. '+(r.why[1]||'비 그친 뒤 걷기 좋아')+'!',
         꿀팁:o.비오는날_메모||'비 온 뒤 흙길은 미끄러울 수 있어',
-        코스:`숙소에서 ${o.지역}쪽 ${dong(o)}${ro(dong(o))} 출발 → ${o.이름} 왕복 대략 ${o.왕복_분}분 → ${near?'근처 '+near.name+' 들르기':'근처 들를 곳은 앱 지도에서 골라 봐'}` }; }) });
+        코스:`숙소에서 ${o.지역}쪽 ${dong(o)}${ro(dong(o))} 출발 → ${o.이름} 왕복 대략 ${o.왕복_분}분 → ${near?'근처 '+near.name+' 들르기':'근처 들를 곳은 앱 지도에서 골라 봐'}` }; }) }, a);
   }
   const sys = await fetch(c.systemPromptUrl).then(r=>{ if(!r.ok) throw new Error('고정 지시 파일을 못 읽었어'); return r.text(); });
   const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), c.timeoutMs||15000);
@@ -710,7 +719,7 @@ async function askAiRaw(a){
       body:JSON.stringify({ system:sys, input:buildAiRequest(a) }), signal:ctrl.signal });
     if(!res.ok) throw new Error('서버 응답 '+res.status);
     const ct = res.headers.get('content-type')||'';
-    return parseAiAnswer(ct.includes('json') ? await res.json() : await res.text());
+    return parseAiAnswer(ct.includes('json') ? await res.json() : await res.text(), a);
   } finally { clearTimeout(timer); }
 }
 function recCard(i, o, meta, why, course, title, tip){
@@ -731,7 +740,7 @@ function recCard(i, o, meta, why, course, title, tip){
 const REC_STATE = { key:'', names:null };   // 보고 있는 동안 목록이 갑자기 바뀌지 않게 붙잡아 둬요
 function resultView(el){
   const a = taste.ans;
-  if(!a.need || !a.who || !a.walk || !a.time || !a.view){
+  if(!a.need || !a.weather || !a.who || !a.walk || !a.time || !a.view){
     el.innerHTML = `${bar('추천 결과','home')}<div class="body">${say('먼저 취향을 알려 줘!')}<button class="btn main" data-go="taste" style="margin-top:14px" id="tgo">취향 알려 주기</button></div>`;
     $('#tgo',el).onclick=()=>{ taste.step=0; };
     return;
@@ -761,29 +770,38 @@ function resultView(el){
     : AI_STATE.status==='loading'
     ? `<div class="aibox"><b>${T}</b><span>추천을 고르는 중…</span></div>`
     : useAi
-    ? `<div class="aibox ok"><b>${T}</b><span>AI가 고른 3곳과 걷는 순서야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어${selling&&!member?'. 무료 맛보기를 썼어, 다음부터는 여행 패스로 쓸 수 있어':''}</span><button class="btn sm" id="aiback">규칙 추천 보기</button></div>`
+    ? `<div class="aibox ok"><b>${T}</b><span>AI가 고른 ${AI_STATE.items.length}곳과 걷는 순서야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어${selling&&!member?'. 무료 맛보기를 썼어, 다음부터는 여행 패스로 쓸 수 있어':''}</span><button class="btn sm" id="aiback">규칙 추천 보기</button></div>`
     : !aiAllowed()
     ? `<div class="aibox lockai"><b>${T} 🔒</b><span>무료 맛보기를 다 썼어. 왜 맞는지, 어떤 순서로 걸을지까지 골라 주는 건 여행 패스 기능이야. 아래 규칙 추천 3곳은 그대로 무료야</span><button class="btn sm main" data-go="pass">여행 패스 알아보기</button></div>`
     : `<div class="aibox"><b>${T}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳과 걷는 순서를 골라 줘'+freeNote}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
-  const first = useAi ? AI_STATE.items[0].o : ruleRec[0].o;
+  const rain = RAINING(a), nOre = useAi ? AI_STATE.items.length : ruleRec.length;
+  const places = rain ? recommend().slice(0,4) : [];
+  const first = useAi ? AI_STATE.items[0].o : ruleRec.length ? ruleRec[0].o : null;
   const nd = NEEDS.find(n=>n.k===a.need), xs = recommendExps(a.need, a.who);
-  el.innerHTML = `${bar('오늘의 추천','taste')}
-  <div class="body">
-    ${say(`${nd.i} 오늘은 '${nd.k}'${josa(nd.k)} 채우는 날!`, `“${nd.say}” — 비 올 땐 실내 체험, 그치면 오름으로 짜 봤어`, 'happy')}
-    <p class="hint">고른 답: ${esc(a.need)} · ${esc(a.who)} · ${esc(a.walk)} · ${esc(a.time)} · ${esc(a.view)}</p>
-    ${xs.length?`<div class="rowh"><b>☔ 비 올 때 · ${nd.k}에 맞는 실내 체험</b><button data-go="exp" data-arg="n:${esc(a.need)}">더 보기 ›</button></div>
-    <div class="swipe" aria-label="${esc(nd.k)}에 맞는 실내 체험">${xs.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `남는 것: ${x.남는것}`, 'exp', x.id, (x.욕구||[]).map(k=>NEED_ICON[k]+' '+k).join(' · '), true)).join('')}</div>`:''}
-    <div class="rowh"><b>⛰️ 비 그친 뒤 · 오름 3곳</b></div>
-    ${box}
+  const oreumPart = nOre
+    ? `${box}
     ${fbNote}
+    ${useAi && AI_STATE.items.note ? `<p class="hint">🤖 ${esc(AI_STATE.items.note)}</p>` : ''}
     <p class="hint"><b>${useAi?'AI 추천':'규칙 추천'}</b></p>
     ${cards.join('')}
     ${useAi?'':`<p class="hint">점수는 마음·동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)${fc.mode==='off'?'':' · 👍👎 의견으로 점수가 조금씩 바뀌어'}</p>`}
-    ${fc.mode==='local'?'<p class="tiny">👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아</p>':fc.mode==='server'?'<p class="tiny">👍👎 의견은 이름 없이 오름 이름·이유·동행만 모여</p>':''}
-    ${partnerSlot({ screen:'result', region:regionOf(first.이름), wet:false, kind:'오름' })}
+    ${fc.mode==='local'?'<p class="tiny">👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아</p>':fc.mode==='server'?'<p class="tiny">👍👎 의견은 이름 없이 오름 이름·이유·동행만 모여</p>':''}`
+    : `<div class="fbnote"><b>비 오는 동안 오를 수 있는 오름은 없어</b><span>오름 ${OREUMS.length}곳 중 비 오는 동안 가도 되는 곳이 자료에 없어 (모두 '불가'나 '비 그친 뒤 가기'). 젖은 흙길·계단은 미끄러우니까, 지금은 실내에서 놀고 비 그치면 오름으로 가자!</span><div class="row"><button class="btn sm main" id="toafter">🌤️ 비 그친 뒤 오름 보기</button></div></div>`;
+  el.innerHTML = `${bar('오늘의 추천','taste')}
+  <div class="body">
+    ${say(`${nd.i} 오늘은 '${nd.k}'${josa(nd.k)} 채우는 날!`, rain ? `“${nd.say}” — 지금은 비가 오니까 실내부터 골라 봤어` : `“${nd.say}” — 비 올 땐 실내 체험, 그치면 오름으로 짜 봤어`, 'happy')}
+    <p class="hint">고른 답: ${[a.need,a.weather,a.who,a.walk,a.time,a.view].map(esc).join(' · ')}</p>
+    ${xs.length?`<div class="rowh"><b>☔ ${rain?'지금':'비 올 때'} · ${nd.k}에 맞는 실내 체험</b><button data-go="exp" data-arg="n:${esc(a.need)}">더 보기 ›</button></div>
+    <div class="swipe" aria-label="${esc(nd.k)}에 맞는 실내 체험">${xs.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `남는 것: ${x.남는것}`, 'exp', x.id, (x.욕구||[]).map(k=>NEED_ICON[k]+' '+k).join(' · '), true)).join('')}</div>`:''}
+    ${rain?`<div class="rowh"><b>🕳️ 지금 · 비 와서 더 좋은 곳</b><button data-go="map">지도 ›</button></div>
+    <div class="swipe" aria-label="비 와서 더 좋은 곳">${places.map(p=>tileHtml(PHOTOS[p.name], KIND_ICON[p.kind]||'📍', p.name, `${KIND_ICON[p.kind]||''} ${p.kind} · 숙소에서 약 ${p.home}분`, 'place', p.name, '비 오는 날 OK', true)).join('')}</div>`:''}
+    <div class="rowh"><b>⛰️ ${rain?'지금 오를 수 있는 오름':'비 그친 뒤 · 오름 '+nOre+'곳'}</b></div>
+    ${oreumPart}
+    ${partnerSlot({ screen:'result', region:regionOf(first ? first.이름 : (places[0]||{}).name), wet:rain, kind:first?'오름':null })}
   </div>
   <div class="foot tfoot"><button class="btn sm ghost" id="tagain">다시 고르기</button><button class="btn main" data-go="home">홈으로</button></div>`;
   $('#tagain',el).onclick=()=>{ taste.step=0; go('taste'); };
+  const ta=$('#toafter',el); if(ta) ta.onclick=()=>{ taste.ans.weather='비 그친 뒤'; resultView(el); el.querySelector('.body').scrollTop=0; };
   const ask=$('#aiask',el); if(ask) ask.onclick=async()=>{
     AI_STATE.status='loading'; resultView(el);
     try{ AI_STATE.items = await askAi(a); AI_STATE.status='ok';
@@ -943,7 +961,7 @@ function home(el){
     <p class="tiny" style="margin:2px 0 14px">사진: 위키미디어 공용의 자유 이용 사진 · 작가와 저작권은 눌러서 들어가면 나와</p>
     <div class="pins">
       <div class="pin a big" data-go="map" role="button" tabindex="0"><i>🗺️</i><b>비 오는 날 지도 보기</b>안 젖고 놀 곳 한눈에</div>
-      <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 5개로 나한테 맞는 곳 찾기</div>
+      <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 6개로 나한테 맞는 곳 찾기</div>
       <div class="pins3">
         <div class="pin l" data-go="plan" role="button" tabindex="0"><i>🗓️</i><b>일정 바꾸기</b>다시 짜기</div>
         <div class="pin p" data-go="settings" role="button" tabindex="0"><i>🔔</i><b>비 알림</b>딱 한 번만</div>
