@@ -156,6 +156,31 @@
   .tfoot{display:flex;gap:10px;align-items:center}.tfoot .btn.main{flex:1}.btn:disabled{opacity:.45;box-shadow:none}
   .card.rec .why{color:var(--d);font-weight:600}
   .card.rec .course{color:var(--ink);margin-top:6px}
+  /* 사진 (위키미디어 공용에서 바로 불러옴, 출처는 photos.json · experiences.json) */
+  .ph{position:relative;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--mint),var(--lav));aspect-ratio:16/10;margin:0 0 10px}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph.noimg img{display:none}
+  .ph .phx{position:absolute;inset:0;display:none;place-items:center;font-size:44px}
+  .ph.noimg .phx,.ph.none .phx{display:grid}
+  .ph .cr{position:absolute;right:6px;bottom:6px;max-width:78%;font-size:11px;line-height:1.3;color:#fff;background:rgba(20,24,26,.62);border-radius:8px;padding:2px 7px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ph .feel{position:absolute;left:6px;top:6px;font-size:11.5px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 8px}
+  .card .ph{margin:-12px -12px 10px;border:0;border-bottom:3px solid var(--ink);border-radius:15px 15px 0 0}
+  .ph.hero{aspect-ratio:4/3}
+  .rowh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
+  .rowh b{font-size:16.5px}.rowh button{border:0;background:none;font:700 13.5px inherit;color:var(--apricot-d);cursor:pointer;min-height:44px;padding:0 4px}
+  .swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+  .swipe::-webkit-scrollbar{display:none}
+  .tile{flex:none;width:68%;scroll-snap-align:start;position:relative;border:3px solid var(--ink);border-radius:18px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg,var(--mint),var(--lav));cursor:pointer;padding:0;text-align:left;color:#fff;box-shadow:0 4px 0 var(--ink)}
+  .tile.sm{width:46%;aspect-ratio:3/4}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .tile .phx{position:absolute;inset:0;display:grid;place-items:center;font-size:48px}
+  .tile img+.phx{display:none}
+  .tile .tl{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(transparent,rgba(15,18,20,.78))}
+  .tile .tl b{display:block;font-size:17px;line-height:1.25;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .tile .tl small{font-size:12.5px;opacity:.95}
+  .tile .tg{position:absolute;left:8px;top:8px;font-size:11.5px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 8px}
+  .exp h3{margin:0 0 4px;font-size:18px}
+  .exp .real{background:var(--mint)}.exp .type{background:var(--lav)}
   .fb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:2px dashed #b9c2c4;font-size:13.5px}
   .fb>span{font-weight:700;margin-right:2px}
   .fbb{min-height:44px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:0 14px;font:700 14px/1 inherit;color:var(--ink);cursor:pointer}
@@ -258,6 +283,7 @@
   <div class="screen" id="s-result"></div>
   <div class="screen" id="s-pass"></div>
   <div class="screen" id="s-stats"></div>
+  <div class="screen" id="s-exp"></div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -267,7 +293,30 @@
 const FALLBACK_P = /*FALLBACK_P*/null;
 const FALLBACK_O = /*FALLBACK_O*/null;
 const FALLBACK_A = /*FALLBACK_A*/null;
+const FALLBACK_PH = /*FALLBACK_PH*/null;
+const FALLBACK_X = /*FALLBACK_X*/null;
 let META = {};
+let PHOTOS = {}, EXPS = [];
+
+/* ───── 사진: 위키미디어 공용에서 바로 불러와 (저장소에 사진 파일을 넣지 않음) ───── */
+const phUrl = (f, w=960) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=' + w;
+const phPage = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(String(f).replace(/ /g,'_'));
+const phCredit = p => `📷 ${p.작가} · ${p.저작권}`;
+/* 큰 사진 칸: 사진이 없거나 못 불러오면 아이콘 그림으로 */
+function photoBox(p, icon='🌧️', alt='', cls=''){
+  if(!p) return `<div class="ph none ${cls}" aria-hidden="true"><span class="phx">${icon}</span></div>`;
+  return `<div class="ph ${cls}">
+    <img src="${phUrl(p.파일)}" alt="${esc(alt + (p.설명?' — '+p.설명:''))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')">
+    <span class="phx" aria-hidden="true">${icon}</span>
+    ${p.느낌?'<span class="feel">느낌 사진</span>':''}
+    <a class="cr" href="${phPage(p.파일)}" target="_blank" rel="noopener" title="${esc((p.설명?p.설명+' · ':'')+'원본과 저작권 보기')}">${esc(phCredit(p))}</a></div>`;
+}
+/* 넘겨 보는 사진 칸 (홈) */
+function tileHtml(p, icon, title, sub, go, arg, tag='', sm=false){
+  return `<button class="tile${sm?' sm':''}" data-go="${go}"${arg!=null?` data-arg="${esc(arg)}"`:''} aria-label="${esc(title)}">
+    ${p?`<img src="${phUrl(p.파일, 500)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="phx" aria-hidden="true">${icon}</span>
+    ${tag?`<span class="tg">${tag}</span>`:''}<span class="tl"><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
+}
 
 
 /* ───── 도우미 ───── */
@@ -369,7 +418,7 @@ function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name; SEEN = new Set();
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView };
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -606,6 +655,7 @@ async function askAiRaw(a){
 }
 function recCard(i, o, meta, why, course){
   return `<div class="card rec">
+      ${photoBox(PHOTOS[o.이름], '⛰️', o.이름)}
       <h3>${i+1}. ${esc(o.이름)}</h3>
       <p>${esc(meta)}</p>
       <p class="why">💬 ${esc(why)}</p>
@@ -814,6 +864,15 @@ function home(el){
   <div class="body">
     ${wxStrip(msg)}
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
+    <div class="rowh"><b>비 와서 더 좋은 곳</b><button data-go="map">지도로 다 보기 ›</button></div>
+    <div class="swipe" aria-label="비 와서 더 좋은 곳, 옆으로 넘겨 보기">
+      ${recommend().filter(o=>PHOTOS[o.name]).slice(0,6).map(o=>tileHtml(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, `${KIND_ICON[o.kind]||''} ${o.kind} · 숙소에서 약 ${o.home}분`, 'place', o.name, '비 오는 날 OK')).join('')}
+    </div>
+    <div class="rowh"><b>비 오는 날 실내 체험</b><button data-go="exp">${EXPS.length}개 다 보기 ›</button></div>
+    <div class="swipe" aria-label="비 오는 날 실내 체험, 옆으로 넘겨 보기">
+      ${EXPS.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `${x.아이콘} 대략 ${x.대략_분}분`, 'exp', x.id, x.실제장소?'실제 장소':'이런 곳 찾기', true)).join('')}
+    </div>
+    <p class="tiny" style="margin:2px 0 14px">사진: 위키미디어 공용의 자유 이용 사진 · 작가와 저작권은 눌러서 들어가면 나와</p>
     <div class="pins">
       <div class="pin a big" data-go="map" role="button" tabindex="0"><i>🗺️</i><b>비 오는 날 지도 보기</b>안 젖고 놀 곳 한눈에</div>
       <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 4개로 나한테 맞는 곳 찾기</div>
@@ -939,6 +998,7 @@ const shortPark = t => { const x = String(t||'').split(/ · |\(|\. /)[0].trim();
 function card(o, n){
   const inPlan = state.plan.includes(o.name);
   return `<div class="card ${state.sel===o.name?'sel':''}" data-card="${esc(o.name)}">
+    ${photoBox(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name)}
     <span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span>${o.group==='after'?'<span class="tag">비 그친 뒤</span>':'<span class="tag">비 오는 날 OK</span>'}
     <h3>${n?`<span class="no">${n}</span>`:''}${esc(o.name)}</h3><p>${esc(o.loc)}</p>
     <p class="one">${esc(firstSent(o.point))}</p>
@@ -953,6 +1013,7 @@ function place(el, name){
   const inPlan = state.plan.includes(o.name);
   el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name), prevRoute==='plan' ? 'plan' : prevRoute==='result' ? 'result' : 'map')}
   <div class="body">
+    ${photoBox(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, 'hero')}
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', firstSent(o.point), o.group==='after'?'sun':'happy')}
     <div class="meta" style="margin:-4px 0 10px"><span>🚗 숙소에서 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
@@ -982,6 +1043,34 @@ function place(el, name){
   const add = el.querySelector('#addplan');
   if(add) add.onclick=()=>{ state.plan.push(o.name); toast('일정에 담았어! 순서를 맞춰 보자'); go('plan'); };
 }
+
+/* ───── 비 오는 날 실내 체험 (experiences.json) ───── */
+const EXP_WHO = ['전체','커플','친구','가족','혼자'];
+let expWho = '전체';
+function expView(el, id){
+  const list = EXPS.filter(x => expWho==='전체' || (x.누구와||[]).includes(expWho));
+  const q = x => ({ q:x.검색어||x.이름 });
+  el.innerHTML = `${bar('비 오는 날 실내 체험','home')}
+  <div class="body">
+    ${say('장소 말고 "할 거리"가 필요할 때!', '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야', 'happy')}
+    <div class="chips" role="group" aria-label="누구와">${EXP_WHO.map(w=>`<button class="chip ${expWho===w?'on':''}" data-who="${w}" aria-pressed="${expWho===w}">${w}</button>`).join('')}</div>
+    ${list.map(x=>`<div class="card exp" id="x-${esc(x.id)}">
+      ${photoBox(x.사진, x.아이콘, x.이름)}
+      <span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span><span class="tag">${x.아이콘} 실내</span>
+      <h3>${esc(x.이름)}</h3>
+      <p class="one" style="-webkit-line-clamp:unset">${esc(x.한줄)}</p>
+      <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span><span>💳 가격은 곳마다 달라</span></div>
+      ${x.예?`<p>💡 ${esc(x.예)}</p>`:''}
+      ${x.확인?`<p>⚠ ${esc(x.확인)}</p>`:''}
+      <div class="mlinks sm">${mapLinks(q(x))}</div>
+    </div>`).join('') || `<div class="empty">${mongi('rain')}<p><b>여기에 맞는 체험이 아직 없어.</b></p></div>`}
+    <p class="tiny">${esc(EXP_META.비고||'')}</p>
+    <p class="tiny">예약은 아직 연결하지 않았어 (시안). 실제 서비스에서는 예약 앱과 제휴해 바로 예약까지 이어 줄 계획이야.</p>
+  </div>`;
+  el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ expWho=b.dataset.who; expView(el); });
+  if(id){ const c = el.querySelector('#x-'+CSS.escape(id)); if(c) setTimeout(()=>{ c.scrollIntoView({block:'start'}); c.classList.add('sel'); }, 0); }
+}
+let EXP_META = {};
 
 /* ───── ④ 일정 바꾸기 ───── */
 function planTimes(){
@@ -1070,8 +1159,11 @@ function settings(el){
 async function start(){
   const load = async (f, fb) => { try { const r = await fetch(f); if(!r.ok) throw 0; return await r.json(); } catch(e){ return fb; } };
   { const ld=$('#s-push'); ld.classList.add('on'); ld.innerHTML = `<div class="lockscr"><div class="empty" style="margin-top:90px">${mongi('rain')}<p><b>몽이가 짐 싸는 중…</b></p></div></div>`; }
-  const [P, O, A] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O), load('partners.json', FALLBACK_A)]);
+  const [P, O, A, PH, X] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O), load('partners.json', FALLBACK_A),
+    load('photos.json', FALLBACK_PH), load('experiences.json', FALLBACK_X)]);
   PARTNERS = A || { 제휴:[] };
+  PHOTOS = (PH && PH.사진) || {};
+  EXPS = (X && X.체험) || []; EXP_META = { 비고: (X && X.비고) || '' };
   META = { 비고: (P.비고||'') };
   buildItems(P, O);
   if(!ITEMS.length){ const ld=$('#s-push'); ld.innerHTML = lostHtml('정보를 못 불러왔어','인터넷을 확인하고 다시 불러와 볼래?','다시 불러오기','reload'); return; }
