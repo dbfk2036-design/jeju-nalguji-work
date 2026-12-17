@@ -181,6 +181,15 @@
   .tile .tg{position:absolute;left:8px;top:8px;font-size:11.5px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 8px}
   .exp h3{margin:0 0 4px;font-size:18px}
   .exp .real{background:var(--mint)}.exp .type{background:var(--lav)}
+  .exp .tag{margin-bottom:4px}
+  .xflow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}
+  .xflow div{background:#F6F2EA;border-radius:12px;padding:7px 10px}
+  .xflow dt{font-size:12px;font-weight:700;color:var(--soft)}
+  .xflow dd{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink)}
+  .topt small{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-top:2px;line-height:1.3}
+  .needs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 4px}
+  .needs button{border:2.5px solid var(--ink);border-radius:14px;background:#fff;min-height:58px;font:700 13.5px/1.2 inherit;color:var(--ink);cursor:pointer;padding:6px 4px}
+  .needs button i{display:block;font-style:normal;font-size:20px}
   .fb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:2px dashed #b9c2c4;font-size:13.5px}
   .fb>span{font-weight:700;margin-right:2px}
   .fbb{min-height:44px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:0 14px;font:700 14px/1 inherit;color:var(--ink);cursor:pointer}
@@ -453,8 +462,28 @@ function push(el){
   </div>`;
 }
 
-/* ───── 취향 입력 (질문 4개, 한 화면에 하나) ───── */
+/* ───── 여행을 움직이는 6가지 욕구 (docs/욕구설계.md) ─────
+   여행은 이동이 아니라 욕구를 채우는 과정. 오늘 채우고 싶은 마음을 먼저 묻고, 체험·오름을 그 마음에 맞춰 골라 */
+const NEEDS = [
+  { k:'휴식',     i:'😌', say:'아무것도 안 하고 싶어' },
+  { k:'재미',     i:'🎉', say:'새롭고 웃긴 경험을 하고 싶어' },
+  { k:'관계',     i:'🤝', say:'누군가와 함께 기억을 만들고 싶어' },
+  { k:'도전',     i:'🧗', say:'조금 힘들어도 해냈다는 느낌' },
+  { k:'자기성장', i:'📖', say:'나를 정리하고 다시 시작하고 싶어' },
+  { k:'공유',     i:'📸', say:'사진과 이야기로 남기고 싶어' }
+];
+const NEED_ICON = Object.fromEntries(NEEDS.map(n=>[n.k,n.i]));
+const josa = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 ? '을' : '를'; };
+/* 체험: 핵심 욕구가 맞으면 +3, 함께 채우는 욕구면 +2, 동행이 맞으면 +1 */
+function recommendExps(need, who, n=3){
+  const w = WHO_TAG[who];
+  return EXPS.map(x=>({ x, s:((x.욕구||[])[0]===need ? 3 : (x.욕구||[]).includes(need) ? 2 : 0) + (w && (x.누구와||[]).includes(w) ? 1 : 0) }))
+    .filter(r=>r.s>=2).sort((p,q)=>q.s-p.s).slice(0,n).map(r=>r.x);
+}
+
+/* ───── 취향 입력 (질문 5개, 한 화면에 하나) ───── */
 const TASTE_Q = [
+  { k:'need', q:'오늘 여행에서 뭘 채우고 싶어요?', say:'오늘은 어떤 마음이야?', opts:NEEDS.map(n=>[n.i, n.k, n.say]) },
   { k:'who',  q:'누구와 가나요?', say:'누구랑 가는지 알려 줘!', opts:[['👶','아이와 가족'],['💑','연인·부부'],['🧑‍🤝‍🧑','친구'],['🚶','혼자']] },
   { k:'walk', q:'오늘 컨디션은 어때요?', say:'오늘 몸은 어때?', opts:[['😴','좀 피곤해요'],['🙂','보통이에요'],['💪','가뿐해요']] },
   { k:'time', q:'시간은 얼마나 있나요?', say:'오늘 시간은 얼마나 돼?', opts:[['⏱️','2~3시간'],['🌤️','반나절'],['🗓️','하루 종일']] },
@@ -465,10 +494,10 @@ function tasteView(el){
   const i = taste.step, Q = TASTE_Q[i], last = i===TASTE_Q.length-1, cur = taste.ans[Q.k];
   el.innerHTML = `${bar('취향 알려 주기')}
   <div class="body">
-    <div class="tprog" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${i+1}"><b>${i+1}/4</b><span><i style="width:${(i+1)*25}%"></i></span></div>
+    <div class="tprog" role="progressbar" aria-valuemin="1" aria-valuemax="${TASTE_Q.length}" aria-valuenow="${i+1}"><b>${i+1}/${TASTE_Q.length}</b><span><i style="width:${(i+1)*100/TASTE_Q.length}%"></i></span></div>
     ${say(Q.say)}
     <h3 class="tq">${Q.q}</h3>
-    <div class="topts">${Q.opts.map(o=>`<button class="topt${cur===o[1]?' on':''}" data-opt="${esc(o[1])}"><i>${o[0]}</i>${o[1]}</button>`).join('')}</div>
+    <div class="topts">${Q.opts.map(o=>`<button class="topt${cur===o[1]?' on':''}" data-opt="${esc(o[1])}"><i>${o[0]}</i>${o[1]}${o[2]?`<small>“${esc(o[2])}”</small>`:''}</button>`).join('')}</div>
   </div>
   <div class="foot tfoot">
     ${i>0?`<button class="btn sm ghost" id="tprev">‹ 이전</button>`:`<button class="btn sm ghost" data-go="home">홈으로</button>`}
@@ -507,9 +536,25 @@ function scoreOreum(o, a){
   if(c){ pts += c; if(c>=2) why.push(COND_SAY[a.walk]); }
   if(a.walk==='좀 피곤해요' && o.난이도==='어려움') pts -= 2;   // 피곤한 날 어려운 오름은 감점
   if(hi(o.왕복_분) + (o.추가_이동_분||0) <= TIME_MAX[a.time]){ pts += 2; why.push(TIME_SAY[a.time]); }
+  const nd = needScore(o, a);   // 오늘 채우고 싶은 마음(6가지 욕구)
+  if(nd.pts){ pts += nd.pts; why.unshift(nd.why); }
   const f = fbAdjust(o, a);   // 여행자 의견(👍/👎)으로 더하거나 빼는 점수
   pts += f.pts; if(f.why) why.unshift(f.why);
   return { o, pts, why, fb:f.pts };
+}
+/* 오름과 욕구: oreums.json의 난이도·분위기·어울리는 동행에서 규칙으로 판단 (최대 3점, 표는 docs/욕구설계.md) */
+const NEED_OREUM = {
+  휴식:     (o,t) => [(o.난이도==='쉬움'?2:0) + (/숲길|그늘|산책|완만/.test(t)?1:0), '천천히 걸으며 쉬어 가기 좋아'],
+  재미:     (o,t) => [/분화구|화구호|비행기|섬 속의 섬|용암동굴|등대|목장/.test(t)?2:0, '색다른 볼거리가 있어'],
+  관계:     (o,t,a) => [a.who!=='혼자' && (o.어울리는_동행||[]).includes(WHO_TAG[a.who]) ? 2 : 0, '함께 걸으며 이야기 나누기 좋아'],
+  도전:     (o)   => [o.난이도==='어려움'?3 : o.난이도==='보통'?2 : 0, '정상에 서면 해냈다는 느낌이 남아'],
+  자기성장: (o,t) => [((o.어울리는_동행||[]).includes('혼자')?1:0) + (/숲길|세계자연유산|한라산 조망/.test(t)?1:0), '조용히 걸으며 생각 정리하기 좋아'],
+  공유:     (o,t) => [/일출|노을|일몰|바다 전망|조망/.test(t)?2:0, '사진으로 남기기 좋아']
+};
+function needScore(o, a){
+  const f = NEED_OREUM[a.need]; if(!f) return { pts:0, why:null };
+  const [p, why] = f(o, (o.분위기||[]).join(' '), a);
+  return { pts:Math.min(3,p), why: p ? `${NEED_ICON[a.need]} ${why}` : null };
 }
 function recommendOreums(a){
   return OREUMS.map(o=>scoreOreum(o,a))
@@ -613,7 +658,7 @@ const aiOn = () => { const c = aiConf(); return c.mode==='mock' || (c.mode==='pr
 const AI_STATE = { key:'', status:'idle', items:null, msg:'' };
 /* AI에게 보낼 요청: 취향 + 오름 데이터(추천에 필요한 항목만) */
 function buildAiRequest(a){
-  const req = { 취향:{ 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
+  const req = { 취향:{ 마음:a.need, 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
     오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
       어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능,
       확인필요:(o.확인필요||[]).concat(fbWrongNote(o.이름)||[]) })) };
@@ -669,7 +714,7 @@ function recCard(i, o, meta, why, course){
 const REC_STATE = { key:'', names:null };   // 보고 있는 동안 목록이 갑자기 바뀌지 않게 붙잡아 둬요
 function resultView(el){
   const a = taste.ans;
-  if(!a.who || !a.walk || !a.time || !a.view){
+  if(!a.need || !a.who || !a.walk || !a.time || !a.view){
     el.innerHTML = `${bar('추천 결과','home')}<div class="body">${say('먼저 취향을 알려 줘!')}<button class="btn main" data-go="taste" style="margin-top:14px" id="tgo">취향 알려 주기</button></div>`;
     $('#tgo',el).onclick=()=>{ taste.step=0; };
     return;
@@ -704,15 +749,19 @@ function resultView(el){
     ? `<div class="aibox lockai"><b>${T} 🔒</b><span>무료 맛보기를 다 썼어. 왜 맞는지, 어떤 순서로 걸을지까지 골라 주는 건 여행 패스 기능이야. 아래 규칙 추천 3곳은 그대로 무료야</span><button class="btn sm main" data-go="pass">여행 패스 알아보기</button></div>`
     : `<div class="aibox"><b>${T}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳과 걷는 순서를 골라 줘'+freeNote}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
   const first = useAi ? AI_STATE.items[0].o : ruleRec[0].o;
-  el.innerHTML = `${bar('추천 3곳','taste')}
+  const nd = NEEDS.find(n=>n.k===a.need), xs = recommendExps(a.need, a.who);
+  el.innerHTML = `${bar('오늘의 추천','taste')}
   <div class="body">
-    ${say('이 3곳이 잘 맞을 것 같아!', '비가 그친 뒤에 가는 오름이야', 'sun')}
-    <p class="hint">고른 답: ${esc(a.who)} · ${esc(a.walk)} · ${esc(a.time)} · ${esc(a.view)}</p>
+    ${say(`${nd.i} 오늘은 '${nd.k}'${josa(nd.k)} 채우는 날!`, `“${nd.say}” — 비 올 땐 실내 체험, 그치면 오름으로 짜 봤어`, 'happy')}
+    <p class="hint">고른 답: ${esc(a.need)} · ${esc(a.who)} · ${esc(a.walk)} · ${esc(a.time)} · ${esc(a.view)}</p>
+    ${xs.length?`<div class="rowh"><b>☔ 비 올 때 · ${nd.k}에 맞는 실내 체험</b><button data-go="exp" data-arg="n:${esc(a.need)}">더 보기 ›</button></div>
+    <div class="swipe" aria-label="${esc(nd.k)}에 맞는 실내 체험">${xs.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `남는 것: ${x.남는것}`, 'exp', x.id, (x.욕구||[]).map(k=>NEED_ICON[k]+' '+k).join(' · '), true)).join('')}</div>`:''}
+    <div class="rowh"><b>⛰️ 비 그친 뒤 · 오름 3곳</b></div>
     ${box}
     ${fbNote}
     <p class="hint"><b>${useAi?'AI 추천':'규칙 추천'}</b></p>
     ${cards.join('')}
-    ${useAi?'':`<p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)${fc.mode==='off'?'':' · 👍👎 의견으로 점수가 조금씩 바뀌어'}</p>`}
+    ${useAi?'':`<p class="hint">점수는 마음·동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)${fc.mode==='off'?'':' · 👍👎 의견으로 점수가 조금씩 바뀌어'}</p>`}
     ${fc.mode==='local'?'<p class="tiny">👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아</p>':fc.mode==='server'?'<p class="tiny">👍👎 의견은 이름 없이 오름 이름·이유·동행만 모여</p>':''}
     ${partnerSlot({ screen:'result', region:regionOf(first.이름), wet:false, kind:'오름' })}
   </div>
@@ -864,18 +913,20 @@ function home(el){
   <div class="body">
     ${wxStrip(msg)}
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
+    <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
+    <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i>${n.i}</i>${n.k}</button>`).join('')}</div>
     <div class="rowh"><b>비 와서 더 좋은 곳</b><button data-go="map">지도로 다 보기 ›</button></div>
     <div class="swipe" aria-label="비 와서 더 좋은 곳, 옆으로 넘겨 보기">
       ${recommend().filter(o=>PHOTOS[o.name]).slice(0,6).map(o=>tileHtml(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, `${KIND_ICON[o.kind]||''} ${o.kind} · 숙소에서 약 ${o.home}분`, 'place', o.name, '비 오는 날 OK')).join('')}
     </div>
     <div class="rowh"><b>비 오는 날 실내 체험</b><button data-go="exp">${EXPS.length}개 다 보기 ›</button></div>
     <div class="swipe" aria-label="비 오는 날 실내 체험, 옆으로 넘겨 보기">
-      ${EXPS.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `${x.아이콘} 대략 ${x.대략_분}분`, 'exp', x.id, x.실제장소?'실제 장소':'이런 곳 찾기', true)).join('')}
+      ${EXPS.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `${NEED_ICON[(x.욕구||[])[0]]||''} ${(x.욕구||[])[0]||''} · 대략 ${x.대략_분}분`, 'exp', x.id, x.실제장소?'실제 장소':'이런 곳 찾기', true)).join('')}
     </div>
     <p class="tiny" style="margin:2px 0 14px">사진: 위키미디어 공용의 자유 이용 사진 · 작가와 저작권은 눌러서 들어가면 나와</p>
     <div class="pins">
       <div class="pin a big" data-go="map" role="button" tabindex="0"><i>🗺️</i><b>비 오는 날 지도 보기</b>안 젖고 놀 곳 한눈에</div>
-      <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 4개로 나한테 맞는 곳 찾기</div>
+      <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 5개로 나한테 맞는 곳 찾기</div>
       <div class="pins3">
         <div class="pin l" data-go="plan" role="button" tabindex="0"><i>🗓️</i><b>일정 바꾸기</b>다시 짜기</div>
         <div class="pin p" data-go="settings" role="button" tabindex="0"><i>🔔</i><b>비 알림</b>딱 한 번만</div>
@@ -1045,21 +1096,31 @@ function place(el, name){
 }
 
 /* ───── 비 오는 날 실내 체험 (experiences.json) ───── */
-const EXP_WHO = ['전체','커플','친구','가족','혼자'];
-let expWho = '전체';
-function expView(el, id){
-  const list = EXPS.filter(x => expWho==='전체' || (x.누구와||[]).includes(expWho));
+let expNeed = '전체';
+function expView(el, arg){
+  let id = arg;
+  if(arg && arg.startsWith('n:')){ expNeed = arg.slice(2); id = null; }
+  else if(arg) expNeed = '전체';   // 체험 하나를 눌러 들어오면 전체에서 그 카드로
+  const score = x => (x.욕구||[])[0]===expNeed ? 2 : (x.욕구||[]).includes(expNeed) ? 1 : 0;
+  const list = expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p));
+  const nd = NEEDS.find(n=>n.k===expNeed);
   const q = x => ({ q:x.검색어||x.이름 });
   el.innerHTML = `${bar('비 오는 날 실내 체험','home')}
   <div class="body">
-    ${say('장소 말고 "할 거리"가 필요할 때!', '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야', 'happy')}
-    <div class="chips" role="group" aria-label="누구와">${EXP_WHO.map(w=>`<button class="chip ${expWho===w?'on':''}" data-who="${w}" aria-pressed="${expWho===w}">${w}</button>`).join('')}</div>
+    ${say(nd ? `${nd.i} “${nd.say}”` : '오늘은 어떤 마음이야? 마음에 맞는 할 거리를 골라 줄게', nd ? `${nd.k}${josa(nd.k)} 채워 줄 체험이야` : '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야', 'happy')}
+    <div class="chips" role="group" aria-label="오늘의 마음"><button class="chip ${expNeed==='전체'?'on':''}" data-need="전체" aria-pressed="${expNeed==='전체'}">전체</button>${NEEDS.map(n=>`<button class="chip ${expNeed===n.k?'on':''}" data-need="${n.k}" aria-pressed="${expNeed===n.k}">${n.i} ${n.k}</button>`).join('')}</div>
     ${list.map(x=>`<div class="card exp" id="x-${esc(x.id)}">
       ${photoBox(x.사진, x.아이콘, x.이름)}
-      <span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span><span class="tag">${x.아이콘} 실내</span>
+      <span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${(x.욕구||[]).map((k,j)=>`<span class="tag${j?'':' l'}">${NEED_ICON[k]||''} ${k}${j?'':' (핵심)'}</span>`).join('')}
       <h3>${esc(x.이름)}</h3>
       <p class="one" style="-webkit-line-clamp:unset">${esc(x.한줄)}</p>
-      <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span><span>💳 가격은 곳마다 달라</span></div>
+      <dl class="xflow">
+        <div><dt>하는 것</dt><dd>${esc(x.활동)}</dd></div>
+        <div><dt>느끼는 것</dt><dd>${esc(x.감정)}</dd></div>
+        <div><dt>👀 끌리는 점</dt><dd>${esc(x.끌림)}</dd></div>
+        <div><dt>💛 남는 것</dt><dd>${esc(x.남는것)}</dd></div>
+      </dl>
+      <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span><span>👥 ${esc((x.누구와||[]).join('·'))}</span><span>💳 가격은 곳마다 달라</span></div>
       ${x.예?`<p>💡 ${esc(x.예)}</p>`:''}
       ${x.확인?`<p>⚠ ${esc(x.확인)}</p>`:''}
       <div class="mlinks sm">${mapLinks(q(x))}</div>
@@ -1067,7 +1128,7 @@ function expView(el, id){
     <p class="tiny">${esc(EXP_META.비고||'')}</p>
     <p class="tiny">예약은 아직 연결하지 않았어 (시안). 실제 서비스에서는 예약 앱과 제휴해 바로 예약까지 이어 줄 계획이야.</p>
   </div>`;
-  el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ expWho=b.dataset.who; expView(el); });
+  el.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>{ expNeed=b.dataset.need; expView(el); });
   if(id){ const c = el.querySelector('#x-'+CSS.escape(id)); if(c) setTimeout(()=>{ c.scrollIntoView({block:'start'}); c.classList.add('sel'); }, 0); }
 }
 let EXP_META = {};
