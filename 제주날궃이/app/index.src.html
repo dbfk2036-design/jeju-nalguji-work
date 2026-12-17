@@ -443,7 +443,7 @@ async function loadWx(){
    화면은 한국어로 그려진 뒤, 중국어를 고르면 글자만 바꿔 끼워. 사전(ZH·NAMES_ZH)에 없는 글(장소 설명 등 자료에서 온 긴 글)은 한국어 그대로 남아.
    번역은 AI가 했고 원어민 확인 전이야. 규칙은 docs/화면목록.md */
 let LANG = 'ko';
-try{ LANG = localStorage.getItem('nalguji-lang')==='zh' ? 'zh' : 'ko'; }catch(e){}
+try{ const sv = localStorage.getItem('nalguji-lang'); LANG = (sv==='zh' || sv==='en') ? sv : 'ko'; }catch(e){}
 const NAMES_ZH = {
   '만장굴':'万丈窟', '협재굴·쌍용굴 (한림공원)':'挟才窟·双龙窟（翰林公园）', '한라수목원':'汉拿树木园', '절물자연휴양림':'绝物自然休养林',
   '국립제주박물관':'国立济州博物馆', '천제연폭포':'天帝渊瀑布', '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':'NEXON博物馆（原NEXON电脑博物馆）',
@@ -560,26 +560,139 @@ const ZHRE = [
   [/^(📖|😌|🎉|🤝|🧗|📸) (휴식|재미|관계|도전|자기성장|공유) \(핵심\)$/, m=>`${m[1]} ${NEED_ZH[m[2]]}（核心）`]
 ];
 const EMOJI_LEAD = /^((?:\p{Extended_Pictographic}[\uFE0F\u200D\u20E3]*|[\s\u2713])+)([\s\S]+)$/u;
+const NAMES_EN = {
+  '만장굴':'Manjanggul Cave', '협재굴·쌍용굴 (한림공원)':'Hyeopjaegul & Ssangyonggul Caves (Hallim Park)', '한라수목원':'Halla Arboretum', '절물자연휴양림':'Jeolmul Recreational Forest',
+  '국립제주박물관':'National Jeju Museum', '천제연폭포':'Cheonjeyeon Falls', '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':'Nexon Museum (formerly Nexon Computer Museum)',
+  '제주항공우주박물관':'Jeju Aerospace Museum', '지미봉':'Jimibong', '어승생악':'Eoseungsaengak', '금오름':'Geumoreum', '도두봉':'Dodubong', '사라봉':'Sarabong',
+  '비자림':'Bijarim Forest', '한라산':'Hallasan', '성산일출봉':'Seongsan Ilchulbong', '우도':'Udo Island', '새별오름':'Saebyeol Oreum'
+};
+const EN = {
+  '시연용':'Demo', '뒤로':'Back', '홈으로':'To Home', '처음으로':'Back to start', '제주시':'Jeju City', '비':'Rain',
+  '맑음':'Clear', '구름 조금':'Partly cloudy', '흐림':'Cloudy', '안개':'Fog', '이슬비':'Drizzle', '눈':'Snow', '소나기':'Shower', '천둥·번개':'Thunderstorm',
+  '휴식':'Rest', '재미':'Fun', '관계':'Bonding', '도전':'Challenge', '자기성장':'Growth', '공유':'Sharing',
+  '동굴':'Cave', '숲':'Forest', '폭포':'Waterfall', '계곡':'Valley', '박물관':'Museum', '미술관':'Art museum', '실내':'Indoor', '실내 체험':'Indoor activity', '실제 장소':'Real place', '이런 곳 찾기':'Find a place like this',
+  '동쪽':'East', '서쪽':'West', '남쪽':'South', '북쪽':'North', '중산간쪽':'Midlands', '쉬움':'Easy', '보통':'Moderate', '어려움':'Hard', '좋아':'Good',
+  '아이와 가족':'Family with kids', '연인·부부':'Couple', '친구':'Friends', '혼자':'Solo', '부모님과':'With parents', '친구·연인':'Friends·Partner', '✓ 아이와 함께':'✓ With kids',
+  '비 오는 날':'Rainy day', '비 그친 뒤':'After the rain', '좀 피곤해요':'A bit tired', '보통이에요':'So-so', '가뿐해요':'Feeling light',
+  '2~3시간':'2–3 hours', '반나절':'Half a day', '하루 종일':'All day', '바다 전망':'Sea view', '억새':'Silvergrass', '숲길':'Forest trail', '노을·일출':'Sunset·Sunrise',
+  '여행 둘째 날':'Travel day 2', '비 오는 아침':'Rainy morning', '비 시작! 숙소에서 가까운 곳 3개 골라 놨어':'Rain started! I picked 3 spots near your stay',
+  '눌러서 일정에 한 번에 담아 봐':'Tap to add them all to your plan', '알림을 눌러 봐 (하루 1회만 와)':'Tap the notification (only once a day)',
+  '오늘의 날궂이':'Today’s Rainy Day', '오늘 제주에 비 와. 더 좋은 곳으로 짜 놨어':'It’s raining in Jeju. I planned better spots for today',
+  '비 와도 괜찮아, 오늘 코스는 내가 짰어!':'Rain is fine — I planned today’s route!', '오늘은 어떤 마음이야?':'How are you feeling today?',
+  '취향까지 알려 주기 ›':'Tell me your taste too ›', '비 와서 더 좋은 곳':'Better because it’s raining', '지도 ›':'Map ›',
+  '🕳️ 동굴·숲·박물관 같은 곳과 🏠 실내 체험을 섞어 놨어':'A mix of 🕳️ caves, forests, museums and 🏠 indoor activities', '비 오는 날 OK':'OK on rainy days',
+  '동네 책방에서 한 문장 줍기':'Pick up one sentence at a local bookshop', '미디어아트 전시':'Media art exhibition', '도자기·그릇 만들기':'Make pottery', '실내 클라이밍':'Indoor climbing',
+  '보드게임 카페':'Board game café', '향수·캔들 공방':'Perfume & candle workshop', '창가 카페':'Window-side café', '찜질방':'Jjimjilbang (sauna)',
+  '사진: 위키미디어 공용의 자유 이용 사진 · 작가와 저작권은 눌러서 들어가면 나와':'Photos: freely licensed from Wikimedia Commons · tap for author and license',
+  '비 오는 날 지도 보기':'See the rainy-day map', '안 젖고 놀 곳 한눈에':'Dry places at a glance', '취향 알려 주기':'Tell me your taste',
+  '일정 바꾸기':'Change plan', '다시 짜기':'Re-plan', '비 알림':'Rain alert', '딱 한 번만':'Just once', '여행 패스':'Travel Pass',
+  '여행 패스 쓰는 중':'Using Travel Pass', 'AI 맞춤 코스 · 비 그침 알림 · 오프라인 저장':'AI custom route · rain-stop alert · offline save', 'AI 맞춤 코스 · 비 그침 알림 켜짐':'AI custom route · rain-stop alert on', '⚙ 설정':'⚙ Settings',
+  '오늘 채우고 싶은 마음':'What you want to fill today', '아무것도 안 하고 싶어':'I want to do nothing', '새롭고 웃긴 경험을 하고 싶어':'I want something new and funny',
+  '누군가와 함께 기억을 만들고 싶어':'I want to make memories with someone', '조금 힘들어도 해냈다는 느낌':'A bit hard, but I did it!',
+  '나를 정리하고 다시 시작하고 싶어':'I want to reset and start again', '사진과 이야기로 남기고 싶어':'I want to keep it in photos and stories',
+  '비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기':'Rainy-day spots and indoor activities — swipe sideways', '비 와서 더 좋은 곳과 실내 체험':'Rainy-day spots and indoor activities',
+  '오늘 여행에서 뭘 채우고 싶어요?':'What do you want to get from today’s trip?', '지금 날씨는 어때요?':'How’s the weather now?', '지금 밖은 어때?':'How is it outside?',
+  '지금 비가 오고 있어':'It’s raining now', '비가 그쳤거나 곧 그쳐':'Rain has stopped or will soon', '누구와 가나요?':'Who are you going with?', '누구랑 가는지 알려 줘!':'Tell me who’s coming!',
+  '오늘 컨디션은 어때요?':'How do you feel today?', '오늘 몸은 어때?':'How’s your body today?', '시간은 얼마나 있나요?':'How much time do you have?', '오늘 시간은 얼마나 돼?':'How much time today?',
+  '어떤 풍경을 보고 싶나요?':'What view do you want?', '보고 싶은 풍경을 골라 봐!':'Pick a view you’d like!', '다음 ›':'Next ›', '‹ 이전':'‹ Back', '추천 받기':'Get picks',
+  '깨진 계획, 내가 다시 짤게':'Plan broken — I’ll redo it', '바꾸기 전':'Before', '해안 산책 · 오름':'Coastal walk · Oreum', '→ 비 때문에 못 가':'→ Can’t go because of rain', '바꾼 뒤':'After',
+  '어라, 아직 고른 곳이 없네.':'Oops, nothing picked yet.', '알림에서 말한 3곳을 바로 담아 줄까?':'Add the 3 spots from the alert right away?', '숙소 가까운 3곳 한 번에 담기':'Add 3 spots near your stay at once',
+  '지도에서 내가 고를래':'I’ll pick on the map', '이대로 확정!':'Confirm as is!', '이동 시간까지 넣어서 짰어':'Planned with travel time included', '이름을 누르면 자세히 볼 수 있어':'Tap a name for details',
+  '시간은 시연용 어림값이야':'Times are rough demo values', '자세히':'Details', '갈 곳 더 넣기':'Add more places', '위로':'Up', '아래로':'Down', '빼기':'Remove',
+  '10:00 도착 시작은 시연용이고, 이동 시간은 약도로 어림잡은 값이야':'The 10:00 start is a demo, and travel times are rough estimates from a sketch map',
+  '오늘은 이렇게 놀자!':'Here’s today’s plan!', '우비 챙겼지?':'Got your raincoat?', '폭우 특보 땐 가기 전에 꼭 확인!':'During heavy-rain warnings, check before you go!', '🗺 길 찾기 · 지도 앱':'🗺 Directions · map app',
+  'ℹ️ 시간 안내':'ℹ️ About the times', '시간 안내':'About the times', '📷 국가유산청 · 공공누리 제1유형':'📷 Korea Heritage Service · KOGL Type 1', '🔒 동굴·숲에선 데이터가 약할 수 있어':'🔒 Signal can be weak in caves and forests',
+  '일정을 폰에 저장해 두고, 비 그치면 알림 받아 오름으로 바꾸는 건 여행 패스 기능이야.':'Saving your plan on the phone and switching to an oreum when the rain stops is a Travel Pass feature.',
+  '여행 패스 알아보기':'Learn about Travel Pass', '(예시) 공항 근처 셀프 빨래방':'(Example) Self-laundry near the airport', '젖은 옷·운동화, 숙소 가기 전에 말려 가':'Dry your wet clothes and shoes before heading to your stay', '🎟️ 건조기 1회 무료 · 쿠폰 보기 ▾':'🎟️ 1 free dryer cycle · View coupon ▾', '여행 패스가 있으면 + 세제 무료':'With Travel Pass: + free detergent',
+  '몽이가 알려 줄 때, 내가 정해':'You decide when Mongi tells you', '비 시작할 때 딱 한 번만 말할게. 시끄럽게 안 해':'I’ll tell you just once when rain starts. No nagging', '비 시작 알림':'Rain-start alert', '하루 최대 1회':'Max once a day',
+  '알림 시작 시간':'Alert start time', '이 시간 이후에만 말할게':'I’ll only tell you after this time', '누구랑 와?':'Who’s coming?', '있으면 좋음':'Nice to have',
+  '동행 선택은 지금은 저장만 해. 지도 필터 반영은 준비 중이야.':'Companion choice is only saved for now. Map filtering is coming.', '안 씀':'Not used', '알아보기':'Learn more', '제휴 지표':'Partner metrics', '운영자용 · 이 기기 안에만 저장':'For operators · saved on this device only', '보기':'View', '저장하고 홈으로':'Save and go Home', '설정':'Settings', '일정':'Plan',
+  '비 때문에 꼬인 하루, 끝까지 챙길게':'A day thrown off by rain — I’ve got you to the end', '구독 아니야. 여행 동안만 한 번 내면 끝':'Not a subscription. Pay once for your trip, that’s it', '할 수 있는 것':'What you can do', '무료':'Free', '패스':'Pass',
+  '비 오는 날 지도 · 장소 상세':'Rainy-day map · place details', '취향 질문 → 추천 3곳':'Taste questions → 3 picks', '일정 다시 짜기 · 길찾기':'Re-plan · directions', '🤖 AI 맞춤 코스':'🤖 AI custom route', '왜 맞는지 + 걷는 순서':'Why it fits + walking order',
+  '첫 1번':'First time free', '무제한':'Unlimited', '☀️ 비 그치면 알림 → 오름으로':'☀️ Alert when rain stops → go to an oreum', '📴 일정 폰에 저장':'📴 Save plan on phone', '데이터 없어도 보기':'View without data', '🎟️ 제휴 쿠폰':'🎟️ Partner coupons',
+  '기본':'Basic', '기본 + 더':'Basic + more', '하루 패스':'Day Pass', '(예시)':'(Example)', '비가 하루만 온다면':'If it rains for just one day', '여행 패스 (4일)':'Travel Pass (4 days)', '추천':'Recommended', '가장 많이 고를 것 같은 상품':'Likely the most popular',
+  '자동 결제 없음 · 여행이 끝나면 끝':'No auto-billing · ends when your trip ends', '무료 기능은 줄이지 않아':'Free features won’t shrink', '여행 중 비가 한 번도 안 오면 환불':'Refund if it never rains during your trip', '(예시 정책)':'(Example policy)',
+  '시연용 화면이야. 가격은 예시이고 실제 결제는 붙어 있지 않아. 아래 버튼은 이 기기에서만 패스를 켜.':'This is a demo screen. Prices are examples and no real payment is connected. The button below turns the pass on only on this device.',
+  '여행 패스 (4일) 시연으로 켜 보기':'Try Travel Pass (4 days) as a demo', '실제 결제 없음':'No real payment',
+  '비 오는 날 더 좋은 곳':'Better on rainy days', '전체보기':'Show all', '👶 아이와 함께':'👶 With kids', '🕳️ 동굴':'🕳️ Caves', '🌳 숲':'🌳 Forests', '💦 폭포':'💦 Waterfalls', '🌊 계곡':'🌊 Valleys', '🏛️ 박물관':'🏛️ Museums', '🖼️ 미술관':'🖼️ Art museums', '🏠 실내 체험':'🏠 Indoor activities',
+  '비 그친 뒤(오름)':'After rain (oreum)', '숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!':'Sorted by distance from your stay (assumed Aewol). On heavy-rain warning days, check before you go!',
+  '비 오는 날엔 동굴·숲·폭포가 제일 좋아':'On rainy days, caves, forests and waterfalls are best', '비 오는 날 장소':'Rainy-day places',
+  "약도라 실제 위치와 달라. 큰 핀 번호는 아래 카드고, 작은 점을 누르면 그곳이 보여. 실내 체험은 실제 장소 2곳만 지도에 있어 (나머지는 '이런 곳 찾기').":'This is a sketch map, so positions are approximate. Big pin numbers match the cards below; tap a small dot to see that place. Only 2 real indoor places are on the map (the rest are “find a place like this”).',
+  '자세히 볼래':'See details', '👶 아이와 좋아':'👶 Good with kids', '👶 아이와 보통':'👶 OK with kids', '👶 아이와 주의':'👶 Use caution with kids', '시간은 어림값이고, 대기 시간 자료는 아직 없어':'Times are rough, and there’s no wait-time data yet', '원본과 저작권 보기':'See original and license',
+  '오름':'Oreum', '체험 자세히 볼래':'See activity details', '🚗 숙소에서 걸리는 시간은 지도 앱에서 확인':'🚗 Check travel time from your stay in a map app',
+  '비 오는 날엔 여기가 더 좋아!':'Even better on a rainy day!', '먼저 확인':'Check first', '주차':'Parking', '아이와':'With kids', '더 알고 싶으면 아래 칸을 눌러 펼쳐 봐':'Tap the sections below to read more', '🔒 알아 두면 좋은 것':'🔒 Good to know', '👶 아이와 갈 때':'👶 Going with kids',
+  '🚗 가는 방법 · 주차':'🚗 Getting there · Parking', '숙소에서':'From your stay', '주소':'Address', '지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와':'Tap “Directions” in a map app to get the route from where you are', 'ℹ️ 자료 안내':'ℹ️ About the data', '제휴 · 광고':'Partner · Ad', '제휴 광고':'Partner ad', '가상의 예시':'Fictional example',
+  '쿠폰 코드':'Coupon code', '코드 복사':'Copy code', '오늘 일정에 담기':'Add to today’s plan', '다른 곳 볼래':'See other places', '가게에서 보여 주면 되는 방식이야. 가상의 예시라 실제로는 쓸 수 없어':'Just show it at the shop. It’s a fictional example, so it can’t really be used',
+  '(예시) 몽이네 우비·장화 대여':'(Example) Mongi’s raincoat & boot rental', '젖은 채로 다니지 말고, 우비랑 장화 하루 빌려 가':'Don’t walk around wet — rent a raincoat and boots for the day', '🎟️ 하루 대여 20% 할인 · 쿠폰 보기 ▾':'🎟️ 20% off day rental · View coupon ▾', '여행 패스가 있으면 + 장화 건조 무료':'With Travel Pass: + free boot drying',
+  '(예시) 오름 아래 트레킹화·스틱 대여':'(Example) Trekking shoe & pole rental below the oreum', '비 그친 오름 흙길은 미끄러워. 미끄럼 방지 신발 빌려 가':'Oreum dirt trails are slippery after rain. Rent non-slip shoes', '🎟️ 대여 15% 할인 · 쿠폰 보기 ▾':'🎟️ 15% off rental · View coupon ▾', '여행 패스가 있으면 + 스틱 무료':'With Travel Pass: + free poles',
+  '비 오는 날 실내 체험':'Indoor activities for rainy days', '오늘은 어떤 마음이야? 마음에 맞는 할 거리를 골라 줄게':'How are you feeling? I’ll pick something that fits',
+  '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야':'Photos marked “mood photo” don’t show that place, just the atmosphere', '전체':'All', '느낌 사진':'Mood photo',
+  '😌 휴식':'😌 Rest', '🎉 재미':'🎉 Fun', '🤝 관계':'🤝 Bonding', '🧗 도전':'🧗 Challenge', '📖 자기성장':'📖 Growth', '📸 공유':'📸 Sharing', '🔎 이런 곳 찾기':'🔎 Find a place like this',
+  '✋ 직접 하는 것':'✋ What you do', '🧗 난이도':'🧗 Difficulty', '💓 감정이 생기는 장면':'💓 The moment it clicks', '🎁 가져가는 것':'🎁 What you take home', '👀 끌리는 점 → 💛 남는 것':'👀 The pull → 💛 What stays', '💳 가격은 곳마다 달라':'💳 Prices vary by place',
+  '오늘의 추천':'Today’s picks', '더 보기 ›':'See more ›', '실내 체험 ›':'Indoor activities ›', '비 올 때':'When it rains', '누르면 AI가 3곳과 걷는 순서를 골라 줘':'Tap and AI picks 3 places and a walking order', '패스 없이 1번 써 볼 수 있어':'Try it once without a pass',
+  '🤖 AI 맞춤 코스 (연습용)':'🤖 AI custom route (practice)', 'AI에게 물어보기':'Ask the AI', '규칙 추천':'Rule-based picks', '자세히 보기':'See details', '이 추천 어때?':'How’s this pick?', '👍 좋아요':'👍 Good', '👎 별로예요':'👎 Not great', '다시 고르기':'Pick again',
+  '점수는 마음·동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙) · 👍👎 의견으로 점수가 조금씩 바뀌어':'Score adds up each time mood, companions, condition, time and view match (demo rules) · 👍👎 feedback nudges scores',
+  '👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아':'👍👎 feedback is saved on this device only and never sent out',
+  'AI가 고른 3곳과 걷는 순서야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어. 무료 맛보기를 썼어, 다음부터는 여행 패스로 쓸 수 있어':'These are the 3 places and walking order the AI picked. The app double-checked they come only from the oreum list. You used the free trial; next time use Travel Pass.',
+  '규칙 추천 보기':'See rule-based picks', 'AI 추천':'AI picks', '(연습용) 바다 전망 보러 가는 길':'(Practice) Heading out for a sea view', '(연습용) 노을 보러 가는 길':'(Practice) Heading out for the sunset', '(연습용) 한라산 조망 보러 가는 길':'(Practice) Heading out for a Hallasan view',
+  '⛰️ 지금 오를 수 있는 오름':'⛰️ Oreum you can climb now', '비 오는 동안 오를 수 있는 오름은 없어':'No oreum is climbable while it rains', '🌤️ 비 그친 뒤 오름 보기':'🌤️ See oreum after the rain', '지금':'Now',
+  '🍯 꿀팁':'🍯 Tip', '🎯 미션':'🎯 Mission', '🤖 AI 맞춤 코스 (연습용) 🔒':'🤖 AI custom route (practice) 🔒',
+  '무료 맛보기를 다 썼어. 왜 맞는지, 어떤 순서로 걸을지까지 골라 주는 건 여행 패스 기능이야. 아래 규칙 추천 3곳은 그대로 무료야':'Your free trial is used up. Explaining why it fits and the walking order is a Travel Pass feature. The 3 rule-based picks below stay free.'
+};
+const NEED_EN = { '휴식':'Rest', '재미':'Fun', '관계':'Bonding', '도전':'Challenge', '자기성장':'Growth', '공유':'Sharing' };
+const ENRE = [
+  [/^대략 (\d+(?:~\d+)?)분$/, m=>`About ${m[1]} min`],
+  [/^약 (\d+(?:~\d+)?)분( ·)?$/, m=>`About ${m[1]} min${m[2]||''}`],
+  [/^숙소에서 약 (\d+)분$/, m=>`About ${m[1]} min from your stay`],
+  [/^차로 약 (\d+)분 \(애월 숙소로 가정, 대략\)$/, m=>`About ${m[1]} min by car (assuming a stay in Aewol, rough)`],
+  [/^왕복 (\d+(?:~\d+)?)분$/, m=>`${m[1]} min round trip`],
+  [/^맞춤 점수 (\d+)점$/, m=>`Match score ${m[1]}`],
+  [/^난이도 (쉬움|보통|어려움)$/, m=>`Difficulty: ${EN[m[1]]}`],
+  [/^실내 체험 (\d+)개 ›$/, m=>`${m[1]} indoor activities ›`],
+  [/^나머지 (\d+)곳도 볼래$/, m=>`See the other ${m[1]} places`],
+  [/^질문 (\d+)개로 나한테 맞는 곳 찾기$/, m=>`Find places for me in ${m[1]} questions`],
+  [/^오늘은 '(.+)'[을를] 채우는 날!$/, m=>`Today is for “${NEED_EN[m[1]]||m[1]}”!`],
+  [/^“(.+)” — 비 올 땐 실내 체험, 그치면 오름으로 짜 봤어$/, m=>`“${trCore(m[1])}” — indoor when it rains, oreum when it stops. Here’s my plan`],
+  [/^“(.+)” — 지금은 비가 오니까 실내부터 골라 봤어$/, m=>`“${trCore(m[1])}” — it’s raining now, so I picked indoor places first`],
+  [/^“(.+)”$/, m=>`“${trCore(m[1])}”`],
+  [/^고른 답: (.+)$/, m=>`Your answers: ${trCore(m[1])}`],
+  [/^(.+)에 맞는 실내 체험$/, m=>`Indoor activities for “${trCore(m[1])}”`],
+  [/^오름 (\d+)곳$/, m=>`${m[1]} oreums`],
+  [/^(.+)에 맞는 실내 체험 (\d+)곳 먼저, 그다음 🕳️ 동굴·숲 같은 곳 (\d+)곳$/, m=>`First ${m[2]} indoor activities for “${trCore(m[1])}”, then ${m[3]} caves, forests and the like`],
+  [/^오름 (\d+)곳 중 비 오는 동안 가도 되는 곳이 자료에 없어 \(모두 '불가'나 '비 그친 뒤 가기'\)\. 젖은 흙길·계단은 미끄러우니까, 지금은 실내에서 놀고 비 그치면 오름으로 가자!$/, m=>`None of the ${m[1]} oreums in our data are OK to visit while it rains (all are “no” or “after the rain”). Wet dirt and stairs are slippery, so play indoors now and head to an oreum when it stops!`],
+  [/^(\d\d:\d\d) 출발$/, m=>`Leave ${m[1]}`],
+  [/^남는 것: (.+)$/, m=>`What stays: ${m[1]}`],
+  [/^근처 식당은 지도 앱에서 '(.+)'으로 찾아봐$/, m=>`Find nearby restaurants in a map app by searching “${m[1]}”`],
+  [/^(.+) 자세히$/, m=>`${trCore(m[1])} details`],
+  [/^첫 곳\((.+)\) 지도 열기$/, m=>`Open the first place (${trCore(m[1])}) on the map`],
+  [/^(\d\d:\d\d)쯤 숙소에서 출발해\. 이동·머무는 시간은 대략이고 시연용이야\. 대기 시간 자료는 아직 없어\. 우비 수령은 아직 준비 중이라 직접 챙겨 가자\.$/, m=>`Leave your stay around ${m[1]}. Travel and stay times are rough demo values. There’s no wait-time data yet. Raincoat pickup isn’t ready, so bring your own.`],
+  [/^AI 무료 맛보기 (\d+)번 남음$/, m=>`${m[1]} free AI trial left`],
+  [/^(\d[\d,]*)원$/, m=>`₩${m[1]}`],
+  [/^제주시 날씨 (.+) (-?\d+)도$/, m=>`Jeju City weather: ${EN[m[1]]||m[1]}, ${m[2]}°`],
+  [/^👥 (.+)$/, m=>`👥 ${m[1].split('·').map(x=>({'혼자':'Solo','커플':'Couple','친구':'Friends','가족':'Family'}[x]||x)).join('·')}`],
+  [/^(📖|😌|🎉|🤝|🧗|📸) (휴식|재미|관계|도전|자기성장|공유) \(핵심\)$/, m=>`${m[1]} ${NEED_EN[m[2]]} (core)`]
+];
 function trCore(c){
   if(!/[가-힣]/.test(c)) return c;
-  if(ZH[c]!==undefined && ZH[c]!=='') return ZH[c];
-  for(const [re,fn] of ZHRE){ const m = c.match(re); if(m) return fn(m); }
+  const EN_ = LANG==='en', D = EN_?EN:ZH, RE = EN_?ENRE:ZHRE, NM = EN_?NAMES_EN:NAMES_ZH;
+  if(D[c]!==undefined && D[c]!=='') return D[c];
+  for(const [re,fn] of RE){ const m = c.match(re); if(m) return fn(m); }
   const e = c.match(EMOJI_LEAD);
   if(e){ const r = trCore(e[2]); if(r!==e[2]) return e[1] + r; }
   if(c.includes(' · ')){ const p = c.split(' · '), q = p.map(trCore); if(q.join()!==p.join()) return q.join(' · '); }
   const nm = c.match(/^([^\p{L}]*)(.+)$/u);                       // "1. 지미봉", "🕳️ 만장굴" 처럼 앞에 숫자·그림이 붙은 장소 이름
-  if(nm && NAMES_ZH[nm[2]]) return nm[1] + NAMES_ZH[nm[2]] + '（' + nm[2] + '）';
+  if(nm && NM[nm[2]]) return nm[1] + NM[nm[2]] + (EN_ ? ' (' + nm[2] + ')' : '（' + nm[2] + '）');
   return c;
 }
 function trZh(s){
-  if(LANG!=='zh' || !s || !/[가-힣]/.test(s)) return s;
+  if(LANG==='ko' || !s || !/[가-힣]/.test(s)) return s;
   const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   const r = trCore(core.replace(/\s+/g,' '));
   return r===core.replace(/\s+/g,' ') ? s : lead + r + trail;
 }
 let zhBusy = false;
 function zhApply(root){
-  if(LANG!=='zh' || !root) return;
+  if(LANG==='ko' || !root) return;
   zhBusy = true;
   try{
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const list=[];
@@ -590,29 +703,29 @@ function zhApply(root){
   } finally { zhBusy = false; }
 }
 let zhRaf = 0;
-function zhSchedule(){ if(LANG!=='zh' || zhBusy || zhRaf) return; zhRaf = setTimeout(()=>{ zhRaf = 0; document.documentElement.lang='zh-CN'; const ph=$('#phone'); if(ph) zhApply(ph); }, 30); }
+function zhSchedule(){ if(LANG==='ko' || zhBusy || zhRaf) return; zhRaf = setTimeout(()=>{ zhRaf = 0; document.documentElement.lang = LANG==='zh' ? 'zh-CN' : 'en'; const ph=$('#phone'); if(ph) zhApply(ph); }, 30); }
 new MutationObserver(zhSchedule).observe(document.documentElement, { childList:true, subtree:true, characterData:true });
 function setLang(k){
-  LANG = k==='zh' ? 'zh' : 'ko';
+  LANG = (k==='zh' || k==='en') ? k : 'ko';
   try{ localStorage.setItem('nalguji-lang', LANG); }catch(e){}
-  document.documentElement.lang = LANG==='zh' ? 'zh-CN' : 'ko';
+  document.documentElement.lang = LANG==='zh' ? 'zh-CN' : LANG;
   closeLangSheet(); route();
-  toast(LANG==='zh' ? '已切换为中文。景点和体验的详细说明暂时是韩语。（翻译需母语者确认）' : '한국어로 바꿨어');
+  toast(LANG==='zh' ? '已切换为中文。景点和体验的详细说明暂时是韩语。（翻译需母语者确认）' : LANG==='en' ? 'Switched to English. Place and activity descriptions are still in Korean. (Translation not yet checked by a native speaker)' : '한국어로 바꿨어');
 }
 function openLangSheet(){
   const s = $('#langsheet');
   s.innerHTML = `<div class="lp"><h3>🌐 언어 · 语言 · Language</h3>
     <button class="btn${LANG==='ko'?' on':''}" data-setlang="ko">한국어 <small>${LANG==='ko'?'✓':''}</small></button>
     <button class="btn${LANG==='zh'?' on':''}" data-setlang="zh">简体中文 <small>${LANG==='zh'?'✓':'中文'}</small></button>
-    <button class="btn ghost" data-setlang="en">English <small>준비 중 · coming soon</small></button>
-    <p class="tiny">中文：按钮、提示、问题等界面文字已翻译。景点的详细说明暂为韩语，翻译需母语者确认。</p></div>`;
+    <button class="btn${LANG==='en'?' on':''}" data-setlang="en">English <small>${LANG==='en'?'✓':''}</small></button>
+    <p class="tiny">中文：按钮、提示、问题等界面文字已翻译。景点的详细说明暂为韩语，翻译需母语者确认。<br>English: buttons, prompts and questions are translated. Place descriptions stay in Korean for now; translation not yet checked by a native speaker.</p></div>`;
   s.classList.add('on'); zhApply(s);
 }
 function closeLangSheet(){ $('#langsheet').classList.remove('on'); }
 document.addEventListener('click', e => {
   if(e.target.closest('[data-lang]')){ openLangSheet(); return; }
   const b = e.target.closest('[data-setlang]');
-  if(b){ if(b.dataset.setlang==='en'){ toast(LANG==='zh' ? 'English即将推出（准备中）' : 'English는 준비 중이야'); return; } setLang(b.dataset.setlang); return; }
+  if(b){ setLang(b.dataset.setlang); return; }
   if(e.target.id==='langsheet') closeLangSheet();
 });
 
@@ -1226,7 +1339,7 @@ function home(el){
       </div>
     </div>
   </div>
-  <div class="foot"><button class="btn sm ghost" data-lang>🌐 ${LANG==='zh'?'中文':'언어'}</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
+  <div class="foot"><button class="btn sm ghost" data-lang>🌐 ${LANG==='zh'?'中文':LANG==='en'?'English':'언어'}</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
 }
 /* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲·계곡) + oreums.json(비 그친 뒤 오름) ───── */
 let ITEMS = [];
