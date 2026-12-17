@@ -18,7 +18,19 @@
   .list a{display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:var(--ink);background:#fff;min-height:44px}
   .list a b{font-size:16px}.list a span{font-size:13.5px;color:var(--soft)}
   .list a:nth-child(3n+1){background:var(--mint)}.list a:nth-child(3n+2){background:var(--lav)}.list a:nth-child(3n){background:var(--pink)}
-  a:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
+  .new{margin:26px 0 8px;border:3px solid var(--ink);border-radius:22px;padding:16px 14px 14px;background:var(--lav)}
+  .new h2{font-size:20px;color:var(--ink);margin:6px 0 4px}
+  .new .badge{display:inline-block;margin:0;background:var(--ink);color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700}
+  .new .newsub{margin:0 0 12px;font-size:14.5px;color:var(--soft)}
+  .shots{scrollbar-width:thin;scrollbar-color:var(--ink) transparent;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px}
+  .shots figure{flex:0 0 176px;margin:0;scroll-snap-align:start}
+  .shots img{display:block;width:176px;height:auto;aspect-ratio:506/1218;object-fit:cover;object-position:top;border:3px solid var(--ink);border-radius:18px;background:#fff}
+  .shots figcaption{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.35}
+  .shots figcaption b{display:block;color:var(--ink);font-size:14px}
+  .feat{list-style:none;margin:2px 0 14px;padding:0;display:grid;gap:4px;font-size:14.5px}
+  a.big.go{background:var(--mint);margin-bottom:8px}
+  .new .tiny{margin:0;font-size:12.5px;color:var(--soft)}
+  a:focus-visible,.shots:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
   .note{font-size:13px;color:var(--soft);margin-top:24px;border-top:2px dashed #E6DFD0;padding-top:12px}
 </style>
 </head>
@@ -31,6 +43,28 @@
     <b>📱 앱 시안 열기</b>
     <span>휴대폰 모양 화면에서 알림 → 지도 → 일정까지 눌러 볼 수 있어요</span>
   </a>
+
+  <section class="new" aria-labelledby="newh">
+    <p class="badge">NEW · 새 기능</p>
+    <h2 id="newh">취향 6문항으로 오늘 갈 곳 받기</h2>
+    <p class="newsub">질문에 답하면 몽이가 비 오는 날 실내 체험·장소와, 비 그친 뒤 갈 오름을 골라 줘요. 마음에 안 들면 다시 받고, 마음에 들면 친구에게 보낼 글로 복사해요.</p>
+    <a class="big go" href="제주날궂이/app/index.html#/taste">
+      <b>✏️ 취향 입력부터 해 보기</b>
+      <span>앱이 열리면 바로 질문 화면이에요 · 🌐에서 한국어·中文·English 전환</span>
+    </a>
+    <div class="shots" tabindex="0" aria-label="새 기능 화면 3장, 옆으로 넘겨 보기">
+      <figure><img src="제주날궂이/app/images/shots/taste-input.jpg" alt="취향 입력 화면: 오늘 여행에서 뭘 채우고 싶은지 6개 중 '도전'을 고른 모습" loading="lazy"><figcaption><b>① 입력</b>질문 6개를 하나씩 골라요</figcaption></figure>
+      <figure><img src="제주날궂이/app/images/shots/result-top.jpg" alt="결과 화면 위쪽: 오늘의 추천, 실내 체험 2곳과 AI 맞춤 코스 안내, 아래에 입력 바꾸기와 다시 받기 버튼" loading="lazy"><figcaption><b>② 결과</b>실내 체험과 오름을 함께 보여 줘요</figcaption></figure>
+      <figure><img src="제주날궂이/app/images/shots/result-card.jpg" alt="결과 카드: 새별오름 그림, 왕복 50분·난이도 보통, 추천 이유와 미션" loading="lazy"><figcaption><b>③ 카드</b>그림·시간·난이도·이유가 한눈에</figcaption></figure>
+    </div>
+    <ul class="feat">
+      <li>⏳ 고르는 동안 몽이 로딩 화면</li>
+      <li>🔄 <b>다시 받기</b> · ✏️ <b>입력 바꾸기</b></li>
+      <li>📋 <b>결과 복사하기</b> — 친구에게 보낼 글로</li>
+      <li>🌥️ 조건에 맞는 곳이 없을 때 안내 화면</li>
+    </ul>
+    <p class="tiny">시연용 규칙으로 고른 결과예요. 그림 4장은 AI로 만든 '느낌 그림'이라 실제 모습과 달라요.</p>
+  </section>
 
   <h2>기획 자료</h2>
   <div class="list">
