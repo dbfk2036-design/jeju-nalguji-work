@@ -488,7 +488,7 @@ function resultView(el){
   const box = !aiOn()
     ? `<div class="aibox"><b>🤖 AI 추천</b><span>연결 안 함 · 지금은 규칙 추천을 보여 주고 있어</span><button class="btn sm" disabled>AI에게 물어보기</button></div>`
     : AI_STATE.status==='loading'
-    ? `<div class="aibox"><b>🤖 AI 추천</b><span>AI가 생각하는 중이야…</span></div>`
+    ? `<div class="aibox"><b>🤖 AI 추천</b><span>추천을 고르는 중…</span></div>`
     : useAi
     ? `<div class="aibox ok"><b>🤖 AI 추천${mock?' (연습용)':''}</b><span>AI가 고른 3곳이야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어</span><button class="btn sm" id="aiback">규칙 추천 보기</button></div>`
     : `<div class="aibox"><b>🤖 AI 추천${mock?' (연습용)':''}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳을 골라 줘'}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
