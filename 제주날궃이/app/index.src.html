@@ -158,6 +158,7 @@
   .card.rec .course{color:var(--ink);margin-top:6px}
   .card.rec .ttl{font-weight:700;color:var(--ink);margin:-2px 0 4px}
   .card.rec .tip{background:#FFF4D6;border-radius:12px;padding:7px 10px;margin-top:6px;color:var(--ink)}
+  .card.rec .mission{background:#E3F5EE;border:2px dashed #7CC7AE;border-radius:12px;padding:7px 10px;margin-top:8px;color:var(--ink);font-weight:600}
   /* 사진 (위키미디어 공용에서 바로 불러옴, 출처는 photos.json · experiences.json) */
   .ph{position:relative;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--mint),var(--lav));aspect-ratio:16/10;margin:0 0 10px}
   .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -533,9 +534,56 @@ const VIEW_TEST = {
   '숲길':      t => /숲|삼나무|그늘/.test(t),
   '노을·일출': t => /노을|일몰|낙조|일출/.test(t.replace('성산일출봉','').replace('일출봉',''))
 };
+/* 동행마다 먼저 말할 것 · 작은 미션 · 꿀팁 (system-prompt.md 규칙 15·16과 같은 기준, oreums.json의 태그·메모로만 만들어요) */
+const tagOf = (o, re) => (o.분위기||[]).find(t=>re.test(t));
+const sunOf = o => tagOf(o, /노을|일몰|일출|낙조/);
+const iga = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 ? '이' : '가'; };
+const dongOf = o => (String(o.위치||'').match(/[^\s()]+(?:읍|면|동|리)(?=[\s)]|$)/g)||[]).pop() || '';
+function whoFirst(o, a){
+  const w = WHO_TAG[a.who], paved = /포장/.test((o.비오는날_메모||'')+(o.한줄소개||''));
+  const lvlOk = o.난이도==='쉬움' && !(o.확인필요||[]).some(s=>/난이도/.test(s));
+  if(w==='가족') return lvlOk ? `${paved?'길이 포장돼 있고 난이도도':'난이도가'} 쉬워서 아이랑 같이 오르기 좋아` : '아이와 가족이 가기 좋아, 힘들면 쉬어 가며 올라';
+  if(w==='커플'){ const t = sunOf(o) || tagOf(o, /바다 전망/); return t ? `둘이 ${t} 보며 사진 남기기 좋아` : '둘이 조용히 걸으며 이야기하기 좋아'; }
+  if(w==='친구') return '친구랑 수다 떨며 같이 오르기 좋아';
+  return '혼자 조용히 걷기 좋아';
+}
+function missionFor(o, a){
+  const w = WHO_TAG[a.who], sun = sunOf(o), sea = tagOf(o, /바다 전망|섬|우도/), forest = tagOf(o, /숲|삼나무/);
+  const lake = tagOf(o, /화구호/), crater = tagOf(o, /분화구/), plane = tagOf(o, /비행기/), reed = tagOf(o, /억새/);
+  if(w==='가족'){
+    if(lake) return "오르기 전에 '분화구에 물 있다 / 없다' 다 같이 걸고 위에서 정답 확인! 맞힌 사람이 가족사진 자리 고르기";
+    if(crater) return "오르기 전에 '분화구 안에 뭐가 보일까?' 하나씩 맞혀 보고, 위에서 정답 확인하기";
+    if(plane) return '정상에서 비행기 몇 대 지나가는지 같이 세고, 제일 많이 센 사람이 사진 자리 고르기';
+    if(sea) return '정상에서 바다 위 배나 섬을 제일 먼저 찾은 사람이 가족사진 자리 고르기';
+    if(forest) return '숲길에서 제일 큰 나무를 찾아 그 앞에서 가족사진 한 장';
+    return '정상에서 가족사진 한 장 찍고, 오늘 제일 좋았던 것 한 마디씩 말하기';
+  }
+  if(w==='커플'){
+    if(sun) return `${sun}${iga(sun)} 제일 예쁜 순간 서로 한 장씩 찍어 주고, 더 잘 나온 사진에 '오늘의 제목' 붙이기`;
+    if(sea) return '바다를 배경으로 둘이 한 장 찍고, 다음에 와서 같은 자리에서 또 찍기로 약속하기';
+    if(crater) return '분화구를 내려다보며 둘만 아는 사진 자리 하나 찾아 찍기';
+    return '걷는 동안 서로 한 장씩 찍어 주고, 마음에 드는 사진으로 오늘 배경화면 바꾸기';
+  }
+  if(w==='친구'){
+    if(sea) return "정상에서 '저기 보이는 거 뭐게?' 퀴즈 내기, 진 사람이 단체 사진 찍어 주기";
+    if(crater) return '분화구가 한 화면에 다 들어오게 단체 사진 찍기, 성공할 때까지!';
+    if(reed) return '억새 앞에서 단체 사진, 제일 웃긴 컷으로 단톡방 사진 바꾸기 (길 밖으로는 안 들어가기)';
+    return '정상에서 단체 사진 성공할 때까지! 제일 웃긴 컷으로 단톡방 사진 바꾸기';
+  }
+  return sun ? `${sun} 보며 오늘 하루를 한 줄로 메모하기` : '정상에서 3분 동안 휴대폰 내려놓고 들리는 소리 세어 보고, 한 줄 메모 남기기';
+}
+function whoTip(o, a){
+  const w = WHO_TAG[a.who], sun = sunOf(o), memo = o.비오는날_메모||'';
+  if(w==='가족') return (/미끄|통제|급경사|위험/.test(memo) ? memo.split('.')[0]+'. ' : '') + '아이 손 꼭 잡고, 쉴 곳은 가기 전에 확인해';
+  if(w==='커플' && sun) return `해 지면 금방 어두워지니까 ${sun} 보고 바로 내려오자`;
+  if(w==='친구') return `근처 식당은 지도 앱에서 '${dongOf(o)||o.이름} 맛집'으로 찾아봐`;
+  if(w==='혼자') return '해 지기 전에 내려오고, 어디 가는지 누군가에게 알려 둬';
+  return memo || '비 그친 뒤 흙길·계단은 미끄러울 수 있어';
+}
 function scoreOreum(o, a){
   let pts = 0; const why = [];
-  if((o.어울리는_동행||[]).includes(WHO_TAG[a.who])){ pts += 3; why.push(WHO_SAY[a.who]+' 가기 좋아'); }
+  let who = null;
+  if((o.어울리는_동행||[]).includes(WHO_TAG[a.who])){ pts += 3; who = whoFirst(o, a); why.push(who); }
   const tags = (o.분위기||[]), vt = VIEW_TEST[a.view];
   const hit = vt && tags.find(vt);
   if(hit){ pts += 3; why.push(`${hit} 풍경이 좋아`); }
@@ -547,8 +595,10 @@ function scoreOreum(o, a){
   if(nd.pts){ pts += nd.pts; why.unshift(nd.why); }
   const f = fbAdjust(o, a);   // 여행자 의견(👍/👎)으로 더하거나 빼는 점수
   pts += f.pts; if(f.why) why.unshift(f.why);
-  return { o, pts, why, fb:f.pts };
+  return { o, pts, why, fb:f.pts, who };
 }
+/* 카드에 보일 이유 두 개: 동행 이야기를 먼저 (규칙 15) */
+const whyTwo = r => [r.who, ...r.why.filter(x=>x!==r.who)].filter(Boolean).slice(0,2);
 /* 오름과 욕구: oreums.json의 난이도·분위기·어울리는 동행에서 규칙으로 판단 (최대 3점, 표는 docs/욕구설계.md) */
 const NEED_OREUM = {
   휴식:     (o,t) => [(o.난이도==='쉬움'?2:0) + (/숲길|그늘|산책|완만/.test(t)?1:0), '천천히 걸으며 쉬어 가기 좋아'],
@@ -669,7 +719,7 @@ const AI_STATE = { key:'', status:'idle', items:null, msg:'' };
 function buildAiRequest(a){
   const req = { 취향:{ 마음:a.need, 날씨:a.weather, 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
     오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
-      어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능,
+      어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 얽힌이야기:o.얽힌이야기||'', 비오는날_가능:o.비오는날_가능,
       비오는날_메모:o.비오는날_메모||'', 추천계절:o.추천계절||'',
       확인필요:(o.확인필요||[]).concat(fbWrongNote(o.이름)||[]),
       근처_장소:nearPlaces(o.이름).map(p=>({ 이름:p.name, 종류:p.kind })) })) };
@@ -695,7 +745,7 @@ function parseAiAnswer(raw, a={}){
     if(seen.has(o.이름)) throw new Error('같은 오름이 겹쳐: '+x.이름); seen.add(o.이름);
     if(typeof x.이유!=='string' || !x.이유.trim() || typeof x.코스!=='string' || !x.코스.trim()) throw new Error('이유·코스가 비어 있어');
     const s = v => typeof v==='string' ? v.trim() : '';
-    return { o, title:s(x.제목), why:x.이유.trim(), tip:s(x.꿀팁), course:x.코스.trim() };
+    return { o, title:s(x.제목), why:x.이유.trim(), mission:s(x.미션).replace(/^🎯\s*/,''), tip:s(x.꿀팁), course:x.코스.trim() };
   });
   items.note = typeof v.안내==='string' ? v.안내.trim() : '';
   return items;
@@ -708,12 +758,14 @@ async function askAiRaw(a){
     const dong = o => (String(o.위치||'').match(/[^\s()]+(?:읍|면|동|리)(?=[\s)]|$)/g)||[]).pop() || o.이름+' 입구';
     const ro = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 && c%28!==8 ? '으로' : '로'; };
     if(!rec.length) throw new Error('비 오는 동안 오를 수 있는 오름이 없어');
-    return parseAiAnswer({ 추천: rec.map(r=>{ const o=r.o, near=nearPlaces(o.이름)[0];
+    return parseAiAnswer({ 추천: rec.map(r=>{ const o=r.o, near=nearPlaces(o.이름)[0], w=WHO_TAG[a.who], [w1,w2]=whyTwo(r);
+      const focus = (w==='가족' ? tagOf(o,/분화구|숲|바다 전망/) : w==='커플' ? (sunOf(o)||tagOf(o,/바다 전망/)) : null) || (o.분위기||[])[0] || '오름';
       return { 이름:o.이름,
-        제목:'(연습용) '+((o.분위기||[])[0]||'오름')+' 보러 가는 길',
-        이유:(r.why[0]||'숙소에서 가까워')+'. '+(r.why[1]||'비 그친 뒤 걷기 좋아')+'!',
-        꿀팁:o.비오는날_메모||'비 온 뒤 흙길은 미끄러울 수 있어',
-        코스:`숙소에서 ${o.지역}쪽 ${dong(o)}${ro(dong(o))} 출발 → ${o.이름} 왕복 대략 ${o.왕복_분}분 → ${near?'근처 '+near.name+' 들르기':'근처 들를 곳은 앱 지도에서 골라 봐'}` }; }) }, a);
+        제목:'(연습용) '+focus+' 보러 가는 길',
+        이유:(w1||'숙소에서 가까워')+'. '+(w2||'비 그친 뒤 걷기 좋아')+'!',
+        미션:'🎯 '+missionFor(o, a),
+        꿀팁:whoTip(o, a),
+        코스:`숙소에서 ${o.지역}쪽 ${dong(o)}${ro(dong(o))} 출발 → ${o.이름} ${(o.확인필요||[]).some(s=>/왕복/.test(s)) ? '천천히 걷기' : '왕복 대략 '+o.왕복_분+'분'} → ${near ? '근처 '+near.name+(w==='커플'&&sunOf(o) ? '도 노을 전에 먼저 들러 봐' : ' 들르기') : '근처 들를 곳은 앱 지도에서 골라 봐'}` }; }) }, a);
   }
   const sys = await fetch(c.systemPromptUrl).then(r=>{ if(!r.ok) throw new Error('고정 지시 파일을 못 읽었어'); return r.text(); });
   const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), c.timeoutMs||15000);
@@ -725,13 +777,14 @@ async function askAiRaw(a){
     return parseAiAnswer(ct.includes('json') ? await res.json() : await res.text(), a);
   } finally { clearTimeout(timer); }
 }
-function recCard(i, o, meta, why, course, title, tip){
+function recCard(i, o, meta, why, course, title, tip, mission){
   return `<div class="card rec">
       ${photoBox(PHOTOS[o.이름], '⛰️', o.이름)}
       <h3>${i+1}. ${esc(o.이름)}</h3>
       ${title?`<p class="ttl">${esc(title)}</p>`:''}
       <p>${esc(meta)}</p>
       <p class="why">💬 ${esc(why)}</p>
+      ${mission?`<p class="mission">🎯 미션 · ${esc(mission)}</p>`:''}
       ${tip?`<p class="tip">🍯 꿀팁 · ${esc(tip)}</p>`:''}
       ${course?`<p class="course">🧭 ${esc(course)}</p>`:''}
       <p class="one">${esc(o.한줄소개||'')}</p>
@@ -755,9 +808,9 @@ function resultView(el){
   const ruleRec = REC_STATE.names.map(n=>scoreOreum(OREUMS.find(q=>q.이름===n), a));
   const fbTxt = r => r.fb ? ` · 의견 ${r.fb>0?'+':''}${r.fb}` : '';
   const cards = useAi
-    ? AI_STATE.items.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분`, r.why, r.course, r.title, r.tip))
+    ? AI_STATE.items.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분`, r.why, r.course, r.title, r.tip, r.mission))
     : ruleRec.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분 · 맞춤 점수 ${r.pts}점${fbTxt(r)}`,
-        r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어', ''));
+        r.why.length ? whyTwo(r).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어', '', '', whoTip(r.o, a), missionFor(r.o, a)));
   const fc = fbConf(), mv = Object.values(myVotes()), nDown = mv.filter(x=>x.v==='down').length;
   const fbNote = fc.mode==='off' ? '' : (FB_DIRTY
     ? `<div class="fbnote"><b>의견 고마워!</b><span>지금 고른 의견으로 3곳을 다시 골라 볼까?</span><div class="row"><button class="btn sm main" id="fbredo">의견 반영해서 다시 고르기</button></div></div>`

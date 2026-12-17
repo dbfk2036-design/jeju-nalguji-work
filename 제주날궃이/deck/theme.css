@@ -212,3 +212,7 @@ section.nofoot::before, section.nofoot::after { display: none; }
 .decide .card .txt { margin-top: 6px; }
 .contact { font-size: 30px; line-height: 1.6; color: var(--soft-light); margin: 40px 0 0; }
 .contact b { color: var(--mist); }
+
+/* 동행별 추천 글: 미션 줄 */
+.card .txt.mis { color: var(--mist); background: rgba(255,170,80,.14); border: 2px dashed var(--tangerine); border-radius: 14px; padding: 10px 16px; margin-top: 14px; }
+section.light .card .txt.mis { color: var(--ink); }
