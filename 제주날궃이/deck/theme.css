@@ -49,13 +49,13 @@ h3 { font-family: var(--sans); font-size: 32px; font-weight: 700; line-height: 1
 section.light .sub { color: var(--soft-dark); }
 section.accent .sub { color: var(--ink); }
 
-.txt { font-size: 26px; line-height: 1.6; color: var(--soft-light); margin: 12px 0 0; }
+.txt { font-size: 28px; line-height: 1.55; color: var(--soft-light); margin: 12px 0 0; }
 section.light .txt { color: var(--soft-dark); }
 
 .num { font-size: 24px; font-weight: 700; letter-spacing: 2px; color: var(--tangerine); margin: 0 0 16px; }
 section.light .num { color: var(--tangerine-dark); }
 
-.note { font-size: 24px; color: var(--soft-light); margin: 32px 0 0; }
+.note { font-size: 26px; color: var(--soft-light); margin: 32px 0 0; }
 section.light .note { color: var(--soft-dark); }
 
 .bottom { margin-top: auto; } /* 요소를 슬라이드 아래쪽으로 밀기 */
@@ -190,3 +190,25 @@ section.light .phone-shot { border-color: var(--soft-dark); }
 .circle.sm p { font-size: 28px; }
 .hrow .txt { margin-top: 4px; }
 .tbl.tight td { padding: 8px 16px 8px 0; }
+section.light .shot .cap small { color: var(--soft-dark); }
+
+/* 쪽 번호와 꼬리말 (표지·마무리는 class="nofoot"로 숨김) */
+main.deck { counter-reset: pg; }
+main.deck section { counter-increment: pg; }
+section::before { content: "날궂이 제주 · 김유라 · 서비스 기획 포트폴리오"; position: absolute; left: 128px; bottom: 52px; font-size: 22px; letter-spacing: 1px; color: var(--soft-light); opacity: 0.8; }
+section::after { content: counter(pg, decimal-leading-zero); position: absolute; right: 128px; bottom: 52px; font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--tangerine); }
+section.light::before { color: var(--soft-dark); }
+section.light::after { color: var(--tangerine-dark); }
+section.nofoot::before, section.nofoot::after { display: none; }
+
+/* 프로젝트 개요: 왼쪽 사실 목록 + 오른쪽 결정 카드 */
+.ov { display: flex; gap: 64px; margin-top: 56px; }
+.facts { flex: 0 0 600px; margin: 0; display: grid; grid-template-columns: 120px 1fr; row-gap: 22px; column-gap: 24px; font-size: 26px; line-height: 1.5; }
+.facts dt { font-weight: 700; color: var(--tangerine-dark); }
+.facts dd { margin: 0; color: var(--ink); }
+.decide { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.decide > h3 { margin-bottom: 4px; }
+.decide .card { padding: 26px 36px; }
+.decide .card .txt { margin-top: 6px; }
+.contact { font-size: 30px; line-height: 1.6; color: var(--soft-light); margin: 40px 0 0; }
+.contact b { color: var(--mist); }
