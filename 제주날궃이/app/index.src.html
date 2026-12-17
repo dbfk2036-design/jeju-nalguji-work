@@ -156,6 +156,8 @@
   .tfoot{display:flex;gap:10px;align-items:center}.tfoot .btn.main{flex:1}.btn:disabled{opacity:.45;box-shadow:none}
   .card.rec .why{color:var(--d);font-weight:600}
   .card.rec .course{color:var(--ink);margin-top:6px}
+  .card.rec .ttl{font-weight:700;color:var(--ink);margin:-2px 0 4px}
+  .card.rec .tip{background:#FFF4D6;border-radius:12px;padding:7px 10px;margin-top:6px;color:var(--ink)}
   /* 사진 (위키미디어 공용에서 바로 불러옴, 출처는 photos.json · experiences.json) */
   .ph{position:relative;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--mint),var(--lav));aspect-ratio:16/10;margin:0 0 10px}
   .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -659,13 +661,18 @@ const AI_STATE = { key:'', status:'idle', items:null, msg:'' };
 /* AI에게 보낼 요청: 취향 + 오름 데이터(추천에 필요한 항목만) */
 function buildAiRequest(a){
   const req = { 취향:{ 마음:a.need, 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
-    오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
+    오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
       어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능,
-      확인필요:(o.확인필요||[]).concat(fbWrongNote(o.이름)||[]) })) };
+      비오는날_메모:o.비오는날_메모||'', 추천계절:o.추천계절||'',
+      확인필요:(o.확인필요||[]).concat(fbWrongNote(o.이름)||[]),
+      근처_장소:nearPlaces(o.이름).map(p=>({ 이름:p.name, 종류:p.kind })) })) };
   const fb = fbForAi(); if(fb) req.여행자_의견 = fb;   // 좋아요·싫어요 요약 (system-prompt.md 규칙 12)
   return req;
 }
-/* 받을 답의 형식: { 추천:[{이름, 이유, 코스} x3] } — 맞지 않으면 버리고 규칙 추천으로 대신해요 */
+/* 오름과 같은 지역의 '비 오는 날 갈 곳' (코스의 '근처 들를 곳' 후보, system-prompt.md 답의 형식) */
+const nearPlaces = name => ITEMS.filter(x=>x.group==='rain' && regionOf(x.name)===regionOf(name)).slice(0,3);
+/* 받을 답의 형식: { 추천:[{이름, 제목, 이유, 꿀팁, 코스} x3], 안내 } — 맞지 않으면 버리고 규칙 추천으로 대신해요.
+   제목·꿀팁은 없어도 받아 줘요(예전 형식 답도 화면이 비지 않게) */
 function parseAiAnswer(raw){
   let v = raw;
   if(v && typeof v==='object' && typeof v.text==='string') v = v.text;       // { text:"..." } 모양도 받아 줘
@@ -678,7 +685,8 @@ function parseAiAnswer(raw){
     if(!o) throw new Error('목록에 없는 오름: '+x.이름);
     if(seen.has(o.이름)) throw new Error('같은 오름이 겹쳐: '+x.이름); seen.add(o.이름);
     if(typeof x.이유!=='string' || !x.이유.trim() || typeof x.코스!=='string' || !x.코스.trim()) throw new Error('이유·코스가 비어 있어');
-    return { o, why:x.이유.trim(), course:x.코스.trim() };
+    const s = v => typeof v==='string' ? v.trim() : '';
+    return { o, title:s(x.제목), why:x.이유.trim(), tip:s(x.꿀팁), course:x.코스.trim() };
   });
 }
 async function askAi(a){ return swapDisliked(await askAiRaw(a), a); }   // 앱이 마지막으로 한 번 더: 👎 한 곳은 빼기
@@ -686,7 +694,14 @@ async function askAiRaw(a){
   const c = aiConf();
   if(c.mode==='mock'){   // 연습용: 외부 전송 없음. 규칙 추천을 AI 답 형식으로 포장
     const rec = recommendOreums(a);
-    return parseAiAnswer({ 추천: rec.map(r=>({ 이름:r.o.이름, 이유:'(연습용) '+(r.why[0]||'숙소에서 가까워'), 코스:'(연습용) '+(r.o.한줄소개||'')+' 걷는 시간은 왕복 '+r.o.왕복_분+'분 안팎이야.' })) });
+    const dong = o => (String(o.위치||'').match(/[^\s()]+(?:읍|면|동|리)(?=[\s)]|$)/g)||[]).pop() || o.이름+' 입구';
+    const ro = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 && c%28!==8 ? '으로' : '로'; };
+    return parseAiAnswer({ 추천: rec.map(r=>{ const o=r.o, near=nearPlaces(o.이름)[0];
+      return { 이름:o.이름,
+        제목:'(연습용) '+((o.분위기||[])[0]||'오름')+' 보러 가는 길',
+        이유:(r.why[0]||'숙소에서 가까워')+'. '+(r.why[1]||'비 그친 뒤 걷기 좋아')+'!',
+        꿀팁:o.비오는날_메모||'비 온 뒤 흙길은 미끄러울 수 있어',
+        코스:`숙소에서 ${o.지역}쪽 ${dong(o)}${ro(dong(o))} 출발 → ${o.이름} 왕복 대략 ${o.왕복_분}분 → ${near?'근처 '+near.name+' 들르기':'근처 들를 곳은 앱 지도에서 골라 봐'}` }; }) });
   }
   const sys = await fetch(c.systemPromptUrl).then(r=>{ if(!r.ok) throw new Error('고정 지시 파일을 못 읽었어'); return r.text(); });
   const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), c.timeoutMs||15000);
@@ -698,12 +713,14 @@ async function askAiRaw(a){
     return parseAiAnswer(ct.includes('json') ? await res.json() : await res.text());
   } finally { clearTimeout(timer); }
 }
-function recCard(i, o, meta, why, course){
+function recCard(i, o, meta, why, course, title, tip){
   return `<div class="card rec">
       ${photoBox(PHOTOS[o.이름], '⛰️', o.이름)}
       <h3>${i+1}. ${esc(o.이름)}</h3>
+      ${title?`<p class="ttl">${esc(title)}</p>`:''}
       <p>${esc(meta)}</p>
       <p class="why">💬 ${esc(why)}</p>
+      ${tip?`<p class="tip">🍯 꿀팁 · ${esc(tip)}</p>`:''}
       ${course?`<p class="course">🧭 ${esc(course)}</p>`:''}
       <p class="one">${esc(o.한줄소개||'')}</p>
       ${fbWrongNote(o.이름)?`<p class="tiny">⚠️ 확인 필요: ${esc(fbWrongNote(o.이름))}</p>`:''}
@@ -726,7 +743,7 @@ function resultView(el){
   const ruleRec = REC_STATE.names.map(n=>scoreOreum(OREUMS.find(q=>q.이름===n), a));
   const fbTxt = r => r.fb ? ` · 의견 ${r.fb>0?'+':''}${r.fb}` : '';
   const cards = useAi
-    ? AI_STATE.items.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분`, r.why, r.course))
+    ? AI_STATE.items.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분`, r.why, r.course, r.title, r.tip))
     : ruleRec.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분 · 맞춤 점수 ${r.pts}점${fbTxt(r)}`,
         r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어', ''));
   const fc = fbConf(), mv = Object.values(myVotes()), nDown = mv.filter(x=>x.v==='down').length;
