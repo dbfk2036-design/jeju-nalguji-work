@@ -154,6 +154,7 @@
   .topt{display:flex;align-items:center;gap:12px;border:3px solid var(--ink);border-radius:18px;background:#fff;min-height:56px;padding:8px 16px;font:700 16px/1.3 inherit;color:var(--ink);text-align:left}.topt i{font-style:normal;font-size:26px}
   .topt.on{background:var(--mint);box-shadow:0 3px 0 var(--ink)}
   .tfoot{display:flex;gap:10px;align-items:center}.tfoot .btn.main{flex:1}.btn:disabled{opacity:.45;box-shadow:none}
+  .card.rec .why{color:var(--d);font-weight:600}
   .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
   .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
   .pin.dashp{border-style:dashed;border-color:#8c969a;box-shadow:none;background:#fff;color:#5b676b}
@@ -212,6 +213,7 @@
   <div class="screen" id="s-done"></div>
   <div class="screen" id="s-settings"></div>
   <div class="screen" id="s-taste"></div>
+  <div class="screen" id="s-result"></div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -321,7 +323,7 @@ function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name;
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView };
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -357,7 +359,7 @@ const TASTE_Q = [
   { k:'who',  q:'누구와 가나요?', say:'누구랑 가는지 알려 줘!', opts:[['👶','아이와 가족'],['💑','연인·부부'],['🧑‍🤝‍🧑','친구'],['🚶','혼자']] },
   { k:'walk', q:'오늘 컨디션은 어때요?', say:'오늘 몸은 어때?', opts:[['😴','좀 피곤해요'],['🙂','보통이에요'],['💪','가뿐해요']] },
   { k:'time', q:'시간은 얼마나 있나요?', say:'오늘 시간은 얼마나 돼?', opts:[['⏱️','2~3시간'],['🌤️','반나절'],['🗓️','하루 종일']] },
-  { k:'view', q:'어떤 풍경을 보고 싶나요?', say:'보고 싶은 풍경을 골라 봐!', opts:[['🕳️','동굴'],['🌳','숲'],['💦','폭포·계곡'],['⛰️','오름 (비 그친 뒤)']] }
+  { k:'view', q:'어떤 풍경을 보고 싶나요?', say:'보고 싶은 풍경을 골라 봐!', opts:[['🌊','바다 전망'],['🌾','억새'],['🌲','숲길'],['🌇','노을·일출']] }
 ];
 const taste = { step:0, ans:{} };
 function tasteView(el){
@@ -378,13 +380,63 @@ function tasteView(el){
   $('#tnext',el).onclick=()=>{
     if(!taste.ans[Q.k]) return;
     if(!last){ taste.step++; tasteView(el); return; }
-    const a=taste.ans;                       // 지도 필터에 반영되는 건 '누구와'와 '풍경'뿐 (나머지는 시연용으로 저장만)
-    state.kids = a.who==='아이와 가족';
-    state.filters = new Set(a.view==='동굴'?['동굴']:a.view==='숲'?['숲']:a.view==='폭포·계곡'?['폭포','계곡']:[]);
-    state.after = a.view.startsWith('오름');
-    toast('골라 줘서 고마워! 누구와·풍경만 지도에 반영했어 (시연용)');
-    go('map');
+    go('result');
   };
+}
+
+/* ───── 규칙 추천: 취향 답 → oreums.json에서 3곳 (점수표는 docs/추천규칙.md) ───── */
+let OREUMS = [];
+const WHO_TAG = { '아이와 가족':'가족', '연인·부부':'커플', '친구':'친구', '혼자':'혼자' };
+const WHO_SAY = { '아이와 가족':'아이와 가족이', '연인·부부':'둘이서', '친구':'친구랑', '혼자':'혼자서' };
+const COND_SCORE = { '좀 피곤해요':{쉬움:3,보통:0,어려움:0}, '보통이에요':{쉬움:2,보통:3,어려움:0}, '가뿐해요':{쉬움:1,보통:2,어려움:3} };
+const COND_SAY = { '좀 피곤해요':'피곤한 날에도 오르기 쉬워', '보통이에요':'무리 없는 난이도야', '가뿐해요':'가뿐한 날 도전하기 좋아' };
+const TIME_MAX = { '2~3시간':60, '반나절':120, '하루 종일':9999 };
+const TIME_SAY = { '2~3시간':'2~3시간 안에 다녀올 수 있어', '반나절':'반나절이면 충분해', '하루 종일':'하루 여유가 있으니 천천히 걸어도 돼' };
+const VIEW_TEST = {
+  '바다 전망': t => /바다|우도|해안|섬/.test(t),
+  '억새':      t => /억새/.test(t),
+  '숲길':      t => /숲|삼나무|그늘/.test(t),
+  '노을·일출': t => /노을|일몰|낙조|일출/.test(t.replace('성산일출봉','').replace('일출봉',''))
+};
+function scoreOreum(o, a){
+  let pts = 0; const why = [];
+  if((o.어울리는_동행||[]).includes(WHO_TAG[a.who])){ pts += 3; why.push(WHO_SAY[a.who]+' 가기 좋아'); }
+  const tags = (o.분위기||[]), vt = VIEW_TEST[a.view];
+  const hit = vt && tags.find(vt);
+  if(hit){ pts += 3; why.push(`${hit} 풍경이 좋아`); }
+  const c = (COND_SCORE[a.walk]||{})[o.난이도] || 0;
+  if(c){ pts += c; if(c>=2) why.push(COND_SAY[a.walk]); }
+  if(hi(o.왕복_분) <= TIME_MAX[a.time]){ pts += 2; why.push(TIME_SAY[a.time]); }
+  return { o, pts, why };
+}
+function recommendOreums(a){
+  return OREUMS.map(o=>scoreOreum(o,a))
+    .sort((x,y)=> (y.pts-x.pts) || ((OREUM_HOME[x.o.이름]||60)-(OREUM_HOME[y.o.이름]||60)))
+    .slice(0,3);
+}
+function resultView(el){
+  const a = taste.ans;
+  if(!a.who || !a.walk || !a.time || !a.view){
+    el.innerHTML = `${bar('추천 결과','home')}<div class="body">${say('먼저 취향을 알려 줘!')}<button class="btn main" data-go="taste" style="margin-top:14px" id="tgo">취향 알려 주기</button></div>`;
+    $('#tgo',el).onclick=()=>{ taste.step=0; };
+    return;
+  }
+  const rec = recommendOreums(a);
+  el.innerHTML = `${bar('추천 3곳','taste')}
+  <div class="body">
+    ${say('이 3곳이 잘 맞을 것 같아!', '비가 그친 뒤에 가는 오름이야', 'sun')}
+    <p class="hint">고른 답: ${esc(a.who)} · ${esc(a.walk)} · ${esc(a.time)} · ${esc(a.view)}</p>
+    ${rec.map((r,i)=>`<div class="card rec">
+      <h3>${i+1}. ${esc(r.o.이름)}</h3>
+      <p>${esc(r.o.지역)}쪽 · 난이도 ${esc(r.o.난이도)} · 왕복 ${esc(r.o.왕복_분)}분 · 맞춤 점수 ${r.pts}점</p>
+      <p class="why">💬 ${esc(r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어')}</p>
+      <p class="one">${esc(r.o.한줄소개||'')}</p>
+      <button class="btn sm mint" data-go="place" data-arg="${esc(r.o.이름)}" style="margin-top:8px">자세히 보기</button>
+    </div>`).join('')}
+    <p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)</p>
+  </div>
+  <div class="foot tfoot"><button class="btn sm ghost" id="tagain">다시 고르기</button><button class="btn main" data-go="home">홈으로</button></div>`;
+  $('#tagain',el).onclick=()=>{ taste.step=0; go('taste'); };
 }
 
 /* ───── ① 홈 ───── */
@@ -415,6 +467,7 @@ function buildItems(P, O){
   const rain = (P.장소||[]).map(p => ({ name:p.이름, kind:p.종류, loc:p.위치, point:p.비오는날_포인트, info:p.정보||[], warn:p.주의||[], mins:p.머무는_분||60, order:p.순서||99, group:'rain',
     addr:p.주소||'', park:p.주차||'', how:p.가는방법||[], q:p.지도검색어||p.이름,
     home:p.애월에서_분||60, kid:p.아이_등급||'', kidText:p.아이와||'' }));
+  OREUMS = O.오름||[];
   const after = (O.오름||[]).map(o => ({ name:o.이름, kind:'오름', loc:o.위치,
     point:(o.한줄소개 ? o.한줄소개 + ' ' : '') + (o.비오는날_가능==='조건부' ? '비 그친 뒤에 걸어.' : '비 오는 날은 오르지 말고 길이 마른 뒤에 걸어.'),
     info:[(o.해발고도_m!=null ? `해발 ${o.해발고도_m}m` + (o.주변지면_기준높이_m?` (주변 땅에서 약 ${o.주변지면_기준높이_m}m 높이)`:'') : (o.주변지면_기준높이_m ? `높이 약 ${o.주변지면_기준높이_m}m (해발은 자료 확인 전)` : '해발 자료 확인 전')),
@@ -528,7 +581,7 @@ function place(el, name){
   const o = findItem(name);
   if(!o){ el.innerHTML = lostHtml('그 장소는 못 찾았어','이름이 바뀌었거나 없는 곳이야. 지도에서 다시 골라 볼래?','지도로 가기','map'); return; }
   const inPlan = state.plan.includes(o.name);
-  el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name), prevRoute==='plan' ? 'plan' : 'map')}
+  el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name), prevRoute==='plan' ? 'plan' : prevRoute==='result' ? 'result' : 'map')}
   <div class="body">
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', firstSent(o.point), o.group==='after'?'sun':'happy')}
