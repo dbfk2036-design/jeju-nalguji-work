@@ -1,1 +1,16 @@
 chrome-extension/releases/
+
+# 비밀 값(API 키·토큰·인증서)이 들어갈 수 있는 파일은 올라가지 않게 막아요.
+# app/config.js는 앱이 불러오는 공개 설정이라 올라가요. 그래서 키는 절대 넣지 않아요 (서버 주소만).
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+*secret*.json
+*credential*.json
+service-account*.json
+*.local.js
+*.local.json
