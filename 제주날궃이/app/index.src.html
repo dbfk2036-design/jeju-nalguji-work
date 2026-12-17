@@ -192,6 +192,37 @@
   .linkbtn{background:none;border:0;padding:8px 4px;font:inherit;font-size:13px;color:var(--apricot-d);text-decoration:underline;cursor:pointer;min-height:44px}
   .stop .nm .nmbtn{display:block;background:none;border:0;padding:0;margin:0;font:inherit;font-size:15px;font-weight:800;text-align:left;color:var(--ink);min-height:44px;margin-top:-8px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
   .before{padding:8px 12px}
+  /* 수익: 여행 패스 · 하단 제휴 칸 (docs/수익모델.md) */
+  .adslot{margin:20px 0 4px;border:2.5px dashed #8c969a;border-radius:16px;background:#FBF8F1;padding:10px 12px}
+  .adlabel{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+  .adlabel span:first-child{font-weight:800;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:0 9px;background:#fff}
+  .adrow{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+  .adrow i{font-style:normal;font-size:28px;line-height:1.1}
+  .adrow b{font-size:15px}.adrow p{margin:2px 0 0;font-size:13.5px;color:var(--soft)}
+  .adcoupon summary{min-height:44px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;cursor:pointer;font-weight:700;font-size:14px;list-style:none}
+  .adcoupon summary::-webkit-details-marker{display:none}
+  .adcoupon em{font-style:normal;color:var(--lav-d)}
+  .adcoupon p{margin:4px 0;font-size:14px}
+  .adcoupon code{font-weight:800;font-size:15px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:1px 6px}
+  .adcoupon small{display:block;color:var(--soft);font-size:13px}
+  .cmp{width:100%;border-collapse:separate;border-spacing:0;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff;font-size:14px;margin:4px 0 14px}
+  .cmp th,.cmp td{padding:8px 6px;border-bottom:2px solid #EEE7D8;text-align:center;vertical-align:middle}
+  .cmp tr:last-child td{border-bottom:0}
+  .cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:10px}
+  .cmp th{background:var(--apricot);font-size:13.5px}
+  .cmp.pass th:nth-child(3){background:var(--lav)}
+  .cmp.pass td:nth-child(3){background:#F4F1FF;font-weight:700}
+  .cmp.stats{font-size:13.5px}.cmp.stats td:first-child{font-size:13px}
+  .planopt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:10px 14px;margin-bottom:10px;min-height:60px;font:inherit;color:var(--ink)}
+  .planopt b{font-size:16px;flex:1}.planopt strong{font-size:18px}.planopt strong small{font-size:13px;font-weight:500;color:var(--soft);margin-left:3px}
+  .planopt span{width:100%;order:3;font-size:13.5px;color:var(--soft)}
+  .planopt.on{background:var(--mint);box-shadow:0 3px 0 var(--ink)}
+  .planopt .best{font-size:13px;font-weight:800;border:2px solid var(--ink);border-radius:999px;padding:0 8px;background:var(--apricot)}
+  .trust{margin:6px 0 10px;padding-left:20px;font-size:14px}.trust li{margin-bottom:4px}.trust small{color:var(--soft)}
+  .aibox.lockai{background:var(--pink);border-style:solid}
+  .lock.passlock{background:var(--lav)}.lock.passlock .btn{margin-top:8px}
+  .lock.passon .mlinks .btn{width:auto}
+  .pin.passpin{grid-column:1/-1;background:#fff;border-style:dashed}
 </style>
 </head>
 <body>
@@ -201,8 +232,9 @@
   <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이야. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져.</p>
   <p class="demo">시연용이야. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(비 오는 날 장소 19곳)과 <b>oreums.json</b>(오름 20곳, 비 그친 뒤)이야. 숙소는 애월로 가정했고, 숙소·장소 사이 이동 시간은 어림값이야.</p>
   <p>
-    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="settings">설정</button>
+    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="settings">설정</button><button data-go="pass">여행 패스</button><button data-go="stats">제휴 지표</button>
   </p>
+  <p class="demo">수익 시안: 여행 패스(유료, 결제 없이 시연으로만 켜짐)와 장소·추천·완료 화면 맨 아래 제휴 카드 1장. 제휴 가게·가격·쿠폰은 모두 가상의 예시야. 설명은 docs/수익모델.md.</p>
 </div>
 
 <div class="phone" id="phone">
@@ -216,6 +248,8 @@
   <div class="screen" id="s-settings"></div>
   <div class="screen" id="s-taste"></div>
   <div class="screen" id="s-result"></div>
+  <div class="screen" id="s-pass"></div>
+  <div class="screen" id="s-stats"></div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -224,6 +258,7 @@
 /* ───── 데이터: oreums.json (불러오지 못하면 아래 사본을 써) ───── */
 const FALLBACK_P = /*FALLBACK_P*/null;
 const FALLBACK_O = /*FALLBACK_O*/null;
+const FALLBACK_A = /*FALLBACK_A*/null;
 let META = {};
 
 
@@ -324,9 +359,9 @@ function go(name, arg){ location.hash = '#/' + name + (arg!=null ? '/' + encodeU
 let curRoute = null, prevRoute = null;
 function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
-  prevRoute = curRoute; curRoute = name;
+  prevRoute = curRoute; curRoute = name; SEEN = new Set();
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView };
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -341,6 +376,10 @@ document.addEventListener('click', e => {
   if (g){ go(g.dataset.go, g.dataset.arg); return; }
   const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
   if (e.target.closest('[data-reload]')) location.reload();
+  const cs = e.target.closest('.adcoupon summary');   // 제휴 카드: 쿠폰 열기 = 누름 (한 화면에 1번만 셈)
+  if (cs && !cs.parentElement.open){ const id = cs.closest('[data-ad]').dataset.ad; if(!SEEN.has('c:'+id)){ SEEN.add('c:'+id); stat('click', id); } }
+  const cp = e.target.closest('[data-copy]');
+  if (cp){ const code = cp.dataset.copy; if(navigator.clipboard) navigator.clipboard.writeText(code).catch(()=>{}); stat('coupon', cp.dataset.adid); toast('쿠폰 코드 '+code+' 복사했어 (가상의 예시야)'); }
 });
 document.addEventListener('keydown', e => {   // 버튼 모양 칸(role=button)을 키보드(Enter·Space)로도 누를 수 있게
   if (e.key!=='Enter' && e.key!==' ') return;
@@ -485,13 +524,20 @@ function resultView(el){
     : recommendOreums(a).map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분 · 맞춤 점수 ${r.pts}점`,
         r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어', ''));
   const mock = aiConf().mode==='mock';
+  const member = !!passInfo(), selling = passSold(), left = Math.max(0, money().freeAiTries - aiUsed());
+  const freeNote = selling && !member ? ` · 패스 없이 ${left}번 써 볼 수 있어` : '';
+  const T = `🤖 AI 맞춤 코스${mock?' (연습용)':''}`;
+  if(aiOn() && !useAi && AI_STATE.status!=='loading' && !aiAllowed()) seenOnce('funnel:ai_lock', ()=>stat('funnel','ai_lock'));
   const box = !aiOn()
-    ? `<div class="aibox"><b>🤖 AI 추천</b><span>연결 안 함 · 지금은 규칙 추천을 보여 주고 있어</span><button class="btn sm" disabled>AI에게 물어보기</button></div>`
+    ? `<div class="aibox"><b>🤖 AI 맞춤 코스</b><span>연결 안 함 · 지금은 규칙 추천을 보여 주고 있어</span><button class="btn sm" disabled>AI에게 물어보기</button></div>`
     : AI_STATE.status==='loading'
-    ? `<div class="aibox"><b>🤖 AI 추천</b><span>추천을 고르는 중…</span></div>`
+    ? `<div class="aibox"><b>${T}</b><span>추천을 고르는 중…</span></div>`
     : useAi
-    ? `<div class="aibox ok"><b>🤖 AI 추천${mock?' (연습용)':''}</b><span>AI가 고른 3곳이야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어</span><button class="btn sm" id="aiback">규칙 추천 보기</button></div>`
-    : `<div class="aibox"><b>🤖 AI 추천${mock?' (연습용)':''}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳을 골라 줘'}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
+    ? `<div class="aibox ok"><b>${T}</b><span>AI가 고른 3곳과 걷는 순서야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어${selling&&!member?'. 무료 맛보기를 썼어, 다음부터는 여행 패스로 쓸 수 있어':''}</span><button class="btn sm" id="aiback">규칙 추천 보기</button></div>`
+    : !aiAllowed()
+    ? `<div class="aibox lockai"><b>${T} 🔒</b><span>무료 맛보기를 다 썼어. 왜 맞는지, 어떤 순서로 걸을지까지 골라 주는 건 여행 패스 기능이야. 아래 규칙 추천 3곳은 그대로 무료야</span><button class="btn sm main" data-go="pass">여행 패스 알아보기</button></div>`
+    : `<div class="aibox"><b>${T}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳과 걷는 순서를 골라 줘'+freeNote}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
+  const first = useAi ? AI_STATE.items[0].o : recommendOreums(a)[0].o;
   el.innerHTML = `${bar('추천 3곳','taste')}
   <div class="body">
     ${say('이 3곳이 잘 맞을 것 같아!', '비가 그친 뒤에 가는 오름이야', 'sun')}
@@ -500,16 +546,118 @@ function resultView(el){
     <p class="hint"><b>${useAi?'AI 추천':'규칙 추천'}</b></p>
     ${cards.join('')}
     ${useAi?'':'<p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)</p>'}
+    ${partnerSlot({ screen:'result', region:regionOf(first.이름), wet:false, kind:'오름' })}
   </div>
   <div class="foot tfoot"><button class="btn sm ghost" id="tagain">다시 고르기</button><button class="btn main" data-go="home">홈으로</button></div>`;
   $('#tagain',el).onclick=()=>{ taste.step=0; go('taste'); };
   const ask=$('#aiask',el); if(ask) ask.onclick=async()=>{
     AI_STATE.status='loading'; resultView(el);
-    try{ AI_STATE.items = await askAi(a); AI_STATE.status='ok'; }
+    try{ AI_STATE.items = await askAi(a); AI_STATE.status='ok';
+      if(passSold() && !passInfo()){ lsSet('nalguji-ai-used', aiUsed()+1); stat('funnel','ai_free'); } }
     catch(e){ AI_STATE.status='fail'; AI_STATE.msg = 'AI 답을 받지 못해서 규칙 추천을 대신 보여 줘 ('+(e.name==='AbortError'?'시간이 너무 걸렸어':e.message)+')'; }
     if(AI_STATE.key===key && curRoute==='result') resultView(el);
   };
   const back=$('#aiback',el); if(back) back.onclick=()=>{ AI_STATE.status='idle'; AI_STATE.items=null; resultView(el); };
+}
+
+/* ───── 수익: 여행 패스 + 하단 제휴 칸 (설정은 config.js의 MONEY_CONFIG, 설명은 docs/수익모델.md) ─────
+   결제는 붙어 있지 않아. 패스는 "시연으로 켜 보기"만 되고, 숫자(지표)는 이 브라우저 안에만 남아. */
+const money = () => Object.assign({ pass:'off', freeAiTries:0, partnerSlot:'off', stormNoAds:true, prices:[] }, window.MONEY_CONFIG||{});
+const lsGet = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)||'null'); return v==null ? d : v; }catch(e){ return d; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const passSold = () => money().pass==='demo';                       // 패스를 파는 설정인가
+function passInfo(){ const p = lsGet('nalguji-pass', null); return p && p.until > Date.now() ? p : null; }
+const premiumOpen = () => !passSold() || !!passInfo();              // 패스를 안 팔면 모두 무료
+const aiUsed = () => +lsGet('nalguji-ai-used', 0) || 0;
+const aiAllowed = () => premiumOpen() || aiUsed() < money().freeAiTries;
+const untilText = t => { const d = new Date(t); return `${d.getMonth()+1}월 ${d.getDate()}일 ${hhmm(d.getHours()*60+d.getMinutes())}`; };
+/* 지표: 노출(view) · 쿠폰 열기(click) · 코드 복사(coupon) · 패스 흐름(funnel) */
+const ST_KEY = 'nalguji-stats';
+let SEEN = new Set();                                                 // 한 화면 방문에 1번만 세기
+function stat(kind, id){ const s = lsGet(ST_KEY, {}); s[kind] = s[kind]||{}; s[kind][id] = (s[kind][id]||0) + 1; lsSet(ST_KEY, s); }
+function seenOnce(key, fn){ if(!SEEN.has(key)){ SEEN.add(key); fn(); } }
+/* 제휴 */
+let PARTNERS = { 제휴:[] };
+function regionOf(name){   // 오름은 oreums.json의 지역, 나머지는 약도 위치로 어림
+  const o = OREUMS.find(q=>q.이름===name); if(o && o.지역) return o.지역;
+  const p = POS[name]; if(!p) return '중산간';
+  const [x,y] = p; return y<=62 ? '북' : y>=150 ? '남' : x<=120 ? '서' : x>=250 ? '동' : '중산간';
+}
+const whoTag = () => taste.ans.who ? WHO_TAG[taste.ans.who] : ({ kids:'가족', couple:'커플', solo:'혼자', parents:'가족' })[state.settings.who];
+function pickPartner(ctx){   // ctx: { screen, region, wet, kind }
+  const m = money(); if(m.partnerSlot!=='on') return null;
+  if(m.stormNoAds && WX.code>=95) return null;                       // 천둥·번개 날엔 끔
+  const sit = ctx.wet ? '비' : '그친뒤', who = whoTag(), views = (lsGet(ST_KEY,{}).view)||{};
+  const cand = (PARTNERS.제휴||[]).filter(p => (p.화면||[]).includes(ctx.screen) && (p.상황||[]).includes(sit)
+    && (p.지역||[]).includes(ctx.region) && (!p.종류 || p.종류.includes(ctx.kind)) && (!p.동행 || p.동행.includes(who)));
+  cand.sort((a,b) => (views[a.id]||0) - (views[b.id]||0));            // 조건이 같으면 덜 보여 준 곳부터
+  return cand[0] || null;
+}
+function partnerSlot(ctx){
+  const p = pickPartner(ctx); if(!p) return '';
+  seenOnce('v:'+p.id, ()=>stat('view', p.id));
+  const mem = !!passInfo();
+  return `<section class="adslot" data-ad="${esc(p.id)}" aria-label="제휴 광고">
+    <div class="adlabel"><span>제휴 · 광고</span><span>가상의 예시</span></div>
+    <div class="adrow"><i>${p.아이콘||'🎟️'}</i><div><b>${esc(p.이름)}</b><p>${esc(p.한줄)}</p></div></div>
+    <details class="adcoupon"><summary>🎟️ ${esc(p.혜택)}${mem&&p.패스혜택?` <em>${esc(p.패스혜택)}</em>`:''} · 쿠폰 보기 ▾</summary>
+      <p>쿠폰 코드 <code>${esc(p.쿠폰)}</code> <small>가게에서 보여 주면 되는 방식이야. 가상의 예시라 실제로는 쓸 수 없어</small></p>
+      ${!mem && passSold() && p.패스혜택 ? `<p class="tiny" style="margin:0 0 6px">여행 패스가 있으면 ${esc(p.패스혜택)}</p>`:''}
+      <button class="btn sm" data-copy="${esc(p.쿠폰)}" data-adid="${esc(p.id)}">코드 복사</button></details>
+  </section>`;
+}
+/* 여행 패스 화면 */
+let passPick = null;
+function passView(el){
+  const m = money(), p = passInfo(), back = ['result','done','settings'].includes(prevRoute) ? prevRoute : 'home';
+  if(!passSold()){ el.innerHTML = `${bar('여행 패스', back)}<div class="body">${say('지금은 모든 기능이 무료야!','config.js에서 패스를 끈 상태야')}</div>`; return; }
+  seenOnce('funnel:pass_view', ()=>stat('funnel','pass_view'));
+  if(!passPick) passPick = (m.prices.find(x=>x.best) || m.prices[0] || {}).id;
+  const rows = [['비 오는 날 지도 · 장소 상세','✅','✅'], ['취향 질문 → 추천 3곳','✅','✅'], ['일정 다시 짜기 · 길찾기','✅','✅'],
+    ['🤖 AI 맞춤 코스<br><small>왜 맞는지 + 걷는 순서</small>', `첫 ${m.freeAiTries}번`, '무제한'],
+    ['☀️ 비 그치면 알림 → 오름으로', '—', '✅'], ['📴 일정 폰에 저장<br><small>데이터 없어도 보기</small>', '—', '✅'], ['🎟️ 제휴 쿠폰', '기본', '기본 + 더']];
+  const pick = m.prices.find(x=>x.id===passPick);
+  el.innerHTML = `${bar('여행 패스', back)}
+  <div class="body">
+    ${p ? say('패스 쓰는 중이야. 비 와도 끄떡없어!', `${esc(p.name)} · ${untilText(p.until)}까지`, 'happy')
+        : say('비 때문에 꼬인 하루, 끝까지 챙길게', '구독 아니야. 여행 동안만 한 번 내면 끝')}
+    <table class="cmp pass"><thead><tr><th>할 수 있는 것</th><th>무료</th><th>패스</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+    ${p ? '' : m.prices.map(x=>`<button class="planopt${x.id===passPick?' on':''}" data-pick="${esc(x.id)}" aria-pressed="${x.id===passPick}">
+        <b>${esc(x.name)} ${x.best?'<span class="best">추천</span>':''}</b><strong>${esc(x.price)}<small>(예시)</small></strong><span>${esc(x.note||'')}</span></button>`).join('')}
+    <ul class="trust"><li>자동 결제 없음 · 여행이 끝나면 끝</li><li>무료 기능은 줄이지 않아</li><li>여행 중 비가 한 번도 안 오면 환불 <small>(예시 정책)</small></li></ul>
+    <p class="tiny">시연용 화면이야. 가격은 예시이고 실제 결제는 붙어 있지 않아. 아래 버튼은 이 기기에서만 패스를 켜.</p>
+  </div>
+  <div class="foot">${p ? `<button class="btn" id="passoff">패스 끄기 (시연)</button>`
+    : `<button class="btn main" id="passon" ${pick?'':'disabled'}>${pick?`${esc(pick.name)} 시연으로 켜 보기`:'상품을 골라 줘'}</button><p class="tiny" style="text-align:center;margin:6px 0 0">실제 결제 없음</p>`}</div>`;
+  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ passPick=b.dataset.pick; passView(el); });
+  const on=$('#passon',el); if(on) on.onclick=()=>{ if(!pick) return;
+    lsSet('nalguji-pass', { id:pick.id, name:pick.name, until: Date.now() + pick.days*864e5 }); stat('funnel','pass_on');
+    toast('(시연) 패스를 켰어! 결제는 하지 않았어'); back==='home' ? passView(el) : go(back); };
+  const off=$('#passoff',el); if(off) off.onclick=()=>{ localStorage.removeItem('nalguji-pass'); toast('(시연) 패스를 껐어'); passView(el); };
+}
+/* 제휴 지표 화면 (운영자용) — 제휴사에 보여 줄 숫자 */
+function statsView(el){
+  const s = lsGet(ST_KEY, {}), v = s.view||{}, c = s.click||{}, cp = s.coupon||{}, f = s.funnel||{};
+  const rows = (PARTNERS.제휴||[]).map(p=>{ const a=v[p.id]||0, b=c[p.id]||0, d=cp[p.id]||0;
+    return `<tr><td>${p.아이콘||''} ${esc(String(p.이름).replace('(예시) ',''))}</td><td>${a}</td><td>${b}</td><td>${a?Math.round(b/a*100)+'%':'—'}</td><td>${d}</td></tr>`; }).join('');
+  const mm = money();
+  el.innerHTML = `${bar('제휴 지표 (운영자용)','settings')}
+  <div class="body">
+    ${say('제휴 가게에 보여 줄 숫자야', '이 기기에서 센 시연용 숫자야', 'calm', true)}
+    <table class="cmp stats"><thead><tr><th>제휴 (예시)</th><th>노출</th><th>쿠폰<br>열기</th><th>비율</th><th>코드<br>복사</th></tr></thead><tbody>${rows}</tbody></table>
+    <b style="font-size:15px">여행 패스 흐름</b>
+    <div class="sum">
+      <div><b>AI 무료 사용</b><span>${f.ai_free||0}번</span></div>
+      <div><b>AI 잠금 봄</b><span>${f.ai_lock||0}번</span></div>
+      <div><b>패스 화면</b><span>${f.pass_view||0}번 열림</span></div>
+      <div><b>시연 켜기</b><span>${f.pass_on||0}번 ${f.pass_view?`(${Math.round((f.pass_on||0)/f.pass_view*100)}%)`:''}</span></div>
+    </div>
+    <p class="tiny">지금 설정: 패스 ${mm.pass==='demo'?'시연':'끔'} · 제휴 칸 ${mm.partnerSlot==='on'?'켬':'끔'} · AI 무료 맛보기 ${mm.freeAiTries}번 (config.js)</p>
+    <p class="tiny">누가 봤는지는 세지 않고 숫자만 세. 어디로도 보내지 않고 이 브라우저에만 남아.</p>
+  </div>
+  <div class="foot"><button class="btn" id="stclear">숫자 지우기 · AI 맛보기 다시</button></div>`;
+  $('#stclear',el).onclick=()=>{ localStorage.removeItem(ST_KEY); localStorage.removeItem('nalguji-ai-used'); toast('지표를 지웠어'); statsView(el); };
 }
 
 /* ───── ① 홈 ───── */
@@ -526,6 +674,9 @@ function home(el){
       <div class="pins3">
         <div class="pin l" data-go="plan" role="button" tabindex="0"><i>🗓️</i><b>일정 바꾸기</b>다시 짜기</div>
         <div class="pin p" data-go="settings" role="button" tabindex="0"><i>🔔</i><b>비 알림</b>딱 한 번만</div>
+        ${passSold() ? (passInfo()
+          ? `<div class="pin passpin" data-go="pass" role="button" tabindex="0"><i>🎟️</i><b>여행 패스 쓰는 중</b>AI 맞춤 코스 · 비 그침 알림 켜짐</div>`
+          : `<div class="pin passpin" data-go="pass" role="button" tabindex="0"><i>🎟️</i><b>여행 패스</b>AI 맞춤 코스 · 비 그침 알림 · 오프라인 저장</div>`) : ''}
       </div>
     </div>
   </div>
@@ -675,6 +826,7 @@ function place(el, name){
       ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
       <div class="mlinks">${mapLinks(o)}</div>
       <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와</small></details>    <details class="lock fold soft"><summary>ℹ️ 자료 안내</summary><p class="tiny" style="margin:0 0 8px">${esc(META.비고)}</p></details>
+    ${partnerSlot({ screen:'place', region:regionOf(o.name), wet:o.group==='rain', kind:o.kind })}
   </div>
   <div class="foot">
     ${inPlan ? `<button class="btn mint" data-go="plan">이미 일정에 있어 · 일정 보러 가기</button>`
@@ -736,6 +888,10 @@ function done(el){
     <div class="sum">${rows.map(r=>`<div><b>${hhmm(r.start)}–${hhmm(r.end)}</b><span>${KIND_ICON[r.o.kind]||''} ${esc(r.o.name)} · 약 ${r.o.mins}분</span></div>`).join('')}</div>
     <details class="lock go fold"><summary>🗺 길 찾기 · 지도 앱</summary>${rows.map(r=>`<p style="margin:6px 0 0;font-weight:700">${esc(r.o.name)}</p><div class="mlinks sm" style="margin-top:4px">${mapLinks(r.o)}</div>`).join('')}</details>
     <details class="lock fold soft"><summary>ℹ️ 시간 안내</summary><p class="tiny" style="margin:0 0 8px">${hhmm(rows[0].start-rows[0].leg)}쯤 숙소에서 출발해. 이동·머무는 시간은 대략이고 시연용이야. 대기 시간 자료는 아직 없어. 우비 수령은 아직 준비 중이라 직접 챙겨 가자.</p></details>
+    ${!passSold() ? '' : premiumOpen()
+      ? `<div class="lock go passon"><b>🎟️ 여행 패스 기능</b><div class="mlinks"><button class="btn sm" data-toast="(시연) 일정을 폰에 저장했어. 데이터가 약해도 볼 수 있어">📴 폰에 저장</button><button class="btn sm" data-toast="(시연) 비 그치면 바로 알려 줄게. 그때 오름으로 바꿔 보자">☀️ 비 그치면 알려 줘</button></div></div>`
+      : `<div class="lock passlock"><b>🔒 동굴·숲에선 데이터가 약할 수 있어</b>일정을 폰에 저장해 두고, 비 그치면 알림 받아 오름으로 바꾸는 건 여행 패스 기능이야.<br><button class="btn sm main" data-go="pass">여행 패스 알아보기</button></div>`}
+    ${partnerSlot({ screen:'done', region:regionOf(rows[0].o.name), wet:rows.some(r=>r.o.group==='rain'), kind:null })}
   </div>
   <div class="foot"><a class="btn main" style="display:block;text-align:center;text-decoration:none" href="${LINKS.카카오}${encodeURIComponent(rows[0].o.q)}" target="_blank" rel="noopener">첫 곳(${esc(rows[0].o.name)}) 지도 열기</a><button class="btn" data-go="home">처음으로</button></div>`;
 }
@@ -754,6 +910,8 @@ function settings(el){
     <div class="chips">${who.map(([id,l])=>`<button class="chip ${s.who===id?'on':''}" data-who="${id}">${s.who===id?'✓ ':''}${l}</button>`).join('')}</div>
     <p class="tiny">${s.alarm?'':'알림을 꺼도 괜찮아. 홈 맨 위에서 오늘 비는 알려 줄게'}</p>
     <p class="tiny">동행 선택은 지금은 저장만 해. 지도 필터 반영은 준비 중이야.</p>
+    ${passSold() ? `<div class="setrow"><div>여행 패스<small>${passInfo() ? untilText(passInfo().until)+'까지 쓰는 중' : `안 씀 · AI 무료 맛보기 ${Math.max(0, money().freeAiTries-aiUsed())}번 남음`}</small></div><button class="btn sm" data-go="pass">${passInfo()?'보기':'알아보기'}</button></div>` : ''}
+    <div class="setrow"><div>제휴 지표<small>운영자용 · 이 기기 안에만 저장</small></div><button class="btn sm" data-go="stats">보기</button></div>
   </div>
   <div class="foot"><button class="btn main" id="save">저장하고 홈으로</button></div>`;
   $('#sw',el).onclick=()=>{ s.alarm=!s.alarm; settings(el); };
@@ -766,7 +924,8 @@ function settings(el){
 async function start(){
   const load = async (f, fb) => { try { const r = await fetch(f); if(!r.ok) throw 0; return await r.json(); } catch(e){ return fb; } };
   { const ld=$('#s-push'); ld.classList.add('on'); ld.innerHTML = `<div class="lockscr"><div class="empty" style="margin-top:90px">${mongi('rain')}<p><b>몽이가 짐 싸는 중…</b></p></div></div>`; }
-  const [P, O] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O)]);
+  const [P, O, A] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O), load('partners.json', FALLBACK_A)]);
+  PARTNERS = A || { 제휴:[] };
   META = { 비고: (P.비고||'') };
   buildItems(P, O);
   if(!ITEMS.length){ const ld=$('#s-push'); ld.innerHTML = lostHtml('정보를 못 불러왔어','인터넷을 확인하고 다시 불러와 볼래?','다시 불러오기','reload'); return; }
