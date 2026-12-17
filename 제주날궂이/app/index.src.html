@@ -215,6 +215,8 @@
   .swipe::-webkit-scrollbar{height:8px}
   .swipe::-webkit-scrollbar-track{background:var(--mint);border-radius:99px;margin:0 16px}
   .swipe::-webkit-scrollbar-thumb{background:var(--ink);border-radius:99px}
+  .gpsrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+  .gpsrow .tiny{margin:0;flex:1 1 140px}
   .swnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 10px;font-size:12.5px;color:var(--soft)}
   .swnav button{width:40px;height:40px;min-height:0;border:2.5px solid var(--ink);border-radius:50%;background:#fff;font-size:18px;font-weight:700;line-height:1;padding:0;color:var(--ink)}
   .swnav button:disabled{opacity:.35}
@@ -556,7 +558,7 @@ const ZH = {
   '추천 고르는 중':'正在挑选推荐', '몽이가 오늘 갈 곳을 고르는 중…':'몽이正在挑选今天要去的地方…', '마음·동행·컨디션·시간·풍경을 맞춰 보고 있어':'正在匹配心情·同行者·状态·时间·风景',
   '📋 결과 복사하기':'📋 复制结果', '🔄 다시 받기':'🔄 重新推荐', '✏️ 입력 바꾸기':'✏️ 修改口味', '결과를 복사했어. 친구에게 붙여 넣어 봐':'已复制结果，粘贴发给朋友吧', '지금 조건에 맞는 결과가 없어':'没有符合当前条件的结果', '고른 답에 맞는 곳을 목록에서 못 찾았어. 마음이나 날씨를 조금 바꿔서 다시 골라 볼까?':'清单里没有符合所选答案的地方。稍微改一下心情或天气再选选看？', '복사가 안 됐어. 글을 직접 길게 눌러 복사해 줘':'复制失败了，请长按文字手动复制',
   '느낌 그림':'氛围插画', '그림 준비 중':'插画准备中', '비 오는 동안 오를 수 있는 오름은 없어':'下雨期间没有可以爬的岳', '지금 조건에 맞는 오름을 못 찾았어':'没有找到符合当前条件的岳', '고른 답에 맞는 오름이 목록에 없어. 취향을 조금 바꿔서 다시 골라 볼까?':'清单里没有符合所选答案的岳。稍微改一下口味再选选看？', '남은 오름을 다 보여 줘서 처음 추천으로 돌아왔어':'剩下的岳都已展示完，已回到最初的推荐',
-  '옆으로 넘겨 보기':'左右滑动查看', '이전':'上一个', '다음':'下一个',
+  '옆으로 넘겨 보기':'左右滑动查看', '📍 내 위치로 가까운 곳 찾기':'📍 按我的位置找附近', '📍 위치 확인 중…':'📍 正在定位…', '📍 내 위치 기준 · 끄기':'📍 按我的位置 · 关闭', '내 위치에서 가까운 순으로 보여 줘 (대략)':'按离我近的顺序显示（大致）', '지금은 숙소(애월로 가정) 기준이야':'目前按住处（假设在涯月）计算', '내 위치에서':'从我的位置出发', '내 위치에서 가까운 순으로 바꿨어':'已改为按离我近的顺序', '숙소(애월로 가정) 기준으로 돌아왔어':'已恢复为按住处（假设在涯月）',  '이전':'上一个', '다음':'下一个',
   '지금':'现在'
 };
 const NEED_ZH = { '휴식':'休息', '재미':'乐趣', '관계':'相处', '도전':'挑战', '자기성장':'自我成长', '공유':'分享' };
@@ -565,6 +567,7 @@ const ZHRE = [
   [/^대략 (\d+(?:~\d+)?)분$/, m=>`大约${m[1]}分钟`],
   [/^약 (\d+(?:~\d+)?)분( ·)?$/, m=>`约${m[1]}分钟${m[2]||''}`],
   [/^숙소에서 약 (\d+)분$/, m=>`距住处约${m[1]}分钟`],
+  [/^내 위치에서 약 (\d+)분$/, m=>`距我约${m[1]}分钟`],
   [/^차로 약 (\d+)분 \(애월 숙소로 가정, 대략\)$/, m=>`开车约${m[1]}分钟（假设住在涯月，大致）`],
   [/^왕복 (\d+(?:~\d+)?)분$/, m=>`往返${m[1]}分钟`],
   [/^맞춤 점수 (\d+)점$/, m=>`匹配分数${m[1]}分`],
@@ -669,7 +672,7 @@ const EN = {
   '👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아':'👍👎 feedback is saved on this device only and never sent out',
   'AI가 고른 3곳과 걷는 순서야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어. 무료 맛보기를 썼어, 다음부터는 여행 패스로 쓸 수 있어':'These are the 3 places and walking order the AI picked. The app double-checked they come only from the oreum list. You used the free trial; next time use Travel Pass.',
   '규칙 추천 보기':'See rule-based picks', 'AI 추천':'AI picks', '(연습용) 바다 전망 보러 가는 길':'(Practice) Heading out for a sea view', '(연습용) 노을 보러 가는 길':'(Practice) Heading out for the sunset', '(연습용) 한라산 조망 보러 가는 길':'(Practice) Heading out for a Hallasan view',
-  '⛰️ 지금 오를 수 있는 오름':'⛰️ Oreum you can climb now', '비 오는 동안 오를 수 있는 오름은 없어':'No oreum is climbable while it rains', '🌤️ 비 그친 뒤 오름 보기':'🌤️ See oreum after the rain', '지금':'Now', '옆으로 넘겨 보기':'Swipe sideways', '이전':'Previous', '다음':'Next',
+  '⛰️ 지금 오를 수 있는 오름':'⛰️ Oreum you can climb now', '비 오는 동안 오를 수 있는 오름은 없어':'No oreum is climbable while it rains', '🌤️ 비 그친 뒤 오름 보기':'🌤️ See oreum after the rain', '지금':'Now', '옆으로 넘겨 보기':'Swipe sideways', '📍 내 위치로 가까운 곳 찾기':'📍 Find places near me', '📍 위치 확인 중…':'📍 Finding your location…', '📍 내 위치 기준 · 끄기':'📍 Using my location · Turn off', '내 위치에서 가까운 순으로 보여 줘 (대략)':'Sorted by distance from you (rough)', '지금은 숙소(애월로 가정) 기준이야':'Currently based on your stay (assumed Aewol)', '내 위치에서':'From your location', '내 위치에서 가까운 순으로 바꿨어':'Switched to nearest-to-me order', '숙소(애월로 가정) 기준으로 돌아왔어':'Back to your stay (assumed Aewol)',  '이전':'Previous', '다음':'Next',
   '추천 고르는 중':'Picking for you', '몽이가 오늘 갈 곳을 고르는 중…':'Mongi is picking where to go today…', '마음·동행·컨디션·시간·풍경을 맞춰 보고 있어':'Matching mood, companions, condition, time and view',
   '📋 결과 복사하기':'📋 Copy results', '🔄 다시 받기':'🔄 Recommend again', '✏️ 입력 바꾸기':'✏️ Change taste', '결과를 복사했어. 친구에게 붙여 넣어 봐':'Copied! Paste it to a friend', '지금 조건에 맞는 결과가 없어':'No results match right now', '고른 답에 맞는 곳을 목록에서 못 찾았어. 마음이나 날씨를 조금 바꿔서 다시 골라 볼까?':'Nothing in the list fits your answers. Want to tweak your mood or weather and try again?', '복사가 안 됐어. 글을 직접 길게 눌러 복사해 줘':'Copy failed. Please long-press the text to copy it',
   '느낌 그림':'Mood illustration', '그림 준비 중':'Illustration coming', '지금 조건에 맞는 오름을 못 찾았어':'No oreum matches right now', '고른 답에 맞는 오름이 목록에 없어. 취향을 조금 바꿔서 다시 골라 볼까?':'No oreum in the list fits your answers. Want to tweak your taste and try again?', '남은 오름을 다 보여 줘서 처음 추천으로 돌아왔어':'You’ve seen all the rest, so we’re back to the first picks',
@@ -681,6 +684,7 @@ const ENRE = [
   [/^대략 (\d+(?:~\d+)?)분$/, m=>`About ${m[1]} min`],
   [/^약 (\d+(?:~\d+)?)분( ·)?$/, m=>`About ${m[1]} min${m[2]||''}`],
   [/^숙소에서 약 (\d+)분$/, m=>`About ${m[1]} min from your stay`],
+  [/^내 위치에서 약 (\d+)분$/, m=>`About ${m[1]} min from you`],
   [/^차로 약 (\d+)분 \(애월 숙소로 가정, 대략\)$/, m=>`About ${m[1]} min by car (assuming a stay in Aewol, rough)`],
   [/^왕복 (\d+(?:~\d+)?)분$/, m=>`${m[1]} min round trip`],
   [/^맞춤 점수 (\d+)점$/, m=>`Match score ${m[1]}`],
@@ -986,7 +990,7 @@ function needScore(o, a){
 const eligibleOreums = a => RAINING(a) ? OREUMS.filter(o=>o.비오는날_가능==='가능') : OREUMS;
 function recommendOreums(a, skip){
   return eligibleOreums(a).filter(o=>!skip || !skip.has(o.이름)).map(o=>scoreOreum(o,a))
-    .sort((x,y)=> (y.pts-x.pts) || ((OREUM_HOME[x.o.이름]||60)-(OREUM_HOME[y.o.이름]||60)))
+    .sort((x,y)=> (y.pts-x.pts) || (homeOf(x.o.이름)-homeOf(y.o.이름)))
     .slice(0,3);
 }
 
@@ -1438,7 +1442,7 @@ function statsView(el){
 
 /* '비 와서 더 좋은 곳' 줄: 장소(places.json)와 실내 체험(experiences.json)을 번갈아 */
 function mixRainTiles(places, exps, expSub, expsFirst=false){
-  const P = places.map(o=>tileHtml(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, `${KIND_ICON[o.kind]||''} ${o.kind} · 숙소에서 약 ${o.home}분`, 'place', o.name, '비 오는 날 OK', true));
+  const P = places.map(o=>tileHtml(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, `${KIND_ICON[o.kind]||''} ${o.kind} · ${FROM()} 약 ${o.home}분`, 'place', o.name, '비 오는 날 OK', true));
   const X = exps.map(x=>tileHtml(x.사진, x.아이콘, x.이름, expSub(x), 'exp', x.id, '🏠 실내 · '+(x.실제장소?'실제 장소':'이런 곳 찾기'), true));
   if(expsFirst) return X.concat(P).join('');
   const out = []; for(let i=0; i<Math.max(P.length, X.length); i++){ if(P[i]) out.push(P[i]); if(X[i]) out.push(X[i]); }
@@ -1456,6 +1460,7 @@ function home(el){
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i>${n.i}</i>${n.k}</button>`).join('')}</div>
     <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="exp">실내 체험 ${EXPS.length}개 ›</button><button data-go="map">지도 ›</button></span></div>
     <p class="tiny" style="margin:-4px 0 6px">🕳️ 동굴·숲·박물관 같은 곳과 🏠 실내 체험을 섞어 놨어</p>
+    ${gpsStatusHtml()}
     <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기">
       ${mixRainTiles(recommend().filter(o=>PHOTOS[o.name]).slice(0,6), EXPS.slice(0,6), x=>`🏠 실내 체험 · 대략 ${x.대략_분}분`)}
     </div>
@@ -1517,6 +1522,53 @@ const OREUM_HOME = { '성산일출봉':80, '새별오름':25, '다랑쉬오름':
   /* 아래는 애월에서 차로 가는 시간을 어림잡은 값 (시연용) */
   '금오름':15, '어승생악':35, '아끈다랑쉬오름':60, '거문오름':50, '백약이오름':60, '서우봉':50, '지미봉':70, '군산오름':45,
   '도두봉':30, '송악산':55, '영주산':60, '비양봉':25, '사라봉':40, '큰노꼬메오름':15 };
+/* ───── 내 위치(GPS)로 가까운 곳 찾기 ─────
+   자료(JSON)에 좌표가 없어서, 아래 좌표는 장소 이름으로 어림잡은 값이야(대략 1~3km 오차, 공식 확인 전).
+   위치는 이 화면 안에서만 쓰고 저장하거나 어디로도 보내지 않아. 새로고침하면 사라져. */
+const COORD = {
+  '만장굴':[33.5284,126.7714], '비자림':[33.4905,126.8028], '천지연폭포':[33.2470,126.5547], '정방폭포':[33.2444,126.5719],
+  '엉또폭포':[33.2760,126.4330], '사려니숲길':[33.4300,126.6330], '절물자연휴양림':[33.4560,126.6250], '천제연폭포':[33.2530,126.4140],
+  '협재굴·쌍용굴 (한림공원)':[33.3940,126.2390], '한라수목원':[33.4650,126.4900], '산방굴사':[33.2400,126.3130], '소정방폭포':[33.2460,126.5800],
+  '제주곶자왈도립공원':[33.3180,126.2750], '쇠소깍':[33.2530,126.6230], '서귀포 치유의 숲':[33.3030,126.5750], '물영아리오름':[33.3920,126.6760],
+  '국립제주박물관':[33.5070,126.5630], '제주도립미술관':[33.4540,126.4620], '왈종미술관':[33.2470,126.5700],
+  '성산일출봉':[33.4580,126.9420], '새별오름':[33.3640,126.3570], '다랑쉬오름':[33.4720,126.8200], '용눈이오름':[33.4590,126.8100],
+  '따라비오름':[33.3830,126.7000], '아부오름':[33.4040,126.7960], '금오름':[33.3470,126.3010], '어승생악':[33.3900,126.4950],
+  '아끈다랑쉬오름':[33.4730,126.8240], '거문오름':[33.4360,126.7150], '백약이오름':[33.4270,126.7330], '서우봉':[33.5430,126.6370],
+  '지미봉':[33.4920,126.9210], '군산오름':[33.2650,126.3270], '도두봉':[33.5120,126.4710], '송악산':[33.2050,126.2890],
+  '영주산':[33.3870,126.7990], '비양봉':[33.4160,126.2310], '사라봉':[33.5200,126.5600], '큰노꼬메오름':[33.4070,126.3640]
+};
+const GPS = { on:false, busy:false, lat:0, lng:0 };
+const FROM = () => GPS.on ? '내 위치에서' : '숙소에서';
+function gpsMin(name){
+  const c = COORD[name]; if(!c) return null;
+  const R = 6371, rad = Math.PI/180, dLa=(c[0]-GPS.lat)*rad, dLo=(c[1]-GPS.lng)*rad;
+  const a = Math.sin(dLa/2)**2 + Math.cos(GPS.lat*rad)*Math.cos(c[0]*rad)*Math.sin(dLo/2)**2;
+  const km = 2*R*Math.asin(Math.sqrt(a)) * 1.4;           // 직선거리 × 1.4 ≈ 도로 거리
+  return Math.max(5, Math.round(km/40*60/5)*5);           // 시속 40km 가정, 5분 단위
+}
+function applyGps(){
+  ITEMS.forEach(o=>{ if(o.home0==null) o.home0 = o.home; if(o.home===999) return; const m = GPS.on ? gpsMin(o.name) : null; o.home = m!=null ? m : o.home0; });
+}
+function gpsStatusHtml(){
+  return `<div class="gpsrow"><button class="btn sm ${GPS.on?'':'ghost'}" data-gps="${GPS.on?'off':'on'}" ${GPS.busy?'disabled':''}>${GPS.busy?'📍 위치 확인 중…':GPS.on?'📍 내 위치 기준 · 끄기':'📍 내 위치로 가까운 곳 찾기'}</button><span class="tiny">${GPS.on?'내 위치에서 가까운 순으로 보여 줘 (대략)':'지금은 숙소(애월로 가정) 기준이야'}</span></div>`;
+}
+function gpsToggle(want){
+  if(want==='off'){ GPS.on=false; applyGps(); toast('숙소(애월로 가정) 기준으로 돌아왔어'); route(); return; }
+  if(!navigator.geolocation){ toast('이 기기에서는 위치를 쓸 수 없어. 숙소 기준으로 보여 줄게'); return; }
+  GPS.busy=true; route();
+  navigator.geolocation.getCurrentPosition(p=>{
+    GPS.busy=false;
+    const la=p.coords.latitude, lo=p.coords.longitude;
+    if(la<33.1||la>33.7||lo<126.1||lo>127.1){ toast('지금 제주 밖에 있는 것 같아. 숙소(애월로 가정) 기준으로 보여 줄게'); route(); return; }
+    GPS.on=true; GPS.lat=la; GPS.lng=lo; applyGps(); toast('내 위치에서 가까운 순으로 바꿨어'); route();
+  }, err=>{
+    GPS.busy=false;
+    toast(err && err.code===1 ? '위치를 허용하지 않았어. 숙소(애월로 가정) 기준으로 보여 줄게' : '위치를 찾지 못했어. 숙소(애월로 가정) 기준으로 보여 줄게');
+    route();
+  }, { enableHighAccuracy:false, timeout:8000, maximumAge:60000 });
+}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-gps]'); if(b && !b.disabled) gpsToggle(b.dataset.gps); });
+const homeOf = n => (GPS.on && gpsMin(n)) || OREUM_HOME[n] || 60;
 const byNear = (a,b) => (a.home-b.home) || (a.order-b.order);
 function recommend(){ return ITEMS.filter(o=>o.group==='rain').sort(byNear); }
 function filtered(){
@@ -1634,7 +1686,7 @@ function place(el, name){
     ${photoBox(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, 'hero')}
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', firstSent(o.point), o.group==='after'?'sun':'happy')}
-    <div class="meta" style="margin:-4px 0 10px"><span>🚗 숙소에서 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
+    <div class="meta" style="margin:-4px 0 10px"><span>🚗 ${FROM()} 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
     <div class="glance" aria-label="한눈에">
       ${o.warn[0]?`<div><i>⚠</i><span><b>먼저 확인</b>${esc(firstSent(o.warn[0]))}</span></div>`:''}
       ${(o.park&&!/^자세한/.test(o.park))?`<div><i>🅿️</i><span><b>주차</b>${esc(shortPark(o.park))}</span></div>`:''}
@@ -1645,7 +1697,7 @@ function place(el, name){
     ${o.kidText?`<details class="lock kid fold"><summary>👶 아이와 갈 때 · ${esc(o.kid)}</summary><p style="margin:0 0 6px;color:var(--ink)">${esc(o.kidText)}</p><small>자료와 일반 안내로 정리한 거야. 대기 시간 자료는 아직 없어.</small></details>`:''}
     ${o.story?`<details class="lock fold soft"><summary>📖 제주 이야기</summary><p style="color:var(--ink);font-size:14.5px;line-height:1.6;margin:0 0 8px">${esc(o.story)}</p></details>`:''}
     <details class="lock go fold"><summary>🚗 가는 방법 · 주차</summary><ul>
-      <li><b>숙소에서</b> 차로 약 ${o.home}분 (애월 숙소로 가정, 대략)</li>
+      <li><b>${FROM()}</b> 차로 약 ${o.home}분 (${GPS.on?'내 위치 기준, 대략':'애월 숙소로 가정, 대략'})</li>
       ${o.addr?`<li><b>주소</b> ${esc(o.addr)}</li>`:''}
       ${o.park?`<li><b>주차</b> ${esc(o.park)}</li>`:''}
       ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
