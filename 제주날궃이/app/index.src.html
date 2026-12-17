@@ -170,6 +170,7 @@
   .card .ph{margin:-12px -12px 10px;border:0;border-bottom:3px solid var(--ink);border-radius:15px 15px 0 0}
   .ph.hero{aspect-ratio:4/3}
   .rowh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
+  .rowh span{display:flex;gap:4px;flex:none}
   .rowh b{font-size:16.5px}.rowh button{border:0;background:none;font:700 13.5px inherit;color:var(--apricot-d);cursor:pointer;min-height:44px;padding:0 4px}
   .swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
   .swipe::-webkit-scrollbar{display:none}
@@ -847,10 +848,11 @@ function resultView(el){
   <div class="body">
     ${say(`${nd.i} 오늘은 '${nd.k}'${josa(nd.k)} 채우는 날!`, rain ? `“${nd.say}” — 지금은 비가 오니까 실내부터 골라 봤어` : `“${nd.say}” — 비 올 땐 실내 체험, 그치면 오름으로 짜 봤어`, 'happy')}
     <p class="hint">고른 답: ${[a.need,a.weather,a.who,a.walk,a.time,a.view].map(esc).join(' · ')}</p>
-    ${xs.length?`<div class="rowh"><b>☔ ${rain?'지금':'비 올 때'} · ${nd.k}에 맞는 실내 체험</b><button data-go="exp" data-arg="n:${esc(a.need)}">더 보기 ›</button></div>
+    ${rain ? `<div class="rowh"><b>☔ 지금 · 비 와서 더 좋은 곳</b><span><button data-go="exp" data-arg="n:${esc(a.need)}">실내 체험 ›</button><button data-go="map">지도 ›</button></span></div>
+    <p class="tiny" style="margin:-4px 0 6px">🏠 ${esc(nd.k)}에 맞는 실내 체험 ${xs.length}곳 먼저, 그다음 🕳️ 동굴·숲 같은 곳 ${places.length}곳</p>
+    <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험">${mixRainTiles(places, xs, x=>`남는 것: ${x.남는것}`, true)}</div>`
+    : xs.length?`<div class="rowh"><b>☔ 비 올 때 · ${nd.k}에 맞는 실내 체험</b><button data-go="exp" data-arg="n:${esc(a.need)}">더 보기 ›</button></div>
     <div class="swipe" aria-label="${esc(nd.k)}에 맞는 실내 체험">${xs.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `남는 것: ${x.남는것}`, 'exp', x.id, (x.욕구||[]).map(k=>NEED_ICON[k]+' '+k).join(' · '), true)).join('')}</div>`:''}
-    ${rain?`<div class="rowh"><b>🕳️ 지금 · 비 와서 더 좋은 곳</b><button data-go="map">지도 ›</button></div>
-    <div class="swipe" aria-label="비 와서 더 좋은 곳">${places.map(p=>tileHtml(PHOTOS[p.name], KIND_ICON[p.kind]||'📍', p.name, `${KIND_ICON[p.kind]||''} ${p.kind} · 숙소에서 약 ${p.home}분`, 'place', p.name, '비 오는 날 OK', true)).join('')}</div>`:''}
     <div class="rowh"><b>⛰️ ${rain?'지금 오를 수 있는 오름':'비 그친 뒤 · 오름 '+nOre+'곳'}</b></div>
     ${oreumPart}
     ${partnerSlot({ screen:'result', region:regionOf(first ? first.이름 : (places[0]||{}).name), wet:rain, kind:first?'오름':null })}
@@ -996,6 +998,14 @@ function statsView(el){
   $('#stclear',el).onclick=()=>{ localStorage.removeItem(ST_KEY); localStorage.removeItem('nalguji-ai-used'); toast('지표를 지웠어'); statsView(el); };
 }
 
+/* '비 와서 더 좋은 곳' 줄: 장소(places.json)와 실내 체험(experiences.json)을 번갈아 */
+function mixRainTiles(places, exps, expSub, expsFirst=false){
+  const P = places.map(o=>tileHtml(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, `${KIND_ICON[o.kind]||''} ${o.kind} · 숙소에서 약 ${o.home}분`, 'place', o.name, '비 오는 날 OK', true));
+  const X = exps.map(x=>tileHtml(x.사진, x.아이콘, x.이름, expSub(x), 'exp', x.id, '🏠 실내 · '+(x.실제장소?'실제 장소':'이런 곳 찾기'), true));
+  if(expsFirst) return X.concat(P).join('');
+  const out = []; for(let i=0; i<Math.max(P.length, X.length); i++){ if(P[i]) out.push(P[i]); if(X[i]) out.push(X[i]); }
+  return out.join('');
+}
 /* ───── ① 홈 ───── */
 function home(el){
   const rainy = !(WX.live && !(WX.code>=51 && WX.code<=99));
@@ -1006,13 +1016,10 @@ function home(el){
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i>${n.i}</i>${n.k}</button>`).join('')}</div>
-    <div class="rowh"><b>비 와서 더 좋은 곳</b><button data-go="map">지도로 다 보기 ›</button></div>
-    <div class="swipe" aria-label="비 와서 더 좋은 곳, 옆으로 넘겨 보기">
-      ${recommend().filter(o=>PHOTOS[o.name]).slice(0,6).map(o=>tileHtml(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, `${KIND_ICON[o.kind]||''} ${o.kind} · 숙소에서 약 ${o.home}분`, 'place', o.name, '비 오는 날 OK')).join('')}
-    </div>
-    <div class="rowh"><b>비 오는 날 실내 체험</b><button data-go="exp">${EXPS.length}개 다 보기 ›</button></div>
-    <div class="swipe" aria-label="비 오는 날 실내 체험, 옆으로 넘겨 보기">
-      ${EXPS.map(x=>tileHtml(x.사진, x.아이콘, x.이름, `${NEED_ICON[(x.욕구||[])[0]]||''} ${(x.욕구||[])[0]||''} · 대략 ${x.대략_분}분`, 'exp', x.id, x.실제장소?'실제 장소':'이런 곳 찾기', true)).join('')}
+    <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="exp">실내 체험 ${EXPS.length}개 ›</button><button data-go="map">지도 ›</button></span></div>
+    <p class="tiny" style="margin:-4px 0 6px">🕳️ 동굴·숲·박물관 같은 곳과 🏠 실내 체험을 섞어 놨어</p>
+    <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기">
+      ${mixRainTiles(recommend().filter(o=>PHOTOS[o.name]).slice(0,6), EXPS.slice(0,6), x=>`🏠 실내 체험 · 대략 ${x.대략_분}분`)}
     </div>
     <p class="tiny" style="margin:2px 0 14px">사진: 위키미디어 공용의 자유 이용 사진 · 작가와 저작권은 눌러서 들어가면 나와</p>
     <div class="pins">
