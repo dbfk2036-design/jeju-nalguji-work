@@ -156,6 +156,14 @@
   .tfoot{display:flex;gap:10px;align-items:center}.tfoot .btn.main{flex:1}.btn:disabled{opacity:.45;box-shadow:none}
   .card.rec .why{color:var(--d);font-weight:600}
   .card.rec .course{color:var(--ink);margin-top:6px}
+  .fb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:2px dashed #b9c2c4;font-size:13.5px}
+  .fb>span{font-weight:700;margin-right:2px}
+  .fbb{min-height:44px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:0 14px;font:700 14px/1 inherit;color:var(--ink);cursor:pointer}
+  .fbb.on[data-fbv=up]{background:var(--mint)}.fbb.on[data-fbv=down]{background:var(--pink)}
+  .fbwhy{display:flex;flex-wrap:wrap;gap:6px;width:100%}.fbwhy .chip{min-height:44px}
+  .fb .tiny{width:100%;margin:2px 0 0}
+  .fbnote{border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:8px 12px;margin:6px 0 10px;font-size:13.5px;display:grid;gap:6px}
+  .fbnote .row{display:flex;gap:8px;flex-wrap:wrap}
   .aibox{border:3px dashed var(--ink);border-radius:16px;padding:10px 12px;margin:8px 0 12px;background:var(--lav);display:grid;gap:6px;font-size:14px}.aibox.ok{border-style:solid;background:var(--mint)}.aibox .btn{justify-self:start}
   .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
   .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
@@ -450,12 +458,105 @@ function scoreOreum(o, a){
   if(c){ pts += c; if(c>=2) why.push(COND_SAY[a.walk]); }
   if(a.walk==='좀 피곤해요' && o.난이도==='어려움') pts -= 2;   // 피곤한 날 어려운 오름은 감점
   if(hi(o.왕복_분) + (o.추가_이동_분||0) <= TIME_MAX[a.time]){ pts += 2; why.push(TIME_SAY[a.time]); }
-  return { o, pts, why };
+  const f = fbAdjust(o, a);   // 여행자 의견(👍/👎)으로 더하거나 빼는 점수
+  pts += f.pts; if(f.why) why.unshift(f.why);
+  return { o, pts, why, fb:f.pts };
 }
 function recommendOreums(a){
   return OREUMS.map(o=>scoreOreum(o,a))
     .sort((x,y)=> (y.pts-x.pts) || ((OREUM_HOME[x.o.이름]||60)-(OREUM_HOME[y.o.이름]||60)))
     .slice(0,3);
+}
+
+/* ───── 여행자 의견(👍/👎)으로 추천이 저절로 바뀌게 (설정은 config.js의 FEEDBACK_CONFIG, 설명은 docs/추천규칙.md) ─────
+   local : 내 의견만 이 기기에 저장해서 내 다음 추천에 반영해요. 밖으로 보내지 않아요.
+   server: 모든 사람의 의견을 이름 없이 서버에 모아, 충분히 쌓인 것만 모두의 추천에 반영해요. */
+const fbConf = () => Object.assign({ mode:'off', endpoint:'', minVotes:3, maxShift:2 }, window.FEEDBACK_CONFIG||{});
+const FB_KEY = 'nalguji-feedback';
+const FB_WHY = { hard:'힘들어 보여', far:'너무 멀어', view:'풍경이 별로야', wrong:'정보가 틀린 것 같아' };
+const LV = { 쉬움:1, 보통:2, 어려움:3 };
+const tripMin = o => hi(o.왕복_분) + (o.추가_이동_분||0);
+let CROWD = {};          // server 모드: 모두의 의견 { 오름: { up, down, why:{hard,…}, by:{가족:{up,down}} } }
+let FB_DIRTY = false;    // 목록을 만든 뒤에 의견이 바뀌었나
+const myVotes = () => lsGet(FB_KEY, {});   // { 오름: { v:'up'|'down', why, who, t } }
+const myVote = name => myVotes()[name] || null;
+function setVote(name, v, why){
+  const all = myVotes(), old = all[name] || null;
+  if(v) all[name] = { v, why:why||null, who:WHO_TAG[taste.ans.who]||'', t:Date.now() }; else delete all[name];
+  lsSet(FB_KEY, all); FB_DIRTY = true;
+  if(fbConf().mode==='server') sendVote(name, all[name]||null, old);
+}
+/* 이 오름에 더하거나 뺄 점수 (사실은 바꾸지 않고 순서만 바꿔요) */
+function fbAdjust(o, a){
+  const c = fbConf(); if(c.mode==='off') return { pts:0, why:null };
+  let pts = 0, why = null;
+  const mine = myVotes(), me = mine[o.이름];
+  if(me && me.v==='down') pts -= 6;                                          // 내가 👎 한 곳: 다른 곳이 있으면 3위 밖으로
+  if(me && me.v==='up'){ pts += 1; why = '지난번에 👍 한 곳이야'; }
+  const downs = Object.entries(mine).filter(([n,x])=>x.v==='down' && n!==o.이름).map(([n,x])=>({ x, q:OREUMS.find(q=>q.이름===n) })).filter(d=>d.q);
+  const hard = downs.filter(d=>d.x.why==='hard').map(d=>LV[d.q.난이도]||2);
+  if(hard.length && (LV[o.난이도]||2) >= Math.min(...hard)) pts -= 2;        // "힘들어 보여" → 그만큼 어려운 곳은 덜 추천
+  const far = downs.filter(d=>d.x.why==='far').map(d=>tripMin(d.q));
+  if(far.length && tripMin(o) >= Math.min(...far)) pts -= 1;               // "너무 멀어" → 그만큼 오래 걸리는 곳은 덜 추천
+  const cr = c.mode==='server' && CROWD[o.이름];
+  if(cr){
+    const ctx = cr.by && cr.by[WHO_TAG[a.who]], n = x => (x ? (x.up||0)+(x.down||0) : 0);
+    const use = n(ctx) >= c.minVotes ? ctx : cr, k = n(use);
+    if(k >= c.minVotes){                                                     // 몇 명 의견에 흔들리지 않게: 충분히 모여야 반영, 크기도 제한
+      const s = Math.round(c.maxShift * ((use.up||0)-(use.down||0)) / k);
+      pts += s; if(s>0 && !why) why = `${use===ctx?a.who+' 여행자':'여행자'} ${use.up}명이 👍 했어`;
+    }
+  }
+  return { pts, why };
+}
+/* "정보가 틀린 것 같아"가 모인 오름 → 확인필요에 자동으로 더해요 */
+function fbWrongNote(name){
+  const c = fbConf(); if(c.mode==='off') return null;
+  const cr = c.mode==='server' && CROWD[name], w = cr && cr.why ? (cr.why.wrong||0) : 0;
+  if(w >= c.minVotes) return `여행자 ${w}명이 정보가 틀린 것 같다고 알려 줌`;
+  const me = myVote(name); return me && me.why==='wrong' ? '내가 정보가 틀린 것 같다고 표시함' : null;
+}
+/* AI에게 함께 보낼 의견 요약 (이름·기기 정보 없이 오름 이름과 이유만) */
+function fbForAi(){
+  const c = fbConf(); if(c.mode==='off') return null;
+  const mine = Object.entries(myVotes()), avoid = new Set();
+  mine.forEach(([,x])=>{ if(x.v==='down' && x.why==='hard') avoid.add('힘든 코스'); if(x.v==='down' && x.why==='far') avoid.add('오래 걸리는 곳'); });
+  const crowd = c.mode==='server' ? Object.entries(CROWD).filter(([,x])=>(x.up||0)+(x.down||0) >= c.minVotes)
+    .map(([n,x])=>({ 이름:n, 좋아요:x.up||0, 싫어요:x.down||0 })) : [];
+  const out = { 이_사람이_싫어한_오름: mine.filter(([,x])=>x.v==='down').map(([n])=>n), 이_사람이_좋아한_오름: mine.filter(([,x])=>x.v==='up').map(([n])=>n),
+    피하고_싶은_것: [...avoid], 다른_여행자_평가: crowd };
+  return (out.이_사람이_싫어한_오름.length || out.이_사람이_좋아한_오름.length || crowd.length) ? out : null;
+}
+/* AI가 내가 👎 한 곳을 골라 오면 앱이 비슷한 다른 곳으로 바꿔요 */
+function swapDisliked(items, a){
+  const mine = myVotes(), used = new Set(items.map(r=>r.o.이름));
+  const spare = OREUMS.map(o=>scoreOreum(o,a)).sort((x,y)=>y.pts-x.pts).filter(r=>!used.has(r.o.이름) && !(mine[r.o.이름] && mine[r.o.이름].v==='down'));
+  return items.map(r=>{
+    if(!(mine[r.o.이름] && mine[r.o.이름].v==='down') || !spare.length) return r;
+    const s = spare.shift();
+    return { o:s.o, why:s.why.slice(0,2).join(', ') || '숙소에서 가까워', course:'(앱이 바꿈) 전에 👎 한 곳이 나와서 점수가 높은 다른 곳으로 바꿨어. '+(s.o.한줄소개||''), swapped:true };
+  });
+}
+async function loadCrowd(){
+  const c = fbConf(); if(c.mode!=='server' || !c.endpoint) return;
+  try{ const r = await fetch(c.endpoint, { cache:'no-store' }); if(r.ok) CROWD = (await r.json()) || {}; }catch(e){}
+}
+function sendVote(name, now, old){
+  const c = fbConf(); if(!c.endpoint) return;
+  const pick = x => x ? { v:x.v, why:x.why, who:x.who } : null;
+  fetch(c.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ 오름:name, 새의견:pick(now), 지난의견:pick(old) }) })
+    .then(r=>r.ok ? r.json() : null).then(j=>{ if(j) CROWD = j; }).catch(()=>{});
+}
+function fbRow(o){
+  const c = fbConf(); if(c.mode==='off') return '';
+  const m = myVote(o.이름), up = m && m.v==='up', dn = m && m.v==='down';
+  return `<div class="fb" data-fb="${esc(o.이름)}">
+      <span>이 추천 어때?</span>
+      <button class="fbb${up?' on':''}" data-fbv="up" aria-pressed="${!!up}">👍 좋아요</button>
+      <button class="fbb${dn?' on':''}" data-fbv="down" aria-pressed="${!!dn}">👎 별로예요</button>
+      ${dn?`<div class="fbwhy" role="group" aria-label="별로인 이유">${Object.entries(FB_WHY).map(([k,t])=>`<button class="chip${m.why===k?' on':''}" data-fbw="${k}" aria-pressed="${m.why===k}">${t}</button>`).join('')}</div>`:''}
+      ${m?`<p class="tiny">${up?'고마워! 다음에도 이런 곳을 앞에 둘게':'알겠어, 다음 추천에서는 빼고 고를게'}${dn&&!m.why?' · 이유를 고르면 더 잘 맞춰 볼게':''}</p>`:''}
+    </div>`;
 }
 /* ───── AI 추천 (연결 설정은 config.js, 고정 지시는 prompts/system-prompt.md) ───── */
 const aiConf = () => window.AI_CONFIG || { mode:'off' };
@@ -463,9 +564,12 @@ const aiOn = () => { const c = aiConf(); return c.mode==='mock' || (c.mode==='pr
 const AI_STATE = { key:'', status:'idle', items:null, msg:'' };
 /* AI에게 보낼 요청: 취향 + 오름 데이터(추천에 필요한 항목만) */
 function buildAiRequest(a){
-  return { 취향:{ 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
+  const req = { 취향:{ 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
     오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
-      어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요||[] })) };
+      어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능,
+      확인필요:(o.확인필요||[]).concat(fbWrongNote(o.이름)||[]) })) };
+  const fb = fbForAi(); if(fb) req.여행자_의견 = fb;   // 좋아요·싫어요 요약 (system-prompt.md 규칙 12)
+  return req;
 }
 /* 받을 답의 형식: { 추천:[{이름, 이유, 코스} x3] } — 맞지 않으면 버리고 규칙 추천으로 대신해요 */
 function parseAiAnswer(raw){
@@ -483,7 +587,8 @@ function parseAiAnswer(raw){
     return { o, why:x.이유.trim(), course:x.코스.trim() };
   });
 }
-async function askAi(a){
+async function askAi(a){ return swapDisliked(await askAiRaw(a), a); }   // 앱이 마지막으로 한 번 더: 👎 한 곳은 빼기
+async function askAiRaw(a){
   const c = aiConf();
   if(c.mode==='mock'){   // 연습용: 외부 전송 없음. 규칙 추천을 AI 답 형식으로 포장
     const rec = recommendOreums(a);
@@ -506,9 +611,12 @@ function recCard(i, o, meta, why, course){
       <p class="why">💬 ${esc(why)}</p>
       ${course?`<p class="course">🧭 ${esc(course)}</p>`:''}
       <p class="one">${esc(o.한줄소개||'')}</p>
+      ${fbWrongNote(o.이름)?`<p class="tiny">⚠️ 확인 필요: ${esc(fbWrongNote(o.이름))}</p>`:''}
       <button class="btn sm mint" data-go="place" data-arg="${esc(o.이름)}" style="margin-top:8px">자세히 보기</button>
+      ${fbRow(o)}
     </div>`;
 }
+const REC_STATE = { key:'', names:null };   // 보고 있는 동안 목록이 갑자기 바뀌지 않게 붙잡아 둬요
 function resultView(el){
   const a = taste.ans;
   if(!a.who || !a.walk || !a.time || !a.view){
@@ -518,11 +626,19 @@ function resultView(el){
   }
   const key = JSON.stringify(a);
   if(AI_STATE.key!==key){ AI_STATE.key=key; AI_STATE.status='idle'; AI_STATE.items=null; AI_STATE.msg=''; }
+  if(REC_STATE.key!==key || !REC_STATE.names){ REC_STATE.key=key; REC_STATE.names=recommendOreums(a).map(r=>r.o.이름); FB_DIRTY=false; }
   const useAi = AI_STATE.status==='ok';
+  const ruleRec = REC_STATE.names.map(n=>scoreOreum(OREUMS.find(q=>q.이름===n), a));
+  const fbTxt = r => r.fb ? ` · 의견 ${r.fb>0?'+':''}${r.fb}` : '';
   const cards = useAi
     ? AI_STATE.items.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분`, r.why, r.course))
-    : recommendOreums(a).map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분 · 맞춤 점수 ${r.pts}점`,
+    : ruleRec.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분 · 맞춤 점수 ${r.pts}점${fbTxt(r)}`,
         r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어', ''));
+  const fc = fbConf(), mv = Object.values(myVotes()), nDown = mv.filter(x=>x.v==='down').length;
+  const fbNote = fc.mode==='off' ? '' : (FB_DIRTY
+    ? `<div class="fbnote"><b>의견 고마워!</b><span>지금 고른 의견으로 3곳을 다시 골라 볼까?</span><div class="row"><button class="btn sm main" id="fbredo">의견 반영해서 다시 고르기</button></div></div>`
+    : mv.length ? `<div class="fbnote"><span>👍👎 내 의견 ${mv.length}개를 반영했어${nDown?` (👎 ${nDown}곳은 빼고 골랐어)`:''}${fc.mode==='server'?' · 다른 여행자 의견도 함께':''}</span><div class="row"><button class="btn sm ghost" id="fbclear">내 의견 지우기</button></div></div>`
+    : fc.mode==='server' ? `<p class="hint">다른 여행자들의 👍👎도 반영해서 골랐어</p>` : '');
   const mock = aiConf().mode==='mock';
   const member = !!passInfo(), selling = passSold(), left = Math.max(0, money().freeAiTries - aiUsed());
   const freeNote = selling && !member ? ` · 패스 없이 ${left}번 써 볼 수 있어` : '';
@@ -537,15 +653,17 @@ function resultView(el){
     : !aiAllowed()
     ? `<div class="aibox lockai"><b>${T} 🔒</b><span>무료 맛보기를 다 썼어. 왜 맞는지, 어떤 순서로 걸을지까지 골라 주는 건 여행 패스 기능이야. 아래 규칙 추천 3곳은 그대로 무료야</span><button class="btn sm main" data-go="pass">여행 패스 알아보기</button></div>`
     : `<div class="aibox"><b>${T}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳과 걷는 순서를 골라 줘'+freeNote}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
-  const first = useAi ? AI_STATE.items[0].o : recommendOreums(a)[0].o;
+  const first = useAi ? AI_STATE.items[0].o : ruleRec[0].o;
   el.innerHTML = `${bar('추천 3곳','taste')}
   <div class="body">
     ${say('이 3곳이 잘 맞을 것 같아!', '비가 그친 뒤에 가는 오름이야', 'sun')}
     <p class="hint">고른 답: ${esc(a.who)} · ${esc(a.walk)} · ${esc(a.time)} · ${esc(a.view)}</p>
     ${box}
+    ${fbNote}
     <p class="hint"><b>${useAi?'AI 추천':'규칙 추천'}</b></p>
     ${cards.join('')}
-    ${useAi?'':'<p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)</p>'}
+    ${useAi?'':`<p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)${fc.mode==='off'?'':' · 👍👎 의견으로 점수가 조금씩 바뀌어'}</p>`}
+    ${fc.mode==='local'?'<p class="tiny">👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아</p>':fc.mode==='server'?'<p class="tiny">👍👎 의견은 이름 없이 오름 이름·이유·동행만 모여</p>':''}
     ${partnerSlot({ screen:'result', region:regionOf(first.이름), wet:false, kind:'오름' })}
   </div>
   <div class="foot tfoot"><button class="btn sm ghost" id="tagain">다시 고르기</button><button class="btn main" data-go="home">홈으로</button></div>`;
@@ -558,6 +676,20 @@ function resultView(el){
     if(AI_STATE.key===key && curRoute==='result') resultView(el);
   };
   const back=$('#aiback',el); if(back) back.onclick=()=>{ AI_STATE.status='idle'; AI_STATE.items=null; resultView(el); };
+  /* 👍/👎: 같은 걸 다시 누르면 취소, 👎 뒤에는 이유를 고를 수 있어 */
+  const keep = () => { const b = el.querySelector('.body'), y = b ? b.scrollTop : 0; resultView(el); const b2 = el.querySelector('.body'); if(b2) b2.scrollTop = y; };
+  el.querySelectorAll('[data-fb]').forEach(box=>{
+    const name = box.dataset.fb;
+    box.querySelectorAll('[data-fbv]').forEach(b=>b.onclick=()=>{ const m = myVote(name), v = b.dataset.fbv;
+      setVote(name, m && m.v===v ? null : v, null); stat('fb', v); keep(); });
+    box.querySelectorAll('[data-fbw]').forEach(b=>b.onclick=()=>{ const m = myVote(name), w = b.dataset.fbw;
+      setVote(name, 'down', m && m.why===w ? null : w); stat('fb', 'why_'+w); keep(); });
+  });
+  const redo=$('#fbredo',el); if(redo) redo.onclick=()=>{
+    REC_STATE.names=null;                                                       // 규칙 추천은 새 점수로 다시
+    if(AI_STATE.status==='ok') AI_STATE.items = swapDisliked(AI_STATE.items, a);  // AI 답은 다시 부르지 않고(비용 0) 👎 한 곳만 바꿔
+    FB_DIRTY=false; resultView(el); toast('의견을 반영해서 다시 골랐어'); };
+  const clr=$('#fbclear',el); if(clr) clr.onclick=()=>{ localStorage.removeItem(FB_KEY); REC_STATE.names=null; resultView(el); toast('내 의견을 지웠어'); };
 }
 
 /* ───── 수익: 여행 패스 + 하단 제휴 칸 (설정은 config.js의 MONEY_CONFIG, 설명은 docs/수익모델.md) ─────
@@ -636,6 +768,19 @@ function passView(el){
     toast('(시연) 패스를 켰어! 결제는 하지 않았어'); back==='home' ? passView(el) : go(back); };
   const off=$('#passoff',el); if(off) off.onclick=()=>{ localStorage.removeItem('nalguji-pass'); toast('(시연) 패스를 껐어'); passView(el); };
 }
+/* 추천 의견 표 (운영자용): 오름별 👍/👎과 주된 이유, 정보 확인 요청 */
+function fbStatsHtml(){
+  const c = fbConf(); if(c.mode==='off') return '';
+  let agg = {};
+  if(c.mode==='server') agg = CROWD;
+  else Object.entries(myVotes()).forEach(([n,x])=>{ agg[n] = { up:x.v==='up'?1:0, down:x.v==='down'?1:0, why: x.why ? { [x.why]:1 } : {} }; });
+  const rows = Object.entries(agg).filter(([,x])=>(x.up||0)+(x.down||0)>0).sort((p,q)=>((q[1].down||0)-(p[1].down||0))||((q[1].up||0)-(p[1].up||0)));
+  const top = w => { const e = Object.entries(w||{}).filter(([,n])=>n>0).sort((p,q)=>q[1]-p[1])[0]; return e ? `${FB_WHY[e[0]]||e[0]} ${e[1]}` : '—'; };
+  return `<b style="font-size:15px">추천 의견 (👍/👎)</b>
+    ${rows.length ? `<table class="cmp stats"><thead><tr><th>오름</th><th>👍</th><th>👎</th><th>주된 이유</th></tr></thead><tbody>${rows.map(([n,x])=>`<tr><td>${esc(n)}${fbWrongNote(n)?' ⚠️':''}</td><td>${x.up||0}</td><td>${x.down||0}</td><td>${esc(top(x.why))}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="tiny">아직 의견이 없어. 추천 결과에서 👍👎을 눌러 봐</p>'}
+    <p class="tiny">${c.mode==='server'?`모든 여행자 의견 · ${c.minVotes}개 이상 모인 오름만 추천 점수에 반영 (최대 ±${c.maxShift}점)`:'이 기기의 의견만 · 내 다음 추천에 바로 반영'} · ⚠️는 정보 확인 요청</p>`;
+}
 /* 제휴 지표 화면 (운영자용) — 제휴사에 보여 줄 숫자 */
 function statsView(el){
   const s = lsGet(ST_KEY, {}), v = s.view||{}, c = s.click||{}, cp = s.coupon||{}, f = s.funnel||{};
@@ -653,6 +798,7 @@ function statsView(el){
       <div><b>패스 화면</b><span>${f.pass_view||0}번 열림</span></div>
       <div><b>시연 켜기</b><span>${f.pass_on||0}번 ${f.pass_view?`(${Math.round((f.pass_on||0)/f.pass_view*100)}%)`:''}</span></div>
     </div>
+    ${fbStatsHtml()}
     <p class="tiny">지금 설정: 패스 ${mm.pass==='demo'?'시연':'끔'} · 제휴 칸 ${mm.partnerSlot==='on'?'켬':'끔'} · AI 무료 맛보기 ${mm.freeAiTries}번 (config.js)</p>
     <p class="tiny">누가 봤는지는 세지 않고 숫자만 세. 어디로도 보내지 않고 이 브라우저에만 남아.</p>
   </div>
@@ -930,6 +1076,7 @@ async function start(){
   buildItems(P, O);
   if(!ITEMS.length){ const ld=$('#s-push'); ld.innerHTML = lostHtml('정보를 못 불러왔어','인터넷을 확인하고 다시 불러와 볼래?','다시 불러오기','reload'); return; }
   loadWx();
+  loadCrowd();   // server 모드일 때만: 다른 여행자들의 👍👎 모음 받아 오기
   if(!location.hash) location.hash = '#/push';
   route();
 }

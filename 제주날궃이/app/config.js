@@ -16,6 +16,22 @@ window.AI_CONFIG = {
   systemPromptUrl: 'prompts/system-prompt.md'  // AI에게 매번 똑같이 보낼 고정 지시
 };
 
+/* 추천 의견(👍/👎) 설정 — 추천 카드마다 좋아요·싫어요를 받고, 그 의견으로 다음 추천을 저절로 고쳐요.
+   설명은 docs/추천규칙.md의 '여행자 의견으로 바뀌는 점수'.
+
+   mode     'off'    : 의견 버튼 없음
+            'local'  : 내 의견만 이 기기에 저장해 내 다음 추천에 반영. 밖으로 아무것도 보내지 않아요 (GitHub 웹에서 바로 됨)
+            'server' : 모든 사람의 의견을 endpoint 서버에 이름 없이 모아 모두의 추천에 반영 (서버가 따로 있어야 해요)
+   endpoint server 모드에서 의견을 보내고(POST) 모은 결과를 받아 올(GET) 주소. 예: tools/ai-test-server.ps1 의 '/feedback'
+   minVotes 한 오름에 의견이 이만큼 모이기 전에는 모두의 점수를 바꾸지 않아요 (몇 명 의견에 휘둘리지 않게)
+   maxShift 모두의 의견으로 더하거나 빼는 점수의 최대 크기 (규칙 점수 최고 11점 중) */
+window.FEEDBACK_CONFIG = {
+  mode: 'local',
+  endpoint: '',
+  minVotes: 3,
+  maxShift: 2
+};
+
 /* 수익 설정 — 여행 패스(유료)와 하단 제휴 칸. 설명은 docs/수익모델.md
    결제는 붙어 있지 않아요. 'demo'는 "시연으로 켜 보기" 버튼만 있고 돈이 오가지 않아요.
 
