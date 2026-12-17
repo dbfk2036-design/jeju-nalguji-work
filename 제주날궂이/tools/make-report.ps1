@@ -1,5 +1,5 @@
-﻿# docs/설문결과.xlsx 의 "응답" 시트 → report.html (데이터를 HTML 안에 끼워 넣음)
-# 사용 (제주날궃이 폴더에서): powershell -ExecutionPolicy Bypass -File tools\make-report.ps1
+# docs/설문결과.xlsx 의 "응답" 시트 → report.html (데이터를 HTML 안에 끼워 넣음)
+# 사용 (제주날궂이 폴더에서): powershell -ExecutionPolicy Bypass -File tools\make-report.ps1
 # 보기(선택지) 목록은 docs\응답데이터.json 의 questions 에서 가져옵니다.
 param([string]$Xlsx = "docs\설문결과.xlsx", [string]$Meta = "docs\응답데이터.json", [string]$Template = "tools\report.template.html", [string]$Out = "report.html")
 Add-Type -AssemblyName System.IO.Compression

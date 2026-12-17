@@ -1,5 +1,5 @@
-﻿# docs/응답데이터.json → 설문결과.xlsx(응답 원본 + 문항별 집계 시트) 만들기
-# 사용 (제주날궃이 폴더에서): powershell -ExecutionPolicy Bypass -File tools\make-results.ps1
+# docs/응답데이터.json → 설문결과.xlsx(응답 원본 + 문항별 집계 시트) 만들기
+# 사용 (제주날궂이 폴더에서): powershell -ExecutionPolicy Bypass -File tools\make-results.ps1
 param([string]$Data = "docs\응답데이터.json", [string]$Out = "docs\설문결과.xlsx")
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
