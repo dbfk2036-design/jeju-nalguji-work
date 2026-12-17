@@ -406,7 +406,8 @@ function scoreOreum(o, a){
   if(hit){ pts += 3; why.push(`${hit} 풍경이 좋아`); }
   const c = (COND_SCORE[a.walk]||{})[o.난이도] || 0;
   if(c){ pts += c; if(c>=2) why.push(COND_SAY[a.walk]); }
-  if(hi(o.왕복_분) <= TIME_MAX[a.time]){ pts += 2; why.push(TIME_SAY[a.time]); }
+  if(a.walk==='좀 피곤해요' && o.난이도==='어려움') pts -= 2;   // 피곤한 날 어려운 오름은 감점
+  if(hi(o.왕복_분) + (o.추가_이동_분||0) <= TIME_MAX[a.time]){ pts += 2; why.push(TIME_SAY[a.time]); }
   return { o, pts, why };
 }
 function recommendOreums(a){
