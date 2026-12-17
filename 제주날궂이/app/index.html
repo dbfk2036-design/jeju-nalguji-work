@@ -210,7 +210,14 @@
   .rowh span{display:flex;gap:4px;flex:none}
   .rowh b{font-size:16.5px}.rowh button{border:0;background:none;font:700 13.5px inherit;color:var(--apricot-d);cursor:pointer;min-height:44px;padding:0 4px}
   .swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
-  .swipe::-webkit-scrollbar{display:none}
+  .swipe{scrollbar-width:thin;scrollbar-color:var(--ink) var(--mint);cursor:grab}
+  .swipe.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+  .swipe::-webkit-scrollbar{height:8px}
+  .swipe::-webkit-scrollbar-track{background:var(--mint);border-radius:99px;margin:0 16px}
+  .swipe::-webkit-scrollbar-thumb{background:var(--ink);border-radius:99px}
+  .swnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 10px;font-size:12.5px;color:var(--soft)}
+  .swnav button{width:40px;height:40px;min-height:0;border:2.5px solid var(--ink);border-radius:50%;background:#fff;font-size:18px;font-weight:700;line-height:1;padding:0;color:var(--ink)}
+  .swnav button:disabled{opacity:.35}
   .tile{flex:none;width:68%;scroll-snap-align:start;position:relative;border:3px solid var(--ink);border-radius:18px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg,var(--mint),var(--lav));cursor:pointer;padding:0;text-align:left;color:#fff;box-shadow:0 4px 0 var(--ink)}
   .tile.sm{width:46%;aspect-ratio:3/4}
   .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -549,6 +556,7 @@ const ZH = {
   '추천 고르는 중':'正在挑选推荐', '몽이가 오늘 갈 곳을 고르는 중…':'몽이正在挑选今天要去的地方…', '마음·동행·컨디션·시간·풍경을 맞춰 보고 있어':'正在匹配心情·同行者·状态·时间·风景',
   '📋 결과 복사하기':'📋 复制结果', '🔄 다시 받기':'🔄 重新推荐', '✏️ 입력 바꾸기':'✏️ 修改口味', '결과를 복사했어. 친구에게 붙여 넣어 봐':'已复制结果，粘贴发给朋友吧', '지금 조건에 맞는 결과가 없어':'没有符合当前条件的结果', '고른 답에 맞는 곳을 목록에서 못 찾았어. 마음이나 날씨를 조금 바꿔서 다시 골라 볼까?':'清单里没有符合所选答案的地方。稍微改一下心情或天气再选选看？', '복사가 안 됐어. 글을 직접 길게 눌러 복사해 줘':'复制失败了，请长按文字手动复制',
   '느낌 그림':'氛围插画', '그림 준비 중':'插画准备中', '비 오는 동안 오를 수 있는 오름은 없어':'下雨期间没有可以爬的岳', '지금 조건에 맞는 오름을 못 찾았어':'没有找到符合当前条件的岳', '고른 답에 맞는 오름이 목록에 없어. 취향을 조금 바꿔서 다시 골라 볼까?':'清单里没有符合所选答案的岳。稍微改一下口味再选选看？', '남은 오름을 다 보여 줘서 처음 추천으로 돌아왔어':'剩下的岳都已展示完，已回到最初的推荐',
+  '옆으로 넘겨 보기':'左右滑动查看', '이전':'上一个', '다음':'下一个',
   '지금':'现在'
 };
 const NEED_ZH = { '휴식':'休息', '재미':'乐趣', '관계':'相处', '도전':'挑战', '자기성장':'自我成长', '공유':'分享' };
@@ -661,7 +669,7 @@ const EN = {
   '👍👎 의견은 이 기기에만 저장되고 밖으로 보내지 않아':'👍👎 feedback is saved on this device only and never sent out',
   'AI가 고른 3곳과 걷는 순서야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어. 무료 맛보기를 썼어, 다음부터는 여행 패스로 쓸 수 있어':'These are the 3 places and walking order the AI picked. The app double-checked they come only from the oreum list. You used the free trial; next time use Travel Pass.',
   '규칙 추천 보기':'See rule-based picks', 'AI 추천':'AI picks', '(연습용) 바다 전망 보러 가는 길':'(Practice) Heading out for a sea view', '(연습용) 노을 보러 가는 길':'(Practice) Heading out for the sunset', '(연습용) 한라산 조망 보러 가는 길':'(Practice) Heading out for a Hallasan view',
-  '⛰️ 지금 오를 수 있는 오름':'⛰️ Oreum you can climb now', '비 오는 동안 오를 수 있는 오름은 없어':'No oreum is climbable while it rains', '🌤️ 비 그친 뒤 오름 보기':'🌤️ See oreum after the rain', '지금':'Now',
+  '⛰️ 지금 오를 수 있는 오름':'⛰️ Oreum you can climb now', '비 오는 동안 오를 수 있는 오름은 없어':'No oreum is climbable while it rains', '🌤️ 비 그친 뒤 오름 보기':'🌤️ See oreum after the rain', '지금':'Now', '옆으로 넘겨 보기':'Swipe sideways', '이전':'Previous', '다음':'Next',
   '추천 고르는 중':'Picking for you', '몽이가 오늘 갈 곳을 고르는 중…':'Mongi is picking where to go today…', '마음·동행·컨디션·시간·풍경을 맞춰 보고 있어':'Matching mood, companions, condition, time and view',
   '📋 결과 복사하기':'📋 Copy results', '🔄 다시 받기':'🔄 Recommend again', '✏️ 입력 바꾸기':'✏️ Change taste', '결과를 복사했어. 친구에게 붙여 넣어 봐':'Copied! Paste it to a friend', '지금 조건에 맞는 결과가 없어':'No results match right now', '고른 답에 맞는 곳을 목록에서 못 찾았어. 마음이나 날씨를 조금 바꿔서 다시 골라 볼까?':'Nothing in the list fits your answers. Want to tweak your mood or weather and try again?', '복사가 안 됐어. 글을 직접 길게 눌러 복사해 줘':'Copy failed. Please long-press the text to copy it',
   '느낌 그림':'Mood illustration', '그림 준비 중':'Illustration coming', '지금 조건에 맞는 오름을 못 찾았어':'No oreum matches right now', '고른 답에 맞는 오름이 목록에 없어. 취향을 조금 바꿔서 다시 골라 볼까?':'No oreum in the list fits your answers. Want to tweak your taste and try again?', '남은 오름을 다 보여 줘서 처음 추천으로 돌아왔어':'You’ve seen all the rest, so we’re back to the first picks',
@@ -731,6 +739,32 @@ function zhApply(root){
       const v = e.getAttribute(a); if(v && /[가-힣]/.test(v)){ const x = trZh(v); if(x!==v) e.setAttribute(a, x); } }));
   } finally { zhBusy = false; }
 }
+/* 옆으로 넘겨 보는 줄(.swipe): 마우스로 끌기 + ‹ › 버튼 + 보이는 가로 막대 (화면이 잘려 보여도 넘길 수 있게) */
+let swBusy = false;
+function swEnhance(){
+  if(swBusy) return; swBusy = true;
+  try{
+    document.querySelectorAll('.swipe:not([data-sw])').forEach(sw=>{
+      if(sw.scrollWidth <= sw.clientWidth + 4) return;   // 다 보이면 필요 없음
+      sw.dataset.sw = '1';
+      const nav = document.createElement('div'); nav.className = 'swnav';
+      nav.innerHTML = '<button type="button" aria-label="이전" data-d="-1">‹</button><span>옆으로 넘겨 보기</span><button type="button" aria-label="다음" data-d="1">›</button>';
+      sw.after(nav);
+      const prev = nav.querySelector('[data-d="-1"]'), next = nav.querySelector('[data-d="1"]');
+      const upd = () => { prev.disabled = sw.scrollLeft < 4; next.disabled = sw.scrollLeft + sw.clientWidth >= sw.scrollWidth - 4; };
+      nav.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; e.stopPropagation(); sw.scrollBy({ left:(+b.dataset.d) * Math.max(160, sw.clientWidth*0.7), behavior:'smooth' }); });
+      sw.addEventListener('scroll', upd, { passive:true }); upd();
+      let x0 = 0, s0 = 0, down = false, moved = false;
+      sw.addEventListener('pointerdown', e=>{ if(e.pointerType!=='mouse') return; down = true; moved = false; x0 = e.clientX; s0 = sw.scrollLeft; });
+      window.addEventListener('pointermove', e=>{ if(!down) return; const dx = e.clientX - x0; if(Math.abs(dx) > 5){ moved = true; sw.classList.add('drag'); } if(moved) sw.scrollLeft = s0 - dx; });
+      window.addEventListener('pointerup', ()=>{ if(!down) return; down = false; sw.classList.remove('drag'); });
+      sw.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);   // 끌고 난 뒤엔 카드가 눌리지 않게
+    });
+  } finally { swBusy = false; }
+}
+new MutationObserver(()=>setTimeout(swEnhance, 60)).observe(document.documentElement, { childList:true, subtree:true });
+window.addEventListener('load', ()=>setTimeout(swEnhance, 300));
+window.addEventListener('resize', ()=>setTimeout(swEnhance, 100));
 let zhRaf = 0;
 function zhSchedule(){ if(LANG==='ko' || zhBusy || zhRaf) return; zhRaf = setTimeout(()=>{ zhRaf = 0; document.documentElement.lang = LANG==='zh' ? 'zh-CN' : 'en'; const ph=$('#phone'); if(ph) zhApply(ph); }, 30); }
 new MutationObserver(zhSchedule).observe(document.documentElement, { childList:true, subtree:true, characterData:true });
