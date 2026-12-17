@@ -6,17 +6,19 @@
 
 /* ---- 1. 색 (여기만 바꾸면 전체 색이 바뀝니다) ---- */
 :root {
-  --basalt: #1C2226;     /* 어두운 배경 */
-  --basalt2: #2A3338;    /* 어두운 카드 */
-  --mist: #EEF0EC;       /* 밝은 배경 / 어두운 면의 글자 */
-  --mist2: #E1E5E1;      /* 밝은 카드 테두리 */
-  --paper: #FBFBF8;      /* 밝은 카드 */
-  --tangerine: #E8913A;  /* 강조색 */
-  --tangerine-dark: #B8641A; /* 밝은 배경 위 강조 글자 */
-  --sea: #6FB3AA;        /* 보조색 */
-  --ink: #1C2226;        /* 밝은 면의 글자 */
-  --soft-dark: #4A555A;  /* 밝은 면의 보조 글자 */
-  --soft-light: #B9C4C6; /* 어두운 면의 보조 글자 */
+  /* 2026-12-17 새 분위기: 비 오는 밤바다(청록·남색) + 노란 우비. 변수 이름은 옛 테마 그대로 둠
+     (tangerine = 노란 강조색, basalt = 짙은 남색 바탕) */
+  --basalt: #0E2433;     /* 어두운 배경 */
+  --basalt2: #1A3A4C;    /* 어두운 카드 */
+  --mist: #EAF2F1;       /* 밝은 배경 / 어두운 면의 글자 */
+  --mist2: #D2E2E1;      /* 밝은 카드 테두리 */
+  --paper: #F8FCFB;      /* 밝은 카드 */
+  --tangerine: #FFD23F;  /* 강조색(노란 우비) */
+  --tangerine-dark: #7A5C00; /* 밝은 배경 위 강조 글자 */
+  --sea: #5FB3C0;        /* 보조색 */
+  --ink: #0E2433;        /* 밝은 면의 글자 */
+  --soft-dark: #3F5864;  /* 밝은 면의 보조 글자 */
+  --soft-light: #A9C4C8; /* 어두운 면의 보조 글자 */
   --serif: 'Gowun Batang', Georgia, serif;
   --sans: 'Noto Sans KR', Arial, sans-serif;
 }
@@ -144,19 +146,19 @@ section aside { display: none; }
 /* =========================================================
    날궂이 제주 전용 추가 스타일 (로고 타일, 굿즈 그리드 등)
    ========================================================= */
-.circle.no { border: 6px solid #59656A; }
-.circle.no p { color: #7E8A8E; font-size: 40px; }
+.circle.no { border: 6px solid #4C6772; }
+.circle.no p { color: #7C97A1; font-size: 40px; }
 .need { font-size: 26px; font-weight: 700; color: var(--tangerine-dark); margin: 20px 0 0; }
 
 /* 로고 타일 */
 .tiles { display: flex; gap: 24px; margin-top: 72px; }
 .tile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 300px; border-radius: 20px; box-sizing: border-box; padding: 24px; }
 .mark { font-family: var(--serif); font-size: 64px; font-weight: 700; margin: 0; }
-.t-rain { background: #2E4A52; color: var(--mist); }
-.t-wind { background: #D9CBA8; color: var(--ink); }
-.t-fog { background: #A9B3B4; color: var(--ink); }
-.t-snow { background: #F4F5F1; color: var(--ink); }
-.t-clear { background: #3A4448; color: var(--soft-light); }
+.t-rain { background: #1D5C69; color: var(--mist); }
+.t-wind { background: #F0DE9A; color: var(--ink); }
+.t-fog { background: #A9C4C8; color: var(--ink); }
+.t-snow { background: #F4FAFA; color: var(--ink); }
+.t-clear { background: #1A3A4C; color: var(--soft-light); }
 .m-wind { transform: skewX(-20deg); }
 .m-fog { filter: blur(4px); opacity: 0.75; }
 .m-snow { letter-spacing: 16px; font-weight: 400; }
@@ -172,7 +174,7 @@ section aside { display: none; }
 .ghead { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .gtag { font-size: 24px; font-weight: 700; padding: 6px 16px; border-radius: 24px; background: var(--sea); color: var(--ink); margin: 0; white-space: nowrap; }
 .gtag.limited { background: var(--tangerine); }
-.gtag.collab { background: #D9CBA8; }
+.gtag.collab { background: #F0DE9A; }
 
 /* 앱 화면 캡처 (휴대폰 화면 390×844 비율) */
 .phone-shot { display: block; border-radius: 28px; border: 3px solid var(--soft-light); box-sizing: border-box; }
@@ -201,6 +203,25 @@ section.light::before { color: var(--soft-dark); }
 section.light::after { color: var(--tangerine-dark); }
 section.nofoot::before, section.nofoot::after { display: none; }
 
+/* ---- 표지: 비 오는 날 노란 우비 분위기 (2026-12-17) ---- */
+section.cover {
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 85% 8%, rgba(255,210,63,.16), transparent 60%),
+    linear-gradient(160deg, #1D5C69 0%, var(--basalt) 62%);
+}
+.cover .ghost { position: absolute; right: -40px; top: -120px; margin: 0; font-family: var(--serif); font-weight: 700; font-size: 1250px; line-height: 1; color: var(--mist); opacity: .07; user-select: none; }
+.cover .rainlines { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: .5;
+  background: repeating-linear-gradient(104deg, transparent 0 118px, rgba(169,196,200,.30) 118px 120px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+.cover .umbrella { position: absolute; right: 170px; top: 150px; width: 360px; height: 180px; background: var(--tangerine); border-radius: 360px 360px 0 0; box-shadow: 0 0 0 14px rgba(255,210,63,.15); }
+.cover .umbrella::after { content: ""; position: absolute; left: 50%; top: 100%; width: 12px; height: 170px; margin-left: -6px; background: var(--tangerine); border-radius: 0 0 12px 12px; }
+.cover .eyebrow { align-self: flex-start; padding: 12px 30px; border-radius: 999px; background: var(--tangerine); color: var(--basalt); font-size: 30px; letter-spacing: .02em; font-weight: 700; }
+.cover h1 { font-size: 132px; line-height: 1.16; }
+.cover h1 em { font-style: normal; color: var(--tangerine); }
+.cover .contact b { color: var(--tangerine); }
+
 /* 프로젝트 개요: 왼쪽 사실 목록 + 오른쪽 결정 카드 */
 .ov { display: flex; gap: 64px; margin-top: 56px; }
 .facts { flex: 0 0 600px; margin: 0; display: grid; grid-template-columns: 120px 1fr; row-gap: 22px; column-gap: 24px; font-size: 26px; line-height: 1.5; }
@@ -214,5 +235,5 @@ section.nofoot::before, section.nofoot::after { display: none; }
 .contact b { color: var(--mist); }
 
 /* 동행별 추천 글: 미션 줄 */
-.card .txt.mis { color: var(--mist); background: rgba(255,170,80,.14); border: 2px dashed var(--tangerine); border-radius: 14px; padding: 10px 16px; margin-top: 14px; }
+.card .txt.mis { color: var(--mist); background: rgba(255,210,63,.14); border: 2px dashed var(--tangerine); border-radius: 14px; padding: 10px 16px; margin-top: 14px; }
 section.light .card .txt.mis { color: var(--ink); }

@@ -1,10 +1,10 @@
 /* 덱 보기 화면 (슬라이드 디자인과 무관) */
-html, body { margin: 0; background: #111518; }
+html, body { margin: 0; background: #08141D; }
 .deck { max-width: 1280px; margin: 0 auto; padding: 32px 16px 64px; }
 .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .frame > section { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.notes { color: #B9C4C6; font: 15px/1.6 'Noto Sans KR', sans-serif; margin: 0 4px 40px; }
-.notes summary { cursor: pointer; color: #E8913A; }
+.notes { color: #A9C4C8; font: 15px/1.6 'Noto Sans KR', sans-serif; margin: 0 4px 40px; }
+.notes summary { cursor: pointer; color: #FFD23F; }
 .help { color: #7E8A8E; font: 14px 'Noto Sans KR', sans-serif; text-align: center; margin: 0 0 24px; }
 /* 발표 모드 */
 body.present { overflow: hidden; background: #000; }
