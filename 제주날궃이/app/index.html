@@ -69,6 +69,12 @@
   .mapbox{border:3px solid var(--ink);border-radius:18px;overflow:hidden;margin-bottom:12px;background:var(--sea)}
   .mapbox svg{display:block;width:100%;height:auto}
   .mapnote{font-size:11.5px;color:var(--soft);margin:-6px 0 12px}
+  .maplegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink);margin:-4px 0 10px}
+  .maplegend span{display:inline-flex;align-items:center;gap:6px}
+  .lg{display:inline-block;width:11px;height:11px;border:2px solid #1C2226;box-sizing:border-box}
+  .lg.o{background:#E8913A;border-radius:50%}.lg.x{background:#9B87F5;border-radius:3px}
+  .lg.a{width:0;height:0;border:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #9AA7A3}
+  .tag.x{background:#E7E1FB}
   .stop{display:flex;gap:10px;align-items:flex-start;border:3px solid var(--ink);border-radius:16px;padding:10px;background:#fff;margin-bottom:6px}
   .stop .tm{font-weight:700;font-size:13px;min-width:78px;color:var(--apricot-d)}
   .stop .nm{flex:1}.stop .nm b{display:block;font-size:15px}.stop .nm span{font-size:12.5px;color:var(--soft)}
@@ -1061,14 +1067,18 @@ function buildItems(P, O){
   ITEMS = rain.concat(after);
 }
 const findItem = n => ITEMS.find(x => x.name === n);
-const KIND_ICON = { '박물관':'🏛️', '미술관':'🖼️', '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '계곡':'🌊', '오름':'⛰️' };
+const KIND_ICON = { '박물관':'🏛️', '미술관':'🖼️', '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '계곡':'🌊', '오름':'⛰️', '실내':'🏠' };
+/* 지도에 올리는 실내 체험: experiences.json에서 '실제 장소'이고 약도 위치(POS)가 있는 것만. '이런 곳 찾기'는 특정 가게가 아니라 빼요 */
+const mapExps = () => EXPS.filter(x=>x.실제장소 && POS[x.이름]).map(x=>({ name:x.이름, kind:'실내', loc:x.지역, point:x.한줄, group:'exp', id:x.id,
+  home:999, order:999, mins:x.대략_분, kid:(x.누구와||[]).includes('가족') ? '보통' : '', x }));
 const FILTERS = [
   { id:'동굴', label:'동굴', test:o => o.kind==='동굴' },
   { id:'숲',   label:'숲',   test:o => o.kind==='숲' },
   { id:'폭포', label:'폭포', test:o => o.kind==='폭포' },
   { id:'계곡', label:'계곡', test:o => o.kind==='계곡' },
   { id:'박물관', label:'박물관', test:o => o.kind==='박물관' },
-  { id:'미술관', label:'미술관', test:o => o.kind==='미술관' }
+  { id:'미술관', label:'미술관', test:o => o.kind==='미술관' },
+  { id:'실내', label:'실내 체험', test:o => o.group==='exp' }
 ];
 /* 숙소(애월로 가정)에서 차로 걸리는 시간 — 오름은 여기, 비 오는 날 장소는 places.json (모두 어림값) */
 const OREUM_HOME = { '성산일출봉':80, '새별오름':25, '다랑쉬오름':60, '용눈이오름':60, '따라비오름':65, '아부오름':55,
@@ -1078,7 +1088,7 @@ const OREUM_HOME = { '성산일출봉':80, '새별오름':25, '다랑쉬오름':
 const byNear = (a,b) => (a.home-b.home) || (a.order-b.order);
 function recommend(){ return ITEMS.filter(o=>o.group==='rain').sort(byNear); }
 function filtered(){
-  let list = ITEMS.filter(o => o.group==='rain' || state.after);
+  let list = ITEMS.filter(o => o.group==='rain' || state.after).concat(mapExps());
   const on = FILTERS.filter(f=>state.filters.has(f.id));
   if(on.length) list = list.filter(o => o.group==='after' || on.some(f=>f.test(o)));
   if(state.kids) list = list.filter(o => o.kid==='좋음' || o.kid==='보통');
@@ -1097,11 +1107,24 @@ const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176
               '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[226,92],
               '금오름':[86,106], '어승생악':[160,102], '아끈다랑쉬오름':[278,88], '거문오름':[250,76], '백약이오름':[282,118], '서우봉':[236,50], '지미봉':[318,84],
               '군산오름':[96,160], '도두봉':[168,40], '송악산':[70,168], '영주산':[262,130], '비양봉':[58,92], '사라봉':[196,40], '큰노꼬메오름':[130,92],
-              '물영아리오름':[264,140], '국립제주박물관':[190,46], '제주도립미술관':[172,86], '왈종미술관':[204,184] };
-function mapSvg(list, shownNames=[]){
-  const pins = list.map(o=>{
-    const [x,y] = POS[o.name] || [180,120], sel = state.sel===o.name, col = o.group==='after' ? '#9AA7A3' : (sel?'#B8641A':(shownNames.length && !shownNames.includes(o.name) ? '#F3C79C' : '#E8913A'));
+              '물영아리오름':[264,140], '국립제주박물관':[190,46], '제주도립미술관':[172,86], '왈종미술관':[204,184],
+              /* 실내 체험(실제 장소): 읍·면·동만 보고 어림잡은 자리 */
+              '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':[152,64], '제주항공우주박물관':[88,140] };
+/* 핀 색과 모양: 비 오는 날 장소 = 주황 동그라미, 실내 체험 = 보라 네모, 오름 = 회색 세모 (색을 못 봐도 모양으로 구분) */
+const PIN_COL = o => o.group==='after' ? '#9AA7A3' : o.group==='exp' ? '#9B87F5' : '#E8913A';
+function pinDot(o, x, y){
+  const c = PIN_COL(o), s = 'stroke="#1C2226" stroke-width="2"';
+  return o.group==='exp' ? `<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="2.5" fill="${c}" ${s}/>`
+    : o.group==='after' ? `<path d="M${x} ${y-7} L${x+6.5} ${y+5} L${x-6.5} ${y+5} Z" fill="${c}" ${s} stroke-linejoin="round"/>`
+    : `<circle cx="${x}" cy="${y}" r="5.5" fill="${c}" ${s}/>`;
+}
+function mapSvg(list, shownNames=[], bigNames=shownNames){
+  // 어지럽지 않게: 가까운 3곳과 고른 곳만 큰 핀, 나머지는 작은 점. 작은 점을 먼저 그려 큰 핀이 위에 오게
+  const big = o => bigNames.includes(o.name) || state.sel===o.name;
+  const pins = list.slice().sort((p,q)=>big(p)-big(q)).map(o=>{
+    const [x,y] = POS[o.name] || [180,120], sel = state.sel===o.name, col = sel && o.group==='rain' ? '#B8641A' : PIN_COL(o);
     const num = shownNames.indexOf(o.name)+1;
+    if(!big(o)) return `<g data-pin="${esc(o.name)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/>${pinDot(o,x,y)}</g>`;
     return `<g data-pin="${esc(o.name)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="cursor:pointer"><circle cx="${x}" cy="${y-4}" r="20" fill="transparent"/>
       <path d="M${x-11} ${y-4} A11 11 0 1 1 ${x+11} ${y-4} L${x} ${y+14} Z" fill="${col}" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>
       ${num?`<circle cx="${x}" cy="${y-8}" r="7" fill="#fff"/><text x="${x}" y="${y-4.2}" text-anchor="middle" font-size="10" font-weight="800" fill="#1C2226">${num}</text>`:`<circle cx="${x}" cy="${y-8}" r="4.5" fill="#fff"/>`}
@@ -1117,8 +1140,10 @@ function mapSvg(list, shownNames=[]){
 
 /* ───── ② 지도 ───── */
 function map(el){
-  const list = filtered();
-  const shown = state.showAll ? list : list.slice(0,3);
+  const list = filtered(), top = list.slice(0,3);
+  const pick = state.sel && list.find(o=>o.name===state.sel);
+  // 작은 점을 누르면 '나머지 다 보기'를 켜지 않고, 그곳 카드 하나만 맨 위에 더해요
+  const shown = state.showAll ? list : (pick && !top.includes(pick) ? [pick].concat(top) : top);
   const chips = `<button class="chip ${state.kids?'on':''}" data-kids>${state.kids?'✓ ':''}👶 아이와 함께</button>`
     + FILTERS.map(f=>`<button class="chip ${state.filters.has(f.id)?'on':''}" data-f="${f.id}">${state.filters.has(f.id)?'✓ ':''}${KIND_ICON[f.id]} ${f.label}</button>`).join('')
     + `<button class="chip ${state.after?'on':''}" data-after>${state.after?'✓ ':''}비 그친 뒤(오름)</button>`;
@@ -1127,9 +1152,10 @@ function map(el){
     ${wxStrip('',true)}
     <div class="chips fix"><button class="chip" data-reset>전체보기</button>${chips}</div>
     ${say('숙소(애월로 가정)에서 가까운 순이야. 폭우·호우특보 날엔 가기 전에 꼭 확인!', state.kids?'아이와 걷기 괜찮은 곳만 모았어. 위험한 곳은 뺐어':'비 오는 날엔 동굴·숲·폭포가 제일 좋아','sun',true)}
-    <div class="mapbox">${mapSvg(list, shown.map(o=>o.name))}</div>
-    <p class="mapnote">약도라 실제 위치와 달라. 번호는 아래 카드야.${state.after?' 회색 핀은 비 그친 뒤 가는 오름이야.':''} <button class="linkbtn" data-toast="시간은 어림값이고, 대기 시간 자료는 아직 없어">시간 안내</button></p>
-    ${shown.length ? shown.map((o,i)=>card(o,i+1)).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>조건을 풀고 다시 볼래?</p><button class="btn main" data-reset2>조건 모두 풀기</button></div>`}
+    <div class="mapbox">${mapSvg(list, shown.map(o=>o.name), top.map(o=>o.name))}</div>
+    <p class="maplegend"><span><i class="lg o"></i>비 오는 날 장소</span><span><i class="lg x"></i>실내 체험</span>${state.after?'<span><i class="lg a"></i>오름 (비 그친 뒤)</span>':''}</p>
+    <p class="mapnote">약도라 실제 위치와 달라. 큰 핀 번호는 아래 카드고, 작은 점을 누르면 그곳이 보여.${list.some(o=>o.group==='exp')?' 실내 체험은 실제 장소 2곳만 지도에 있어 (나머지는 \'이런 곳 찾기\').':''} <button class="linkbtn" data-toast="시간은 어림값이고, 대기 시간 자료는 아직 없어">시간 안내</button></p>
+    ${shown.length ? shown.map((o,i)=>o.group==='exp' ? expMapCard(o,i+1) : card(o,i+1)).join('') : `<div class="empty">${mongi('rain')}<p><b>어라, 조건이 너무 빡빡했나 봐.</b><br>조건을 풀고 다시 볼래?</p><button class="btn main" data-reset2>조건 모두 풀기</button></div>`}
     ${list.length>3 ? `<button class="btn sm" data-more style="width:100%">${state.showAll?'3곳만 볼래':`나머지 ${list.length-3}곳도 볼래`}</button>` : ''}
   </div>`;
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const id=b.dataset.f; state.filters.has(id)?state.filters.delete(id):state.filters.add(id); state.showAll=false; map(el); });
@@ -1137,7 +1163,7 @@ function map(el){
   const kd=el.querySelector('[data-kids]'); if(kd) kd.onclick=()=>{ state.kids=!state.kids; state.showAll=false; map(el); };
   el.querySelectorAll('[data-reset],[data-reset2]').forEach(r=>r.onclick=()=>{ state.filters.clear(); state.kids=false; state.after=false; state.sel=null; state.showAll=false; map(el); });
   const m=el.querySelector('[data-more]'); if(m) m.onclick=()=>{ state.showAll=!state.showAll; map(el); };
-  el.querySelectorAll('[data-pin]').forEach(p=>p.onclick=()=>{ state.sel=p.dataset.pin; if(!list.slice(0,state.showAll?99:3).some(o=>o.name===state.sel)) state.showAll=true; map(el);
+  el.querySelectorAll('[data-pin]').forEach(p=>p.onclick=()=>{ state.sel = state.sel===p.dataset.pin ? null : p.dataset.pin; map(el);
     const c=el.querySelector('[data-card="'+CSS.escape(state.sel)+'"]'); if(c) c.scrollIntoView({block:'center'}); });
 }
 const kidTag = o => o.kid==='좋음' ? '<span class="kg">👶 아이와 좋아</span>' : o.kid==='보통' ? '<span class="kg">👶 아이와 보통</span>' : o.kid==='주의' ? '<span class="kw">⚠ 아이와 주의</span>' : '';
@@ -1155,6 +1181,17 @@ function card(o, n){
     <button class="btn sm main" data-go="place" data-arg="${esc(o.name)}" style="width:100%">${inPlan?'일정에 있어 · 자세히':'자세히 볼래'}</button></div>`;
 }
 
+/* 지도 아래 카드: 실내 체험(실제 장소) — 누르면 체험 화면으로 */
+function expMapCard(o, n){
+  const x = o.x;
+  return `<div class="card ${state.sel===o.name?'sel':''}" data-card="${esc(o.name)}">
+    ${photoBox(x.사진, x.아이콘, x.이름)}
+    <span class="tag x">🏠 실내 체험</span><span class="tag">실제 장소</span>
+    <h3>${n?`<span class="no">${n}</span>`:''}${esc(x.이름)}</h3><p>${esc(x.지역)}</p>
+    <p class="one">${esc(x.한줄)}</p>
+    <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>🚗 숙소에서 걸리는 시간은 지도 앱에서 확인</span></div>
+    <button class="btn sm main" data-go="exp" data-arg="${esc(x.id)}" style="width:100%">체험 자세히 볼래</button></div>`;
+}
 /* ───── ③ 장소 상세 ───── */
 function place(el, name){
   const o = findItem(name);
