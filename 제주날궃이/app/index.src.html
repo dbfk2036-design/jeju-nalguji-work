@@ -155,6 +155,8 @@
   .topt.on{background:var(--mint);box-shadow:0 3px 0 var(--ink)}
   .tfoot{display:flex;gap:10px;align-items:center}.tfoot .btn.main{flex:1}.btn:disabled{opacity:.45;box-shadow:none}
   .card.rec .why{color:var(--d);font-weight:600}
+  .card.rec .course{color:var(--ink);margin-top:6px}
+  .aibox{border:3px dashed var(--ink);border-radius:16px;padding:10px 12px;margin:8px 0 12px;background:var(--lav);display:grid;gap:6px;font-size:14px}.aibox.ok{border-style:solid;background:var(--mint)}.aibox .btn{justify-self:start}
   .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
   .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
   .pin.dashp{border-style:dashed;border-color:#8c969a;box-shadow:none;background:#fff;color:#5b676b}
@@ -217,6 +219,7 @@
   <div class="toast" id="toast"></div>
 </div>
 
+<script src="config.js"></script>
 <script>
 /* ───── 데이터: oreums.json (불러오지 못하면 아래 사본을 써) ───── */
 const FALLBACK_P = /*FALLBACK_P*/null;
@@ -415,6 +418,58 @@ function recommendOreums(a){
     .sort((x,y)=> (y.pts-x.pts) || ((OREUM_HOME[x.o.이름]||60)-(OREUM_HOME[y.o.이름]||60)))
     .slice(0,3);
 }
+/* ───── AI 추천 (연결 설정은 config.js, 고정 지시는 prompts/system-prompt.md) ───── */
+const aiConf = () => window.AI_CONFIG || { mode:'off' };
+const aiOn = () => { const c = aiConf(); return c.mode==='mock' || (c.mode==='proxy' && !!c.endpoint); };
+const AI_STATE = { key:'', status:'idle', items:null, msg:'' };
+/* AI에게 보낼 요청: 취향 + 오름 데이터(추천에 필요한 항목만) */
+function buildAiRequest(a){
+  return { 취향:{ 동행:a.who, 컨디션:a.walk, 시간:a.time, 풍경:a.view },
+    오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 난이도:o.난이도, 왕복_분:o.왕복_분, 추가_이동_분:o.추가_이동_분||0,
+      어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요||[] })) };
+}
+/* 받을 답의 형식: { 추천:[{이름, 이유, 코스} x3] } — 맞지 않으면 버리고 규칙 추천으로 대신해요 */
+function parseAiAnswer(raw){
+  let v = raw;
+  if(v && typeof v==='object' && typeof v.text==='string') v = v.text;       // { text:"..." } 모양도 받아 줘
+  if(typeof v==='string'){ const m = v.match(/\{[\s\S]*\}/); if(!m) throw new Error('JSON이 없어'); v = JSON.parse(m[0]); }
+  const arr = v && v.추천;
+  if(!Array.isArray(arr) || arr.length!==3) throw new Error('추천이 3개가 아니야');
+  const seen = new Set();
+  return arr.map(x=>{
+    const o = OREUMS.find(q=>q.이름===x.이름);
+    if(!o) throw new Error('목록에 없는 오름: '+x.이름);
+    if(seen.has(o.이름)) throw new Error('같은 오름이 겹쳐: '+x.이름); seen.add(o.이름);
+    if(typeof x.이유!=='string' || !x.이유.trim() || typeof x.코스!=='string' || !x.코스.trim()) throw new Error('이유·코스가 비어 있어');
+    return { o, why:x.이유.trim(), course:x.코스.trim() };
+  });
+}
+async function askAi(a){
+  const c = aiConf();
+  if(c.mode==='mock'){   // 연습용: 외부 전송 없음. 규칙 추천을 AI 답 형식으로 포장
+    const rec = recommendOreums(a);
+    return parseAiAnswer({ 추천: rec.map(r=>({ 이름:r.o.이름, 이유:'(연습용) '+(r.why[0]||'숙소에서 가까워'), 코스:'(연습용) '+(r.o.한줄소개||'')+' 걷는 시간은 왕복 '+r.o.왕복_분+'분 안팎이야.' })) });
+  }
+  const sys = await fetch(c.systemPromptUrl).then(r=>{ if(!r.ok) throw new Error('고정 지시 파일을 못 읽었어'); return r.text(); });
+  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), c.timeoutMs||15000);
+  try{
+    const res = await fetch(c.endpoint, { method:'POST', headers:Object.assign({'Content-Type':'application/json'}, c.headers||{}),
+      body:JSON.stringify({ system:sys, input:buildAiRequest(a) }), signal:ctrl.signal });
+    if(!res.ok) throw new Error('서버 응답 '+res.status);
+    const ct = res.headers.get('content-type')||'';
+    return parseAiAnswer(ct.includes('json') ? await res.json() : await res.text());
+  } finally { clearTimeout(timer); }
+}
+function recCard(i, o, meta, why, course){
+  return `<div class="card rec">
+      <h3>${i+1}. ${esc(o.이름)}</h3>
+      <p>${esc(meta)}</p>
+      <p class="why">💬 ${esc(why)}</p>
+      ${course?`<p class="course">🧭 ${esc(course)}</p>`:''}
+      <p class="one">${esc(o.한줄소개||'')}</p>
+      <button class="btn sm mint" data-go="place" data-arg="${esc(o.이름)}" style="margin-top:8px">자세히 보기</button>
+    </div>`;
+}
 function resultView(el){
   const a = taste.ans;
   if(!a.who || !a.walk || !a.time || !a.view){
@@ -422,22 +477,39 @@ function resultView(el){
     $('#tgo',el).onclick=()=>{ taste.step=0; };
     return;
   }
-  const rec = recommendOreums(a);
+  const key = JSON.stringify(a);
+  if(AI_STATE.key!==key){ AI_STATE.key=key; AI_STATE.status='idle'; AI_STATE.items=null; AI_STATE.msg=''; }
+  const useAi = AI_STATE.status==='ok';
+  const cards = useAi
+    ? AI_STATE.items.map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분`, r.why, r.course))
+    : recommendOreums(a).map((r,i)=>recCard(i, r.o, `${r.o.지역}쪽 · 난이도 ${r.o.난이도} · 왕복 ${r.o.왕복_분}분 · 맞춤 점수 ${r.pts}점`,
+        r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어', ''));
+  const mock = aiConf().mode==='mock';
+  const box = !aiOn()
+    ? `<div class="aibox"><b>🤖 AI 추천</b><span>연결 안 함 · 지금은 규칙 추천을 보여 주고 있어</span><button class="btn sm" disabled>AI에게 물어보기</button></div>`
+    : AI_STATE.status==='loading'
+    ? `<div class="aibox"><b>🤖 AI 추천</b><span>AI가 생각하는 중이야…</span></div>`
+    : useAi
+    ? `<div class="aibox ok"><b>🤖 AI 추천${mock?' (연습용)':''}</b><span>AI가 고른 3곳이야. 오름 목록 안에서만 골랐는지 앱이 한 번 더 확인했어</span><button class="btn sm" id="aiback">규칙 추천 보기</button></div>`
+    : `<div class="aibox"><b>🤖 AI 추천${mock?' (연습용)':''}</b><span>${AI_STATE.status==='fail'?esc(AI_STATE.msg):'누르면 AI가 3곳을 골라 줘'}</span><button class="btn sm" id="aiask">${AI_STATE.status==='fail'?'다시 물어보기':'AI에게 물어보기'}</button></div>`;
   el.innerHTML = `${bar('추천 3곳','taste')}
   <div class="body">
     ${say('이 3곳이 잘 맞을 것 같아!', '비가 그친 뒤에 가는 오름이야', 'sun')}
     <p class="hint">고른 답: ${esc(a.who)} · ${esc(a.walk)} · ${esc(a.time)} · ${esc(a.view)}</p>
-    ${rec.map((r,i)=>`<div class="card rec">
-      <h3>${i+1}. ${esc(r.o.이름)}</h3>
-      <p>${esc(r.o.지역)}쪽 · 난이도 ${esc(r.o.난이도)} · 왕복 ${esc(r.o.왕복_분)}분 · 맞춤 점수 ${r.pts}점</p>
-      <p class="why">💬 ${esc(r.why.length ? r.why.slice(0,2).join(', ') : '딱 맞는 조건은 없지만 숙소에서 가까운 순으로 골랐어')}</p>
-      <p class="one">${esc(r.o.한줄소개||'')}</p>
-      <button class="btn sm mint" data-go="place" data-arg="${esc(r.o.이름)}" style="margin-top:8px">자세히 보기</button>
-    </div>`).join('')}
-    <p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)</p>
+    ${box}
+    <p class="hint"><b>${useAi?'AI 추천':'규칙 추천'}</b></p>
+    ${cards.join('')}
+    ${useAi?'':'<p class="hint">점수는 동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙)</p>'}
   </div>
   <div class="foot tfoot"><button class="btn sm ghost" id="tagain">다시 고르기</button><button class="btn main" data-go="home">홈으로</button></div>`;
   $('#tagain',el).onclick=()=>{ taste.step=0; go('taste'); };
+  const ask=$('#aiask',el); if(ask) ask.onclick=async()=>{
+    AI_STATE.status='loading'; resultView(el);
+    try{ AI_STATE.items = await askAi(a); AI_STATE.status='ok'; }
+    catch(e){ AI_STATE.status='fail'; AI_STATE.msg = 'AI 답을 받지 못해서 규칙 추천을 대신 보여 줘 ('+(e.name==='AbortError'?'시간이 너무 걸렸어':e.message)+')'; }
+    if(AI_STATE.key===key && curRoute==='result') resultView(el);
+  };
+  const back=$('#aiback',el); if(back) back.onclick=()=>{ AI_STATE.status='idle'; AI_STATE.items=null; resultView(el); };
 }
 
 /* ───── ① 홈 ───── */
