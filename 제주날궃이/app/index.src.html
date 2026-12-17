@@ -188,6 +188,9 @@
   .xflow div{background:#F6F2EA;border-radius:12px;padding:7px 10px}
   .xflow dt{font-size:12px;font-weight:700;color:var(--soft)}
   .xflow dd{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink)}
+  .xflow dd small{color:var(--soft);font-size:12px}
+  .xflow .wide{grid-column:1 / -1}
+  .xstory{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#EEE8FB;font-size:14px;line-height:1.45;font-style:italic;color:var(--ink)}
   .topt small{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-top:2px;line-height:1.3}
   .needs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 4px}
   .needs button{border:2.5px solid var(--ink);border-radius:14px;background:#fff;min-height:58px;font:700 13.5px/1.2 inherit;color:var(--ink);cursor:pointer;padding:6px 4px}
@@ -1149,11 +1152,13 @@ function expView(el, arg){
       <span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${(x.욕구||[]).map((k,j)=>`<span class="tag${j?'':' l'}">${NEED_ICON[k]||''} ${k}${j?'':' (핵심)'}</span>`).join('')}
       <h3>${esc(x.이름)}</h3>
       <p class="one" style="-webkit-line-clamp:unset">${esc(x.한줄)}</p>
-      <dl class="xflow">
-        <div><dt>하는 것</dt><dd>${esc(x.활동)}</dd></div>
-        <div><dt>느끼는 것</dt><dd>${esc(x.감정)}</dd></div>
-        <div><dt>👀 끌리는 점</dt><dd>${esc(x.끌림)}</dd></div>
-        <div><dt>💛 남는 것</dt><dd>${esc(x.남는것)}</dd></div>
+      ${x.이야기?`<p class="xstory">“${esc(x.이야기)}”</p>`:''}
+      <dl class="xflow" aria-label="체험 설계 체크포인트">
+        <div><dt>✋ 직접 하는 것</dt><dd>${esc(x.활동)}</dd></div>
+        ${x.난이도?`<div><dt>🧗 난이도</dt><dd>${esc(x.난이도)}</dd></div>`:''}
+        ${x.장면?`<div><dt>💓 감정이 생기는 장면</dt><dd>${esc(x.장면)} <small>(${esc(x.감정)})</small></dd></div>`:`<div><dt>💓 느끼는 것</dt><dd>${esc(x.감정)}</dd></div>`}
+        ${x.결과물?`<div><dt>🎁 가져가는 것</dt><dd>${esc(x.결과물)}</dd></div>`:''}
+        <div class="wide"><dt>👀 끌리는 점 → 💛 남는 것</dt><dd>${esc(x.끌림)} → <b>${esc(x.남는것)}</b></dd></div>
       </dl>
       <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span><span>👥 ${esc((x.누구와||[]).join('·'))}</span><span>💳 가격은 곳마다 달라</span></div>
       ${x.예?`<p>💡 ${esc(x.예)}</p>`:''}
