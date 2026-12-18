@@ -1007,14 +1007,16 @@ const NEEDS = [
   { k:'공유',     i:'📸', say:'사진과 이야기로 남기고 싶어' }
 ];
 const NEED_ICON = Object.fromEntries(NEEDS.map(n=>[n.k,n.i]));
-/* 마음 6칸 그림: 몽이 그림체(두꺼운 검은 선 + 파스텔 구름)에 소품만 바꿔서 */
-const INK='#1C2226', NEED_ART = {
-  '휴식':     mongi('calm','','#DDD5FF',`<text x="64" y="20" font-size="20" font-weight="900" fill="${INK}">z</text><text x="77" y="11" font-size="13" font-weight="900" fill="${INK}">z</text>`),
-  '재미':     mongi('sun','','#FFE9A8',`<circle cx="70" cy="14" r="4" fill="#FF8FA8"/><circle cx="84" cy="22" r="3.5" fill="#6FB3AA"/><path d="M58 10 L61 4 L64 10 L70 11 L65 15 L66 21 L61 18 L56 21 L57 15 L52 11Z" fill="#FFB84D" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`),
-  '관계':     mongi('sun','','#FFC9D8',`<path d="M64 18 C64 11 73 11 73 18 C73 11 82 11 82 18 C82 26 73 31 73 31 C73 31 64 26 64 18Z" fill="#FF8FA8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
-  '도전':     mongi('sun','','#CFE8FF',`<line x1="72" y1="8" x2="72" y2="34" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M72 8 L90 15 L72 22Z" fill="#FF8FA8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
-  '자기성장': mongi('calm','','#C8EFE6',`<path d="M74 34 L74 18" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M74 22 C66 22 63 15 64 11 C71 10 75 14 74 22Z" fill="#8FD3A8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M74 20 C82 20 85 13 84 9 C77 8 73 12 74 20Z" fill="#8FD3A8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
-  '공유':     mongi('sun','','#FFD9B8',`<rect x="62" y="6" width="26" height="18" rx="5" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="75" cy="15" r="5" fill="#CFE8FF" stroke="${INK}" stroke-width="2.5"/><rect x="68" y="3" width="8" height="4" rx="1.5" fill="${INK}"/>`)
+/* 마음 6칸 그림: 이모지 모양(😌 🎉 🤝 🧗 📖 📸)은 그대로, 몽이 그림체(두꺼운 검은 선 + 파스텔색)로 다시 그림 */
+const INK='#1C2226', S=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`, S3=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const nsvg = b => `<svg viewBox="0 0 96 82" aria-hidden="true">${b}</svg>`;
+const NEED_ART = {
+  '휴식': nsvg(`<circle cx="48" cy="42" r="31" fill="#FFD9B8" ${S}/><path d="M30 41 Q37 48 44 41" fill="none" ${S}/><path d="M52 41 Q59 48 66 41" fill="none" ${S}/><path d="M41 57 Q48 63 55 57" fill="none" ${S}/><circle cx="29" cy="53" r="4.5" fill="#FFB5C8"/><circle cx="67" cy="53" r="4.5" fill="#FFB5C8"/>`),
+  '재미': nsvg(`<path d="M10 74 L26 30 L54 58 Z" fill="#FFD66B" ${S}/><path d="M19 52 L36 64 M24 40 L44 59" fill="none" ${S3}/><path d="M32 22 Q40 8 56 12" fill="none" stroke="#FF8FA8" stroke-width="4" stroke-linecap="round"/><path d="M42 36 Q62 24 70 6" fill="none" stroke="#6FB3AA" stroke-width="4" stroke-linecap="round"/><path d="M52 46 Q74 42 88 30" fill="none" stroke="#B9A5FF" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="12" r="4" fill="#FF8FA8"/><circle cx="84" cy="14" r="3.5" fill="#6FB3AA"/><circle cx="76" cy="40" r="3.5" fill="#FFB84D"/><path d="M80 24 L82 18 L84 24 L90 26 L84 28 L82 34 L80 28 L74 26Z" fill="#FFB84D" ${S3}/>`),
+  '관계': nsvg(`<rect x="3" y="28" width="16" height="30" rx="5" fill="#6FB3AA" ${S}/><rect x="77" y="28" width="16" height="30" rx="5" fill="#B9A5FF" ${S}/><path d="M19 32 L40 28 Q48 26 56 32 L66 40 L58 50 L40 48 L19 54Z" fill="#FFD9B8" ${S}/><path d="M77 32 L56 28 L38 40 L48 54 Q54 60 60 54 L77 54Z" fill="#FFE5CC" ${S}/><path d="M50 46 L56 52 M44 50 L50 56 M56 42 L62 48" fill="none" ${S3}/>`),
+  '도전': nsvg(`<path d="M6 76 L52 16 L92 76 Z" fill="#CFE8FF" ${S}/><path d="M52 16 L64 33 L56 31 L52 38 L46 29Z" fill="#fff" ${S3}/><line x1="52" y1="16" x2="52" y2="3" ${S3}/><path d="M52 3 L66 8 L52 13Z" fill="#FF8FA8" ${S3}/><circle cx="38" cy="40" r="6.5" fill="#FFD9B8" ${S3}/><path d="M40 47 L45 60 M42 51 L55 44 M45 60 L37 70 M45 60 L56 68" fill="none" ${S}/>`),
+  '자기성장': nsvg(`<path d="M48 20 Q28 10 6 17 L6 68 Q28 61 48 72 Q68 61 90 68 L90 17 Q68 10 48 20Z" fill="#C8EFE6" ${S}/><path d="M48 24 Q30 16 12 21 L12 62 Q30 57 48 66 Q66 57 84 62 L84 21 Q66 16 48 24Z" fill="#fff" ${S3}/><line x1="48" y1="24" x2="48" y2="66" ${S3}/><path d="M20 32 Q32 29 40 33 M20 42 Q32 39 40 43 M56 33 Q64 29 76 32 M56 43 Q64 39 76 42" fill="none" stroke="#6FB3AA" stroke-width="3" stroke-linecap="round"/>`),
+  '공유': nsvg(`<path d="M32 22 L36 12 L60 12 L64 22Z" fill="#B9A5FF" ${S}/><rect x="8" y="22" width="80" height="50" rx="11" fill="#FFD9B8" ${S}/><circle cx="48" cy="47" r="18" fill="#CFE8FF" ${S}/><circle cx="48" cy="47" r="8" fill="#fff" ${S3}/><circle cx="43" cy="42" r="2.6" fill="#fff"/><rect x="68" y="29" width="12" height="7" rx="2.5" fill="#FFE9A8" ${S3}/>`)
 };
 const josa = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 ? '을' : '를'; };
 /* 체험: 핵심 욕구가 맞으면 +3, 함께 채우는 욕구면 +2, 동행이 맞으면 +1 */
