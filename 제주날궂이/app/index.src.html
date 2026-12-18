@@ -576,7 +576,7 @@ try{ const sv = localStorage.getItem('nalguji-lang'); LANG = (sv==='zh' || sv===
 const NAMES_ZH = {
   '만장굴':'万丈窟', '협재굴·쌍용굴 (한림공원)':'挟才窟·双龙窟（翰林公园）', '한라수목원':'汉拿树木园', '절물자연휴양림':'绝物自然休养林',
   '국립제주박물관':'国立济州博物馆', '천제연폭포':'天帝渊瀑布', '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':'NEXON博物馆（原NEXON电脑博物馆）',
-  '제주항공우주박물관':'济州航空宇宙博物馆', '지미봉':'地尾峰', '어승생악':'御乘生岳', '금오름':'金岳', '도두봉':'道头峰', '사라봉':'沙罗峰',
+  '아쿠아플라넷 제주':'济州水族馆', '지미봉':'地尾峰', '어승생악':'御乘生岳', '금오름':'金岳', '도두봉':'道头峰', '사라봉':'沙罗峰',
   '비자림':'榧子林', '한라산':'汉拿山', '성산일출봉':'城山日出峰', '우도':'牛岛'
 };
 const ZH = {
@@ -697,7 +697,7 @@ const EMOJI_LEAD = /^((?:\p{Extended_Pictographic}[\uFE0F\u200D\u20E3]*|[\s\u271
 const NAMES_EN = {
   '만장굴':'Manjanggul Cave', '협재굴·쌍용굴 (한림공원)':'Hyeopjaegul & Ssangyonggul Caves (Hallim Park)', '한라수목원':'Halla Arboretum', '절물자연휴양림':'Jeolmul Recreational Forest',
   '국립제주박물관':'National Jeju Museum', '천제연폭포':'Cheonjeyeon Falls', '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':'Nexon Museum (formerly Nexon Computer Museum)',
-  '제주항공우주박물관':'Jeju Aerospace Museum', '지미봉':'Jimibong', '어승생악':'Eoseungsaengak', '금오름':'Geumoreum', '도두봉':'Dodubong', '사라봉':'Sarabong',
+  '아쿠아플라넷 제주':'Aqua Planet Jeju', '지미봉':'Jimibong', '어승생악':'Eoseungsaengak', '금오름':'Geumoreum', '도두봉':'Dodubong', '사라봉':'Sarabong',
   '비자림':'Bijarim Forest', '한라산':'Hallasan', '성산일출봉':'Seongsan Ilchulbong', '우도':'Udo Island', '새별오름':'Saebyeol Oreum'
 };
 const EN = {
@@ -2090,7 +2090,7 @@ const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176
               '군산오름':[96,160], '도두봉':[168,40], '송악산':[70,168], '영주산':[262,130], '비양봉':[58,92], '사라봉':[196,40], '큰노꼬메오름':[130,92],
               '물영아리오름':[264,140], '국립제주박물관':[190,46], '제주도립미술관':[172,86], '왈종미술관':[204,184],
               /* 실내 체험(실제 장소): 읍·면·동만 보고 어림잡은 자리 */
-              '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':[152,64], '제주항공우주박물관':[88,140] };
+              '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':[152,64], '아쿠아플라넷 제주':[322,148] };
 /* 핀 색과 모양: 비 오는 날 장소 = 주황 동그라미, 실내 체험 = 보라 네모, 오름 = 회색 세모 (색을 못 봐도 모양으로 구분) */
 const PIN_COL = o => o.group==='after' ? '#9AA7A3' : o.group==='exp' ? '#9B87F5' : '#E8913A';
 function pinDot(o, x, y){
