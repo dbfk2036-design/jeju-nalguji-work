@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이콘: 현무암 바탕 위에 비구름과 빗방울, 귤색 오름 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 오름 -->
+    <path
+        android:fillColor="#F28C28"
+        android:pathData="M22,90 C34,66 74,66 86,90 Z" />
+    <!-- 비구름 -->
+    <path
+        android:fillColor="#E8EEF2"
+        android:pathData="M34,52 A8,8 0 0 1 37,37 A12,12 0 0 1 60,34 A10,10 0 0 1 73,44 A8,8 0 0 1 71,52 Z" />
+    <!-- 빗방울 -->
+    <path
+        android:strokeColor="#7FB8E6"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M42,58 L39,67 M54,58 L51,67 M66,58 L63,67" />
+</vector>

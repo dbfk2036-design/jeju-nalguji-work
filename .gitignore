@@ -20,3 +20,14 @@ server-data/
 **/server-data/
 users.json
 records.json
+
+# 안드로이드 앱 서명 키와 비밀번호 — 절대 GitHub에 올라가면 안 돼요 (키는 GitHub Secrets에만 둬요)
+*.jks
+*.keystore
+keystore.properties
+**/keystore.properties
+local.properties
+.gradle/
+**/build/
+*.apk
+*.aab

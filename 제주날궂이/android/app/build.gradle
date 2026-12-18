@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 서명 키는 코드에 넣지 않아요. 아래 두 곳 중 하나에서만 읽어요.
+//  1) 환경 변수 (GitHub Actions: Secrets에서 넣어 줘요)
+//  2) android/keystore.properties 파일 (내 컴퓨터에만 두고, .gitignore로 GitHub에는 안 올라가요)
+// 둘 다 없으면 연습용(debug) 키로 서명해서, 설치는 되지만 스토어 배포용은 아니에요.
+def signingProps = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signingProps.load(it) }
+}
+def ksFile = System.getenv('KEYSTORE_FILE') ?: signingProps['storeFile']
+def ksPass = System.getenv('KEYSTORE_PASSWORD') ?: signingProps['storePassword']
+def ksAlias = System.getenv('KEY_ALIAS') ?: signingProps['keyAlias']
+def ksKeyPass = System.getenv('KEY_PASSWORD') ?: signingProps['keyPassword']
+def hasRelease = ksFile && ksPass && ksAlias && ksKeyPass
+
+android {
+    namespace 'com.nalguji.jeju'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.nalguji.jeju'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (hasRelease) {
+            create('releaseKey') {
+                storeFile file(ksFile)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword ksKeyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasRelease ? signingConfigs.releaseKey : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
