@@ -123,6 +123,20 @@
   .guide .grow{display:flex;gap:8px;align-items:center}
   .guide .grow .btn.main{flex:1}
   .guide small{display:block;margin-top:8px;font-size:12.5px;color:var(--soft)}
+  /* 처음 한 번 보는 사용법 안내 (사진 + 3장, 건너뛰기 가능) */
+  .intro{display:flex;flex-direction:column;gap:12px;padding:14px 20px 20px}
+  .intro .itop{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+  .intro .itop b{font-size:13px;color:var(--soft)}
+  .intro .pic{margin:0;border:3px solid var(--ink);border-radius:22px;overflow:hidden;height:260px;background:#EFE8DD;position:relative}
+  .intro .pic img{width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
+  .intro .pic figcaption{position:absolute;left:8px;bottom:8px;font-size:11.5px;background:rgba(255,255,255,.85);border:2px solid var(--ink);border-radius:999px;padding:1px 9px}
+  .intro h2{margin:2px 0 0;font-size:21px;line-height:1.3}
+  .intro p{margin:0;font-size:14.5px;line-height:1.55}
+  .intro .dots{display:flex;gap:7px;justify-content:center;margin:2px 0}
+  .intro .dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+  .intro .dots i.on{background:var(--apricot-d)}
+  .intro .irow{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+  .intro .irow .btn.main{flex:1}
   .wx{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:8px 18px;border:3px solid var(--ink);border-radius:24px;background:var(--sea);flex:none}
   .wx .wxl{display:flex;flex-direction:column;align-items:center;gap:2px}
   .wx .wxe{font-size:38px;line-height:1}
@@ -419,6 +433,7 @@
   <div class="screen" id="s-myrecs"></div>
   <div class="screen" id="s-myrec"></div>
   <div class="screen" id="s-admin"></div>
+  <div class="screen" id="s-intro"></div>
   <section class="chatpanel" id="chatpanel" role="dialog" aria-label="몽이 대화창" hidden></section>
   <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <div class="toast" id="toast"></div>
@@ -881,9 +896,10 @@ function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name; SEEN = new Set();
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView, myrecs: myRecsView, myrec: myRecView, admin: adminView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView, myrecs: myRecsView, myrec: myRecView, admin: adminView, intro: introView };
   if(!AUTH.mode && name!=='gate' && name!=='auth'){ location.hash = '#/gate'; return; }      // 처음엔 먼저 고르게 해요
-  document.body.classList.toggle('nochat', name==='gate' || name==='auth');
+  if(name==='push' && !introSeen()){ location.hash = '#/intro'; return; }                    // 처음 한 번은 사용법 안내(건너뛰기 가능)
+  document.body.classList.toggle('nochat', name==='gate' || name==='auth' || name==='intro');
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -1854,6 +1870,35 @@ function mixRainTiles(places, exps, expSub, expsFirst=false){
   const out = []; for(let i=0; i<Math.max(P.length, X.length); i++){ if(P[i]) out.push(P[i]); if(X[i]) out.push(X[i]); }
   return out.join('');
 }
+/* ───── 처음 한 번 보는 사용법 안내 (사진 + 3장). '건너뛰기'로 바로 나갈 수 있고, 홈 아래 '❓ 사용법'으로 다시 볼 수 있어요 ───── */
+const introSeen = () => { try{ return !!localStorage.getItem('nalguji-intro'); }catch(e){ return true; } };
+const INTRO = [
+  { img:'images/lock-bg.jpg', alt:'비 오는 날의 오름 그림', cap:'AI로 만든 느낌 그림',
+    t:'비 오는 날, 갈 곳은 몽이가 골라 줘', p:'날궂이 제주는 비 때문에 계획이 틀어진 날, 안 젖고 즐길 곳을 골라 주는 앱이야. 비가 그치면 오름까지 이어서 짜 줘.' },
+  { img:'images/oreums/yongnuni-oreum.jpg', alt:'용눈이오름 느낌 그림', cap:'AI로 만든 느낌 그림 · 실제와 달라',
+    t:'1. 오늘 마음을 골라', p:'휴식·재미·관계처럼 오늘 채우고 싶은 마음을 하나 고르거나, 질문 6개에 답하면 나한테 맞는 곳을 보여 줘.' },
+  { img:'images/oreums/saebyeol-oreum.jpg', alt:'새별오름 느낌 그림', cap:'AI로 만든 느낌 그림 · 실제와 달라',
+    t:'2. 담고, 3. 확정하면 끝!', p:'마음에 드는 곳을 ‘오늘 일정에 담기’ 하고 ‘이대로 확정!’을 누르면 오늘 코스가 완성돼. 모르겠으면 오른쪽 아래 💬 몽이에게 “뭐부터 해?”라고 물어봐.' }
+];
+function introView(el){
+  const first = !introSeen(); let i = 0;
+  const done = () => { try{ localStorage.setItem('nalguji-intro','1'); }catch(e){} go(first ? 'push' : 'home'); };
+  const paint = () => {
+    const s = INTRO[i], last = i===INTRO.length-1;
+    el.innerHTML = `<div class="body intro">
+      <div class="itop"><b>${i+1} / ${INTRO.length}</b><button class="btn sm ghost" type="button" id="iskip">건너뛰기 ›</button></div>
+      <figure class="pic"><img src="${s.img}" alt="${esc(s.alt)}"><figcaption>${esc(s.cap)}</figcaption></figure>
+      <h2>${esc(s.t)}</h2>
+      <p>${esc(s.p)}</p>
+      <div class="dots" aria-hidden="true">${INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+      <div class="irow">${i>0?'<button class="btn sm ghost" type="button" id="iprev">‹ 이전</button>':''}<button class="btn main" type="button" id="inext">${last?'시작하기':'다음 ›'}</button></div>
+    </div>`;
+    $('#iskip',el).onclick = done;
+    $('#inext',el).onclick = () => { if(last) done(); else { i++; paint(); } };
+    const pv = $('#iprev',el); if(pv) pv.onclick = () => { i--; paint(); };
+  };
+  paint();
+}
 /* ───── 처음 쓰는 사람 안내: 홈 맨 위에 3단계, 닫으면 기억해요(홈 아래 '❓ 사용법'으로 다시 열어요) ───── */
 const guideOn = () => { try{ return !localStorage.getItem('nalguji-guide'); }catch(e){ return true; } };
 const guideHtml = () => `<section class="guide" aria-label="처음 쓰는 방법">
@@ -1900,7 +1945,7 @@ function home(el){
 }
 document.addEventListener('click', e => {
   if(e.target.closest('[data-guide-close]')){ try{ localStorage.setItem('nalguji-guide','1'); }catch(err){} const g = $('.guide'); if(g) g.remove(); }
-  else if(e.target.closest('[data-guide-open]')){ try{ localStorage.removeItem('nalguji-guide'); }catch(err){} route(); const b = $('.body'); if(b) b.scrollTop = 0; }
+  else if(e.target.closest('[data-guide-open]')){ go('intro'); }
 });
 /* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲·계곡) + oreums.json(비 그친 뒤 오름) ───── */
 let ITEMS = [];
