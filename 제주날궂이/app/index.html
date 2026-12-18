@@ -110,6 +110,19 @@
   .pushcard .mini{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
   .pushcard .mini i{font-style:normal;font-size:11.5px;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--apricot)}
   .hint{margin:14px 0 0;font-size:12.5px;color:var(--soft);text-align:center}
+  .hint b{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
+  .pulse{animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+  /* 처음 쓰는 사람 안내 (홈 맨 위, 닫으면 기억해요) */
+  .guide{border:3px solid var(--ink);border-radius:20px;background:#FFF3E0;padding:12px 14px;margin:0 0 14px}
+  .guide h3{margin:0 0 8px;font-size:15px}
+  .guide ol{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:7px}
+  .guide li{display:flex;gap:8px;font-size:13.5px;line-height:1.45;align-items:flex-start}
+  .guide li i{flex:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:var(--apricot);font-style:normal;font-weight:700;display:grid;place-items:center;font-size:12px}
+  .guide .grow{display:flex;gap:8px;align-items:center}
+  .guide .grow .btn.main{flex:1}
+  .guide small{display:block;margin-top:8px;font-size:12.5px;color:var(--soft)}
   .wx{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:8px 18px;border:3px solid var(--ink);border-radius:24px;background:var(--sea);flex:none}
   .wx .wxl{display:flex;flex-direction:column;align-items:center;gap:2px}
   .wx .wxe{font-size:38px;line-height:1}
@@ -902,7 +915,10 @@ const chatConf = () => window.CHAT_CONFIG || { mode:'mock' };
 const CHAT = { log:[], busy:false, mode:(()=>{ try{ return localStorage.getItem('nalguji-chatmode')==='bot' ? 'bot' : 'agent'; }catch(e){ return 'agent'; } })() };
 const CHAT_HELLO = '안녕, 나는 몽이야. 제주 여행에 대해 궁금한 건 뭐든 물어봐!';
 const CHAT_NONE = '저장된 정보에는 없어.';
-const CHAT_SAMPLES = ['비 오는 날 갈 만한 곳', '만장굴 주차', '새별오름 오르는 시간', '코스 짜 줘'];
+const CHAT_SAMPLES = ['뭐부터 해?', '비 오는 날 갈 만한 곳', '만장굴 주차', '새별오름 오르는 시간', '코스 짜 줘'];
+/* 처음 쓰는 사람이 "뭐부터 해?" 하고 물으면 AI 없이 바로 사용법을 알려 줘요 */
+const CHAT_HELP = '처음이면 이렇게 해 봐!\n1) 홈에서 오늘 마음 6칸 중 하나를 눌러. 질문 6개에 답해도 돼.\n2) 마음에 드는 곳을 눌러서 ‘오늘 일정에 담기’.\n3) ‘일정 바꾸기’에서 순서를 보고 ‘이대로 확정!’.\n코스가 궁금하면 위에서 Agent를 고르고 “코스 짜 줘”라고 해도 돼.';
+const chatHelp = q => /뭐부터|어떻게\s*(써|쓰|사용|시작)|사용\s*법|사용방법|처음이야|시작하는\s*법/.test(q) ? CHAT_HELP : null;
 /* 몽이는 오름만이 아니라 앱에 저장된 장소(places.json)·실내 체험(experiences.json)도 물어본 만큼만 답해요 */
 let PLACES_RAW = [];
 function chatPlaces(q){
@@ -1155,7 +1171,7 @@ async function chatSend(text){
   const wait = { who:'bot', thinking:true }; CHAT.log.push(wait);
   chatPaint();
   let ans;
-  try{ let cm = CHAT.mode==='agent' ? chatCourse(q) : null; if(cm && cm.needAI) cm = await ccFinish(cm.c); else if(cm) await new Promise(r=>setTimeout(r,500)); ans = cm || await chatAsk(q); }
+  try{ let cm = CHAT.mode==='agent' ? chatCourse(q) : null; if(cm && cm.needAI) cm = await ccFinish(cm.c); else if(cm) await new Promise(r=>setTimeout(r,500)); ans = cm || chatHelp(q) || await chatAsk(q); }
   catch(e){ ans = '지금은 답을 가져오지 못했어. 잠시 뒤에 다시 물어봐 줘.'; }
   if(CHAT.mode==='bot' && typeof ans==='string' && /짜 주지 않아/.test(ans)) ans += '\n(코스가 필요하면 위에서 ‘Agent’로 바꿔 줘.)';
   CHAT.log[CHAT.log.indexOf(wait)] = typeof ans==="string" ? { who:"bot", text:ans } : ans;
@@ -1212,9 +1228,9 @@ document.addEventListener('click', e => { const c = e.target.closest('[data-chat
 function push(el){
   el.innerHTML = `<div class="lockscr">
     <p class="clock">07:30</p><p class="date">여행 둘째 날 · 비 오는 아침</p>${wxStrip()}
-    <button class="pushcard" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 <svg class="dropi" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 3 Q20 13 20 18 A8 8 0 0 1 4 18 Q4 13 12 3 Z" fill="#CFE6FF" stroke="#1C2226" stroke-width="2.6" stroke-linejoin="round"/><circle cx="9.5" cy="18" r="1.6" fill="#1C2226"/><circle cx="14.5" cy="18" r="1.6" fill="#1C2226"/><path d="M10 21 Q12 23 14 21" fill="none" stroke="#1C2226" stroke-width="1.8" stroke-linecap="round"/><circle cx="7.5" cy="21" r="1.5" fill="#FFB5C8"/><circle cx="16.5" cy="21" r="1.5" fill="#FFB5C8"/></svg></span>
+    <button class="pushcard pulse" data-go="home">${mongi('rain')}<div><b>비 시작! 숙소에서 가까운 곳 3개 골라 놨어</b><span>눌러서 일정에 한 번에 담아 봐 <svg class="dropi" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 3 Q20 13 20 18 A8 8 0 0 1 4 18 Q4 13 12 3 Z" fill="#CFE6FF" stroke="#1C2226" stroke-width="2.6" stroke-linejoin="round"/><circle cx="9.5" cy="18" r="1.6" fill="#1C2226"/><circle cx="14.5" cy="18" r="1.6" fill="#1C2226"/><path d="M10 21 Q12 23 14 21" fill="none" stroke="#1C2226" stroke-width="1.8" stroke-linecap="round"/><circle cx="7.5" cy="21" r="1.5" fill="#FFB5C8"/><circle cx="16.5" cy="21" r="1.5" fill="#FFB5C8"/></svg></span>
       <div class="mini">${recommend().slice(0,3).map(o=>`<i>${esc(o.name)}</i>`).join('')}</div></div></button>
-    <p class="hint">알림을 눌러 봐 (하루 1회만 와)</p>
+    <p class="hint"><b>👆 처음이면 위 알림을 눌러서 시작해!</b>날궂이 제주는 비 오는 날 갈 곳을 골라 주는 앱이야.<br>(알림은 하루 1회만 와)</p>
   </div>`;
 }
 
@@ -1838,6 +1854,18 @@ function mixRainTiles(places, exps, expSub, expsFirst=false){
   const out = []; for(let i=0; i<Math.max(P.length, X.length); i++){ if(P[i]) out.push(P[i]); if(X[i]) out.push(X[i]); }
   return out.join('');
 }
+/* ───── 처음 쓰는 사람 안내: 홈 맨 위에 3단계, 닫으면 기억해요(홈 아래 '❓ 사용법'으로 다시 열어요) ───── */
+const guideOn = () => { try{ return !localStorage.getItem('nalguji-guide'); }catch(e){ return true; } };
+const guideHtml = () => `<section class="guide" aria-label="처음 쓰는 방법">
+    <h3>👋 처음이야? 3단계면 돼!</h3>
+    <ol>
+      <li><i>1</i><span><b>오늘 마음 고르기</b> — 아래 6칸 중 하나를 누르거나, 질문 6개에 답하면 나한테 맞는 곳을 골라 줘</span></li>
+      <li><i>2</i><span><b>갈 곳 고르기</b> — 마음에 드는 곳을 눌러서 <b>‘오늘 일정에 담기’</b></span></li>
+      <li><i>3</i><span><b>일정 확정</b> — ‘일정 바꾸기’에서 순서를 보고 <b>‘이대로 확정!’</b></span></li>
+    </ol>
+    <div class="grow"><button class="btn main" data-go="taste">1단계 시작! 질문 6개 ›</button><button class="btn sm ghost" data-guide-close>닫기</button></div>
+    <small>막히면 오른쪽 아래 💬 몽이에게 “뭐부터 해?”라고 물어봐.</small>
+  </section>`;
 /* ───── ① 홈 ───── */
 function home(el){
   const rainy = !(WX.live && !(WX.code>=51 && WX.code<=99));
@@ -1845,6 +1873,7 @@ function home(el){
   el.innerHTML = `${bar('오늘의 날궂이')}
   <div class="body">
     ${wxStrip(msg)}
+    ${guideOn() ? guideHtml() : ''}
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
@@ -1867,8 +1896,12 @@ function home(el){
       </div>
     </div>
   </div>
-  <div class="foot"><button class="btn sm ghost" data-lang>🌐 ${LANG==='zh'?'中文':LANG==='en'?'English':'언어'}</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
+  <div class="foot"><button class="btn sm ghost" data-lang>🌐 ${LANG==='zh'?'中文':LANG==='en'?'English':'언어'}</button> <button class="btn sm ghost" data-guide-open>❓ 사용법</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
 }
+document.addEventListener('click', e => {
+  if(e.target.closest('[data-guide-close]')){ try{ localStorage.setItem('nalguji-guide','1'); }catch(err){} const g = $('.guide'); if(g) g.remove(); }
+  else if(e.target.closest('[data-guide-open]')){ try{ localStorage.removeItem('nalguji-guide'); }catch(err){} route(); const b = $('.body'); if(b) b.scrollTop = 0; }
+});
 /* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲·계곡) + oreums.json(비 그친 뒤 오름) ───── */
 let ITEMS = [];
 let LINKS = { 카카오:'https://map.kakao.com/link/search/', 네이버:'https://map.naver.com/p/search/' };
