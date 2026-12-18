@@ -123,6 +123,12 @@
   .guide .grow{display:flex;gap:8px;align-items:center}
   .guide .grow .btn.main{flex:1}
   .guide small{display:block;margin-top:8px;font-size:12.5px;color:var(--soft)}
+  /* 홈에 들어가면 한 번 떠오르는 '처음이야?' 창 — 홈 화면 자리는 차지하지 않아요 */
+  .gsheet{position:absolute;inset:0;background:rgba(28,34,38,.5);z-index:10;display:none;align-items:center;padding:20px}
+  .gsheet.on{display:flex}
+  .gsheet .guide{margin:0;box-shadow:0 8px 0 rgba(28,34,38,.25)}
+  .gnomore{display:flex;gap:9px;align-items:center;font-size:13.5px;margin:0 0 10px;min-height:34px;cursor:pointer}
+  .gnomore input{width:22px;height:22px;accent-color:var(--apricot-d);flex:none}
   /* 처음 한 번 보는 사용법 안내 (사진 + 3장, 건너뛰기 가능) */
   .intro{display:flex;flex-direction:column;gap:12px;padding:14px 20px 20px}
   .intro .itop{display:flex;justify-content:space-between;align-items:center;min-height:40px}
@@ -436,6 +442,7 @@
   <div class="screen" id="s-intro"></div>
   <section class="chatpanel" id="chatpanel" role="dialog" aria-label="몽이 대화창" hidden></section>
   <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <div class="gsheet" id="guidesheet" role="dialog" aria-modal="true" aria-label="처음 쓰는 방법"></div>
   <div class="toast" id="toast"></div>
   <div class="langsheet" id="langsheet" role="dialog" aria-modal="true" aria-label="언어 / 语言 / Language"></div>
 </div>
@@ -895,6 +902,7 @@ let curRoute = null, prevRoute = null;
 function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name; SEEN = new Set();
+  { const gs = document.getElementById('guidesheet'); if(gs){ gs.classList.remove('on'); gs.innerHTML = ''; } }   // 다른 화면으로 가면 안내 창은 닫아요
   const a = arg ? decodeURIComponent(arg) : null;
   const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView, myrecs: myRecsView, myrec: myRecView, admin: adminView, intro: introView };
   if(!AUTH.mode && name!=='gate' && name!=='auth'){ location.hash = '#/gate'; return; }      // 처음엔 먼저 고르게 해요
@@ -1908,9 +1916,23 @@ const guideHtml = () => `<section class="guide" aria-label="처음 쓰는 방법
       <li><i>2</i><span><b>갈 곳 고르기</b> — 마음에 드는 곳을 눌러서 <b>‘오늘 일정에 담기’</b></span></li>
       <li><i>3</i><span><b>일정 확정</b> — ‘일정 바꾸기’에서 순서를 보고 <b>‘이대로 확정!’</b></span></li>
     </ol>
-    <div class="grow"><button class="btn main" data-go="taste">1단계 시작! 질문 6개 ›</button><button class="btn sm ghost" data-guide-close>닫기</button></div>
-    <small>막히면 오른쪽 아래 💬 몽이에게 “뭐부터 해?”라고 물어봐.</small>
+    <label class="gnomore"><input type="checkbox" id="gno"> 알겠어! 다음부터 이 창은 안 볼래</label>
+    <div class="grow"><button class="btn main" type="button" id="gstart">1단계 시작! 질문 6개 ›</button><button class="btn sm ghost" type="button" id="gclose">닫기</button></div>
+    <small>체크하지 않고 닫으면 다음에 열 때 또 물어볼게. 막히면 💬 몽이에게 “뭐부터 해?”라고 물어봐. 홈 아래 ❓ 사용법에서도 볼 수 있어.</small>
   </section>`;
+/* 홈에 처음 들어올 때(앱을 켤 때마다 한 번) 띄우고, '다음부터 안 볼래'를 체크한 사람에게는 다시 묻지 않아요 */
+const guideShown = () => { try{ return !!sessionStorage.getItem('nalguji-guide-shown'); }catch(e){ return false; } };
+function guideMaybe(){
+  if(!guideOn() || guideShown()) return;
+  try{ sessionStorage.setItem('nalguji-guide-shown','1'); }catch(e){}
+  const s = $('#guidesheet'); s.innerHTML = guideHtml(); s.classList.add('on');
+  const b = $('#gstart', s); if(b) b.focus();
+}
+function guideClose(toTaste){
+  const ck = $('#gno'); if(ck && ck.checked){ try{ localStorage.setItem('nalguji-guide','1'); }catch(e){} }
+  const s = $('#guidesheet'); s.classList.remove('on'); s.innerHTML = '';
+  if(toTaste) go('taste');
+}
 /* ───── ① 홈 ───── */
 function home(el){
   const rainy = !(WX.live && !(WX.code>=51 && WX.code<=99));
@@ -1918,7 +1940,6 @@ function home(el){
   el.innerHTML = `${bar('오늘의 날궂이')}
   <div class="body">
     ${wxStrip(msg)}
-    ${guideOn() ? guideHtml() : ''}
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
@@ -1942,11 +1963,14 @@ function home(el){
     </div>
   </div>
   <div class="foot"><button class="btn sm ghost" data-lang>🌐 ${LANG==='zh'?'中文':LANG==='en'?'English':'언어'}</button> <button class="btn sm ghost" data-guide-open>❓ 사용법</button> <button class="btn sm" style="float:right" data-go="settings">⚙ 설정</button></div>`;
+  guideMaybe();
 }
 document.addEventListener('click', e => {
-  if(e.target.closest('[data-guide-close]')){ try{ localStorage.setItem('nalguji-guide','1'); }catch(err){} const g = $('.guide'); if(g) g.remove(); }
+  if(e.target.closest('#gstart')) guideClose(true);
+  else if(e.target.closest('#gclose') || e.target.id==='guidesheet') guideClose(false);
   else if(e.target.closest('[data-guide-open]')){ go('intro'); }
 });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && $('#guidesheet').classList.contains('on')) guideClose(false); });
 /* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲·계곡) + oreums.json(비 그친 뒤 오름) ───── */
 let ITEMS = [];
 let LINKS = { 카카오:'https://map.kakao.com/link/search/', 네이버:'https://map.naver.com/p/search/' };
