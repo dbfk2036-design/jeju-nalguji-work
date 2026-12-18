@@ -241,8 +241,9 @@
   .xstory{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#EEE8FB;font-size:14px;line-height:1.45;font-style:italic;color:var(--ink)}
   .topt small{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-top:2px;line-height:1.3}
   .needs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:2px 0 4px}
-  .needs button{border:2.5px solid var(--ink);border-radius:14px;background:#fff;min-height:58px;font:700 13.5px/1.2 inherit;color:var(--ink);cursor:pointer;padding:6px 4px}
-  .needs button i{display:block;font-style:normal;font-size:20px}
+  .needs button{border:3px solid var(--ink);border-radius:16px;background:#fff;min-height:84px;font:900 15.5px/1.2 inherit;-webkit-text-stroke:.4px var(--ink);color:var(--ink);cursor:pointer;padding:6px 4px}
+  .needs button i{display:block;font-style:normal}
+  .needs button i svg{width:52px;height:auto;display:block;margin:0 auto 3px}
   .fb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:2px dashed #b9c2c4;font-size:13.5px}
   .fb>span{font-weight:700;margin-right:2px}
   .fbb{min-height:44px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:0 14px;font:700 14px/1 inherit;color:var(--ink);cursor:pointer}
@@ -1006,6 +1007,15 @@ const NEEDS = [
   { k:'공유',     i:'📸', say:'사진과 이야기로 남기고 싶어' }
 ];
 const NEED_ICON = Object.fromEntries(NEEDS.map(n=>[n.k,n.i]));
+/* 마음 6칸 그림: 몽이 그림체(두꺼운 검은 선 + 파스텔 구름)에 소품만 바꿔서 */
+const INK='#1C2226', NEED_ART = {
+  '휴식':     mongi('calm','','#DDD5FF',`<text x="64" y="20" font-size="20" font-weight="900" fill="${INK}">z</text><text x="77" y="11" font-size="13" font-weight="900" fill="${INK}">z</text>`),
+  '재미':     mongi('sun','','#FFE9A8',`<circle cx="70" cy="14" r="4" fill="#FF8FA8"/><circle cx="84" cy="22" r="3.5" fill="#6FB3AA"/><path d="M58 10 L61 4 L64 10 L70 11 L65 15 L66 21 L61 18 L56 21 L57 15 L52 11Z" fill="#FFB84D" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`),
+  '관계':     mongi('sun','','#FFC9D8',`<path d="M64 18 C64 11 73 11 73 18 C73 11 82 11 82 18 C82 26 73 31 73 31 C73 31 64 26 64 18Z" fill="#FF8FA8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
+  '도전':     mongi('sun','','#CFE8FF',`<line x1="72" y1="8" x2="72" y2="34" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M72 8 L90 15 L72 22Z" fill="#FF8FA8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
+  '자기성장': mongi('calm','','#C8EFE6',`<path d="M74 34 L74 18" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M74 22 C66 22 63 15 64 11 C71 10 75 14 74 22Z" fill="#8FD3A8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M74 20 C82 20 85 13 84 9 C77 8 73 12 74 20Z" fill="#8FD3A8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
+  '공유':     mongi('sun','','#FFD9B8',`<rect x="62" y="6" width="26" height="18" rx="5" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="75" cy="15" r="5" fill="#CFE8FF" stroke="${INK}" stroke-width="2.5"/><rect x="68" y="3" width="8" height="4" rx="1.5" fill="${INK}"/>`)
+};
 const josa = w => { const c = String(w).charCodeAt(String(w).length-1) - 0xAC00; return c>=0 && c<11172 && c%28 ? '을' : '를'; };
 /* 체험: 핵심 욕구가 맞으면 +3, 함께 채우는 욕구면 +2, 동행이 맞으면 +1 */
 function recommendExps(need, who, n=3){
@@ -1611,7 +1621,7 @@ function home(el){
     ${wxStrip(msg)}
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
-    <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i>${n.i}</i>${n.k}</button>`).join('')}</div>
+    <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
     <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="exp">실내 체험 ${EXPS.length}개 ›</button><button data-go="map">지도 ›</button></span></div>
     <p class="tiny" style="margin:-4px 0 6px">🕳️ 동굴·숲·박물관 같은 곳과 🏠 실내 체험을 섞어 놨어</p>
     ${gpsStatusHtml()}
