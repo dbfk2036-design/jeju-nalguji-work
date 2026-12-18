@@ -255,7 +255,7 @@
   .aibox{border:3px dashed var(--ink);border-radius:16px;padding:10px 12px;margin:8px 0 12px;background:var(--lav);display:grid;gap:6px;font-size:14px}.aibox.ok{border-style:solid;background:var(--mint)}.aibox .btn{justify-self:start}
   .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
   .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
-  /* 오름 도우미(챗봇) 대화창 */
+  /* 몽이(챗봇) 대화창 */
   .chatfab{overflow:hidden;position:absolute;right:14px;bottom:14px;z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
   .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
@@ -381,7 +381,7 @@
   <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이야. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져.</p>
   <p class="demo">시연용이야. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(비 오는 날 장소 19곳)과 <b>oreums.json</b>(오름 20곳, 비 그친 뒤)이야. 숙소는 애월로 가정했고, 숙소·장소 사이 이동 시간은 어림값이야.</p>
   <p>
-    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-chat>오름 도우미</button><button data-go="settings">설정</button><button data-go="pass">여행 패스</button><button data-go="stats">제휴 지표</button>
+    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-chat>몽이</button><button data-go="settings">설정</button><button data-go="pass">여행 패스</button><button data-go="stats">제휴 지표</button>
   </p>
   <p class="demo">수익 시안: 여행 패스(유료, 결제 없이 시연으로만 켜짐)와 장소·추천·완료 화면 맨 아래 제휴 카드 1장. 제휴 가게·가격·쿠폰은 모두 가상의 예시야. 설명은 docs/수익모델.md.</p>
 </div>
@@ -400,8 +400,8 @@
   <div class="screen" id="s-pass"></div>
   <div class="screen" id="s-stats"></div>
   <div class="screen" id="s-exp"></div>
-  <section class="chatpanel" id="chatpanel" role="dialog" aria-label="오름 도우미 대화창" hidden></section>
-  <button class="chatfab" id="chatfab" type="button" aria-label="오름 도우미 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <section class="chatpanel" id="chatpanel" role="dialog" aria-label="몽이 대화창" hidden></section>
+  <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <div class="toast" id="toast"></div>
   <div class="langsheet" id="langsheet" role="dialog" aria-modal="true" aria-label="언어 / 语言 / Language"></div>
 </div>
@@ -887,15 +887,40 @@ document.addEventListener('keydown', e => {   // 버튼 모양 칸(role=button)�
   const t = e.target; if (t.matches && t.matches('[role=button]:not(button)')){ e.preventDefault(); t.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
 });
 
-/* ───── 오름 도우미 (챗봇) ─────
+/* ───── 몽이 (챗봇) ─────
    질문하면 oreums.json 안의 내용으로 답만 해요. 되묻지 않고, 코스를 대신 짜 주지도 않아요. 자료에 없으면 '저장된 정보에는 없어요.'
    답하는 곳: config.js 의 CHAT_CONFIG.mode — 'mock'(이 기기 안에서 oreums.json을 찾아 답함) / 'proxy'(endpoint 서버가 답함) */
 const chatConf = () => window.CHAT_CONFIG || { mode:'mock' };
 const CHAT = { log:[], busy:false, mode:(()=>{ try{ return localStorage.getItem('nalguji-chatmode')==='bot' ? 'bot' : 'agent'; }catch(e){ return 'agent'; } })() };
-const CHAT_HELLO = '안녕, 나는 오름 도우미야. 궁금한 오름을 물어봐';
+const CHAT_HELLO = '안녕, 나는 몽이야. 제주 여행에 대해 궁금한 건 뭐든 물어봐!';
 const CHAT_NONE = '저장된 정보에는 없어.';
-const CHAT_SAMPLES = ['새별오름 오르는 시간', '쉬운 오름이 어디야?', '아부오름 주차장', '코스 짜 줘'];
+const CHAT_SAMPLES = ['비 오는 날 갈 만한 곳', '만장굴 주차', '새별오름 오르는 시간', '코스 짜 줘'];
+/* 몽이는 오름만이 아니라 앱에 저장된 장소(places.json)·실내 체험(experiences.json)도 물어본 만큼만 답해요 */
+let PLACES_RAW = [];
+function chatPlaces(q){
+  const nq = String(q).replace(/\s+/g,'');
+  const key = p => p.이름.split(/[·(（\s]/).filter(Boolean);
+  const hit = PLACES_RAW.filter(p => key(p).some(k => k.length>=2 && nq.includes(k)) || nq.includes(p.이름.replace(/\s+/g,'')));
+  if(hit.length){
+    return hit.slice(0,2).map(p => {
+      const a = [];
+      if(/주차/.test(q)) a.push(p.주차 ? `${p.이름} 주차는 ${p.주차}.` : `${p.이름} 주차는 ${CHAT_NONE}`);
+      if(/가는\s*(법|방법|길)|어떻게\s*가|교통|버스|택시|렌터카/.test(q)) a.push(p.가는방법 ? `${p.이름}: ${p.가는방법.join(' / ')}` : `${p.이름} 가는 방법은 ${CHAT_NONE}`);
+      if(/얼마나|머물|시간|몇\s*분/.test(q) && p.머무는_분) a.push(`${p.이름}은 보통 ${p.머무는_분}분쯤 머물러.`);
+      if(/아이|가족|유모차/.test(q) && p.아이와) a.push(`${p.이름}은 아이 등급이 '${p.아이_등급}'이고, ${p.아이와}.`);
+      if(/비|우천/.test(q) && p.비오는날_포인트) a.push(p.비오는날_포인트);
+      if(/어디|위치|주소/.test(q)) a.push(`${p.이름}은 ${p.위치||''}에 있어. ${p.주소||''}`.trim());
+      if(/입장|요금|가격|운영|영업|예약|혼잡|웨이팅|예보/.test(q)) a.push(`${p.이름}의 그 내용은 ${CHAT_NONE}`);
+      return a.length ? a.join(' ') : `${p.이름}: ${p.종류||'장소'}이고 ${p.위치||''}에 있어. ${p.비오는날_포인트||''}`.trim();
+    }).join('\n');
+  }
+  if(/체험|실내|공방|책방|만들기|클래스/.test(q) && EXPS.length) return `비 오는 날 실내 체험으로 저장된 건 ${EXPS.map(x=>x.이름).join(', ')}이야.`;
+  if(/비\s*오는\s*날|우천|비\s*와|실내/.test(q) && !/오름/.test(q) && PLACES_RAW.length) return `비 오는 날 갈 만한 곳으로 저장된 장소는 ${PLACES_RAW.map(p=>p.이름).join(', ')}이야.`;
+  if(/장소|명소|관광|어디\s*가|갈\s*만한/.test(q) && !/오름/.test(q) && PLACES_RAW.length) return `저장된 장소는 ${PLACES_RAW.length}곳이야: ${PLACES_RAW.map(p=>p.이름).join(', ')}.`;
+  return '';
+}
 function chatLocalAnswer(q){
+  { const pa = chatPlaces(q); if(pa && !/오름/.test(q)) return pa; }
   const nq = String(q).replace(/\s+/g,'');
   const nm = o => o.이름.replace(/\s+/g,'');
   let hit = OREUMS.filter(o => nq.includes(nm(o)) || (/오름$/.test(nm(o)) && nm(o).length>4 && nq.includes(nm(o).slice(0,-2))));
@@ -935,7 +960,7 @@ function chatLocalAnswer(q){
   if(tags.length){ const g=tags[0], a=OREUMS.filter(o=>(o.분위기||[]).includes(g)); return `분위기에 '${g}'이(가) 저장된 오름은 ${names(a)}이야.`; }
   const who = (q.match(/가족|아이|커플|연인|혼자|친구/)||[])[0];
   if(who){ const k=({아이:'가족',연인:'커플'})[who]||who, a=OREUMS.filter(o=>(o.어울리는_동행||[]).includes(k)); if(a.length) return `어울리는 동행에 '${k}'이(가) 저장된 오름은 ${names(a)}이야.`; }
-  return /오름|악$|봉|산/.test(q) ? CHAT_NONE : '오름에 대한 질문에만 답할 수 있어.';
+  return /오름|악$|봉|산/.test(q) ? CHAT_NONE : '제주 여행(오름·장소·실내 체험)에 대한 질문에만 답할 수 있어.';
 }
 /* ───── 코스 제안 (카드) : 이동수단·시간·동행을 되묻고, 모이면 oreums.json 안에서만 골라 카드로 보여 줘요 ───── */
 const CC_OPTS = { how:['렌터카','버스','뚜벅이'], time:['2~3시간','반나절','하루'], who:['가족','커플','혼자','친구'] };
@@ -1095,7 +1120,7 @@ async function chatAsk(q){
       if(!txt) throw new Error('빈 답');
       return txt;
     } finally { clearTimeout(timer); }
-  } catch(e){ return chatLocalAnswer(q) + (CHAT.noAI ? "" : (CHAT.noAI = true, "\n(지금은 AI 연결이 없어서 저장된 오름 정보로 답했어.)")); } }
+  } catch(e){ return chatLocalAnswer(q) + (CHAT.noAI ? "" : (CHAT.noAI = true, "\n(지금은 AI 연결이 없어서 저장된 정보로 답했어.)")); } }
   await new Promise(r => setTimeout(r, 700));   // 생각하는 중… 이 잠깐 보이게
   return chatLocalAnswer(q);
 }
@@ -1148,7 +1173,7 @@ function chatOpen(on){
   const p = $('#chatpanel'), f = $('#chatfab'); if(!p || !f) return;
   if(on===undefined) on = p.hidden;
   p.hidden = !on; f.setAttribute('aria-expanded', String(on)); f.classList.toggle('open', on);
-  f.setAttribute('aria-label', on ? '오름 도우미 닫기' : '오름 도우미 열기');
+  f.setAttribute('aria-label', on ? '몽이 닫기' : '몽이 열기');
   if(on){
     if(!CHAT.log.length) CHAT.log.push({ who:'bot', text:CHAT_HELLO });
     chatModeSync(); chatPaint(); const i = $("#chatin"); if(i) i.focus();
@@ -1157,9 +1182,9 @@ function chatOpen(on){
 function chatInit(){
   const fb = $('#chatfab'); if(fb) fb.innerHTML = mongi('sun');   // 챗봇 버튼 = 몽이
   const p = $('#chatpanel'); if(!p || p.dataset.ready) return; p.dataset.ready = '1';
-  p.innerHTML = `<div class="top"><h2>오름 도우미</h2><button class="iconbtn" type="button" data-chatclose aria-label="닫기">✕</button></div>
+  p.innerHTML = `<div class="top"><h2>몽이</h2><button class="iconbtn" type="button" data-chatclose aria-label="닫기">✕</button></div>
   <div class="chmode" role="group" aria-label="대화 방식"><button type="button" data-chmode="bot">챗봇</button><button type="button" data-chmode="agent">Agent</button><small id="chmdesc"></small></div>
-  <div class="body chatlog" id="chatlog" role="log" aria-live="polite" aria-label="오름 도우미 대화"></div>
+  <div class="body chatlog" id="chatlog" role="log" aria-live="polite" aria-label="몽이 대화"></div>
   <form class="foot chatform" id="chatform" autocomplete="off">
     <div class="chatchips" aria-label="물어볼 만한 질문">${CHAT_SAMPLES.map(s=>`<button type="button" data-chatq="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <div class="chatrow"><input id="chatin" type="text" maxlength="120" placeholder="오름에 대해 물어보세요" aria-label="질문 입력" enterkeyhint="send"><button class="btn main sm" type="submit" id="chatsend">보내기</button></div>
@@ -2201,6 +2226,7 @@ async function start(){
   PHOTOS = (PH && PH.사진) || {};
   EXPS = (X && X.체험) || []; EXP_META = { 비고: (X && X.비고) || '' };
   META = { 비고: (P.비고||'') };
+  PLACES_RAW = P.장소 || [];
   buildItems(P, O);
   if(!ITEMS.length){ const ld=$('#s-push'); ld.innerHTML = lostHtml('정보를 못 불러왔어','인터넷을 확인하고 다시 불러와 볼래?','다시 불러오기','reload'); return; }
   loadWx();
