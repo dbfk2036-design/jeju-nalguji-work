@@ -937,23 +937,28 @@ function chatLocalAnswer(q){
 const CC_OPTS = { how:['렌터카','버스','뚜벅이'], time:['2~3시간','반나절','하루'], who:['가족','커플','혼자','친구'] };
 const CC_ASK = { how:'뭐 타고 다녀?', time:'시간은 얼마나 돼?', who:'누구랑 가?' };
 const CC_RE = {
-  how:[['렌터카',/렌터|렌트|자차|운전|차로|차량|차\s*(있|가져)/],['버스',/버스|대중교통/],['뚜벅이',/뚜벅|도보|걸어|택시|차\s*없/]],
-  time:[['2~3시간',/2\s*~?\s*3\s*시간|두\s*세\s*시간|2시간|3시간|두\s*시간|세\s*시간|1시간|짧게|잠깐/],['반나절',/반나절|4시간|네\s*시간/],['하루',/하루|종일/]],
+  how:[['렌터카',/렌터|렌트|자차|운전|차로|차량|차\s*(있|가져)/],['버스',/버스|대중교통/],['뚜벅이',/뚜벅|도보|걸어|택시|차\s*없|(이동|교통)\s*수단\s*(이|은|는)?\s*(없|못)|이동\s*못/]],
+  time:[['2~3시간',/2\s*~?\s*3\s*시간|두\s*세\s*시간|2시간|3시간|두\s*시간|세\s*시간|1시간|짧게|잠깐/],['30분 이내',/(?:^|\D)(?:[1-2]?\d|30)\s*분|삼십\s*분|십오\s*분|반\s*시간/],['반나절',/반나절|4시간|네\s*시간/],['하루',/하루|종일/]],
   who:[['가족',/가족|아이|아기|부모|엄마|아빠/],['커플',/커플|연인|부부|남친|여친|남자친구|여자친구/],['혼자',/혼자|혼행/],['친구',/친구/]] };
 CHAT.cond = {}; CHAT.flow = false; CHAT.last = null;
-const ccParse = q => { const r = {}; for(const k in CC_RE){ for(const [v,re] of CC_RE[k]) if(re.test(q)){ r[k]=v; break; } } return r; };
+const ccParse = q => { const r = {}; if(/비\s*(오는|올|와|내리|내려)|우천|빗속/.test(q)) r.rain = true; for(const k in CC_RE){ for(const [v,re] of CC_RE[k]) if(re.test(q)){ r[k]=v; break; } } return r; };
 const ccNum = s => { const m = String(s==null?'':s).match(/\d+/g); return m ? Math.max(...m.map(Number)) : 0; };
 const ccFlag = (o, re) => (o.확인필요||[]).some(s => re.test(s));
 const CC_LV = { 쉬움:1, 보통:2, 어려움:3 };
 function ccPick(c){
   const walk = c.how!=='렌터카';                                              // 버스·뚜벅이는 한 쪽에서 적게
-  const cap = { '2~3시간':90, '반나절':180, '하루':300 }[c.time];
-  const maxN = Math.min({ '2~3시간':2, '반나절':3, '하루':4 }[c.time], walk ? 2 : 9);
-  const fit = o => c.time==='2~3시간' ? ccNum(o.왕복_분)<=60 : c.time==='반나절' ? ccNum(o.왕복_분)<=120 : true;
+  const T30 = c.time==='30분 이내';
+  const cap = { '30분 이내':30, '2~3시간':90, '반나절':180, '하루':300 }[c.time];
+  const maxN = Math.min({ '30분 이내':1, '2~3시간':2, '반나절':3, '하루':4 }[c.time], walk ? 2 : 9);
+  const fit = o => T30 ? ccNum(o.왕복_분)<=30 : c.time==='2~3시간' ? ccNum(o.왕복_분)<=60 : c.time==='반나절' ? ccNum(o.왕복_분)<=120 : true;
+  const sureTime = o => !T30 || !ccFlag(o,/시간|분|왕복/);                      // 30분 안에 된다고 말하려면 시간이 확인된 오름이어야 해요
   const safe = o => c.who==='가족' ? o.난이도!=='어려움' : true;
+  const rainOK = o => !c.rain || o.비오는날_가능==="가능";                      // 비 오는 날은 "가능"인 오름만 (불가·조건부는 고르지 않아요)
   const likes = o => (o.어울리는_동행||[]).includes(c.who);
-  let pool = OREUMS.filter(o => fit(o) && safe(o) && likes(o)), relaxed = false;
-  if(!pool.length){ pool = OREUMS.filter(o => fit(o) && safe(o)); relaxed = true; }
+  let pool = OREUMS.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o) && likes(o)), relaxed = false, timeUnsure = false, rainNone = false;
+  if(!pool.length){ pool = OREUMS.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o)); relaxed = true; }
+  if(!pool.length && c.rain){ pool = OREUMS.filter(o => fit(o) && sureTime(o) && safe(o) && o.비오는날_가능==="조건부"); relaxed = true; rainNone = true; }
+  if(!pool.length && T30){ pool = OREUMS.filter(o => fit(o) && safe(o)); relaxed = true; timeUnsure = true; }
   const groups = {}; pool.forEach(o => (groups[o.지역] = groups[o.지역] || []).push(o));
   let best = [], bestScore = -1;
   Object.values(groups).forEach(g => {
@@ -965,16 +970,27 @@ function ccPick(c){
     if(total>bestScore){ bestScore = total; best = pick; }
   });
   best.sort((a,b) => (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2) || ccNum(a.왕복_분)-ccNum(b.왕복_분));   // 가벼운 곳부터
-  return { stops:best, relaxed };
+  return { stops:best, relaxed, timeUnsure, rainNone };
+}
+/* 저장된 정보에 없는 오름·다른 지역을 말하면 코스를 짜기 전에 먼저 알려요 */
+const CC_OTHER = /서울|부산|대구|인천|광주|대전|강원|경주|전주|여수|우도|마라도|가파도|추자|울릉|독도|일본|해외|육지|제주\s*밖/;
+function ccUnknown(q){
+  const nq = q.replace(/\s+/g,""), names = OREUMS.map(o=>o.이름.replace(/\s+/g,""));
+  const oth = nq.match(CC_OTHER);
+  for(const w of (q.match(/[가-힣]{2,}(?:오름|봉|악|산|굴|폭포|해변|섬)/g)||[])){   // 띄어쓰기가 있는 낱말만 (저장된 오름 같은 말은 건너뜀)
+    if(!names.some(n => n.includes(w) || w.includes(n) || (n.endsWith('오름') && n.length>3 && w.includes(n.slice(0,-2))))) return w;
+  }
+  return oth ? oth[0] : null;
 }
 function ccReason(o, c){
   const p = [], mood = (o.분위기||[]).slice(0,2).join('·');
   if(mood) p.push(`${mood} 분위기`);
+  if(c.rain) p.push('비 그친 뒤에 가기');
   if(!ccFlag(o,/동행|난이도/) && (o.어울리는_동행||[]).includes(c.who)) p.push(c.who==='혼자' ? '혼자 가기 좋아' : `${c.who}${c.who==='친구'?'와':'과'} 가기 좋아`);
   return p.join(' · ') || '자료에 있는 오름이야';
 }
 const ccAsk = (fields, first, step) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + (step?`(${step}/3) `:'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
-function ccLine(c){ return `${c.how==='렌터카'?'🚗':'🚶'} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}`; }
+function ccLine(c){ return `${c.how==="렌터카"?"🚗":"🚶"} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}${c.rain?" · ☔ 비 오는 날":""}`; }
 function chatCourse(q){
   if(/이\s*코스로\s*정하/.test(q) && CHAT.last){
     const m = CHAT.last; CHAT.flow = false;
@@ -989,7 +1005,13 @@ function chatCourse(q){
   const intent = /코스|일정|루트|동선|짜\s*줘|짜\s*주|짜줘|계획|어디\s*가/.test(q);
   const p = ccParse(q);
   if(!CHAT.flow && !intent) return null;
-  if(CHAT.flow && !intent && !Object.keys(p).length) return null;           // 코스와 상관없는 질문은 보통 답으로
+  if(intent){ const u = ccUnknown(q); if(u) return { who:'bot', text:`‘${u}’은(는) 저장된 정보에는 없어요. 저장된 오름 ${OREUMS.length}곳 안에서 코스를 짜 줄까?`, opts:['저장된 오름으로 코스 짜기'] }; }
+  if(CHAT.flow && !intent && !Object.keys(p).length){
+    if(/오름|봉|악|산|몇|어디|얼마|언제|왜|뭐|\?/.test(q)) return null;      // 코스와 상관없는 질문은 보통 답으로
+    const ms = ['how','time','who'].filter(k => !CHAT.cond[k]);
+    if(ms.length){ const a = ccAsk([ms[0]], false, 3-ms.length+1); a.text = '그 말은 잘 못 알아들었어. 버튼에서 골라 줘! ' + a.text; return a; }
+    return null;
+  }
   const fresh = !CHAT.flow; if(fresh) CHAT.cond = {};
   CHAT.flow = true; Object.assign(CHAT.cond, p);
   const miss = ['how','time','who'].filter(k => !CHAT.cond[k]);
@@ -1020,12 +1042,15 @@ async function ccFinish(c){
   try{ const cf = chatConf(); aiTried = cf.mode==='proxy' && !!cf.endpoint; ai = await ccAI(c); } catch(e){ ai = null; }
   const noAI = aiTried ? 'AI가 답하지 못해서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.' : '지금은 AI 연결이 없어서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.';
   if(ai && ai.none) return { who:'bot', text:(ai.text||'조건에 맞는 오름은 저장된 정보에는 없어요.'), opts:['시간 바꾸기','동행 바꾸기'] };
-  let stops, reasons = {}, src, text = '', relaxed = false;
+  let stops, reasons = {}, src, text = "", relaxed = false, timeUnsure = false, rainNone = false;
   if(ai){ stops = ai.stops; reasons = ai.reasons; src = 'ai'; text = ai.text; }
-  else { const r = ccPick(c); stops = r.stops; relaxed = r.relaxed; src = 'rule'; }
-  if(!stops.length) return { who:'bot', text:'조건에 맞는 오름은 저장된 정보에는 없어요. 시간이나 동행을 바꿔 볼래?', opts:['시간 바꾸기','동행 바꾸기'] };
+  else { const r = ccPick(c); stops = r.stops; relaxed = r.relaxed; timeUnsure = r.timeUnsure; rainNone = r.rainNone; src = "rule"; }
+  if(!stops.length) return { who:'bot', text:`${c.time==='30분 이내' ? '30분 안에 다녀올 수 있는 오름은' : '조건에 맞는 오름은'} 저장된 정보에는 없어요. 시간이나 동행을 바꿔 볼래?`, opts:['시간 바꾸기','동행 바꾸기'] };
   const notes = [ src==='ai' ? 'AI가 저장된 오름 정보(oreums.json) 안에서 골랐어요.' : noAI ];
-  if(relaxed) notes.push(`조건에 딱 맞는 오름은 저장된 정보에는 없어요. ${c.who} 표시는 없지만 가장 가까운 대안을 골랐어요.`);
+  if(relaxed && !rainNone) notes.push(`조건에 딱 맞는 오름은 저장된 정보에는 없어요. ${c.time==='30분 이내' ? '시간·' : ''}${c.who} 조건이 조금 다르지만 가장 가까운 대안을 골랐어요.`);
+  if(rainNone) notes.push("비 오는 날 갈 수 있다고 저장된 오름은 없어요. 비가 그친 뒤 가기 좋다고 적힌 ‘조건부’ 오름을 골랐고, 비 오는 동안은 실내 체험이 더 좋아요.");
+  if(timeUnsure) notes.push('30분 안에 다녀올 수 있다고 확인된 오름은 저장된 정보에는 없어요. 왕복 시간이 짧게 적힌 곳이지만 시간은 ‘확인 필요’예요.');
+  if(c.how!=='렌터카') notes.push(`${c.how}로 가는 길은 저장된 정보에 없어서 지도 앱에서 확인해 주세요. 한 쪽 지역에서 2곳 안으로만 골랐어요.`);
   if(stops.some(o => ccFlag(o,/시간|분|왕복/) || ccFlag(o,/난이도/))) notes.push('‘확인 필요’는 자료에 아직 없거나 확인이 안 된 정보라 말하지 않았어요.');
   notes.push(CC_NOTE_DATA);
   const m = { who:'bot', kind:'course', c, stops, reasons, src, text, notes };
