@@ -284,6 +284,9 @@
   .cbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
   .csum{align-self:flex-start;border:2.5px solid var(--ink);border-radius:999px;background:var(--lav);font-weight:800;font-size:13px;padding:4px 12px;line-height:1.3}
   .cint{margin:0;font-size:13.5px;font-weight:700}
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .csrc{border:2.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:900;padding:2px 10px;background:var(--apricot)} .csrc.ai{background:var(--mint)}
+  .cnote{border:2.5px dashed #8c969a;border-radius:12px;background:#fff;font-size:12.5px;line-height:1.5;color:#4a565a;padding:7px 10px}
   .cc{display:flex;gap:9px;align-items:flex-start;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px 10px}
   .cc .cn{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);display:grid;place-items:center;font-weight:900;font-size:14px}
   .cc .cb{min-width:0;flex:1} .cc b{font-size:15.5px;font-weight:900}
@@ -970,7 +973,7 @@ function ccReason(o, c){
   if(!ccFlag(o,/동행|난이도/) && (o.어울리는_동행||[]).includes(c.who)) p.push(c.who==='혼자' ? '혼자 가기 좋아' : `${c.who}${c.who==='친구'?'와':'과'} 가기 좋아`);
   return p.join(' · ') || '자료에 있는 오름이야';
 }
-const ccAsk = (fields, first) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
+const ccAsk = (fields, first, step) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + (step?`(${step}/3) `:'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
 function ccLine(c){ return `${c.how==='렌터카'?'🚗':'🚶'} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}`; }
 function chatCourse(q){
   if(/이\s*코스로\s*정하/.test(q) && CHAT.last){
@@ -990,21 +993,52 @@ function chatCourse(q){
   const fresh = !CHAT.flow; if(fresh) CHAT.cond = {};
   CHAT.flow = true; Object.assign(CHAT.cond, p);
   const miss = ['how','time','who'].filter(k => !CHAT.cond[k]);
-  if(miss.length) return ccAsk(miss.slice(0,2), fresh);
-  const c = { ...CHAT.cond }, r = ccPick(c);
-  if(!r.stops.length) return { who:'bot', text:'조건에 맞는 오름이 자료에 없어. 시간이나 동행을 바꿔 볼래?', opts:['시간 바꾸기','동행 바꾸기'] };
-  const m = { who:'bot', kind:'course', c, stops:r.stops,
-    text: r.relaxed ? `조건에 딱 맞는 오름은 자료에 없어. ${c.who} 표시는 없지만 가장 가까운 대안을 골랐어` : '' };
+  if(miss.length) return ccAsk([miss[0]], fresh, 3-miss.length+1);          // 버튼으로 한 가지씩 차례대로 (1/3 → 2/3 → 3/3)
+  return { needAI:true, c:{ ...CHAT.cond } };                                // 조건이 모였어요 → AI 답이 있으면 AI, 없으면 규칙
+}
+/* AI 연결이 있으면(proxy) 그 답을, 없거나 못 받으면 규칙 추천을 보여 줘요. 어느 쪽인지 카드 위 표시와 안내 문구로 알려요 */
+const CC_NOTE_DATA = '이동 시간·주차·입장료는 저장된 정보에 없어서 안내하지 못해요.';
+async function ccAI(c){
+  const cf = chatConf(); if(cf.mode!=='proxy' || !cf.endpoint) return null;
+  const sys = await fetch(cf.courseSystemPromptUrl||'prompts/system-prompt.md', { cache:'no-store' }).then(r=>{ if(!r.ok) throw 0; return r.text(); });
+  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), cf.courseTimeoutMs||12000);
+  try{
+    const question = JSON.stringify({ 모드:'코스', 대화:{ 이동수단:c.how, 가능한_시간:c.time, 동행:c.who },
+      오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요 })) });
+    const res = await fetch(cf.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ system:sys, question }), signal:ctrl.signal });
+    if(!res.ok) throw 0;
+    const t = await res.text(), a = t.indexOf('{'), b = t.lastIndexOf('}');
+    const d = JSON.parse(t.slice(a, b+1));
+    const list = (d.코스||[]).map(x => ({ o:OREUMS.find(o=>o.이름===x.이름), why:String(x.이유||'') })).filter(x=>x.o);   // 자료에 없는 이름은 버려요
+    if(d.종류==='없음' && !list.length) return { none:true, text:String(d.답||'') };
+    if(!list.length) throw 0;
+    return { stops:list.map(x=>x.o), reasons:Object.fromEntries(list.map(x=>[x.o.이름, x.why])), text:String(d.답||'') };
+  } finally { clearTimeout(timer); }
+}
+async function ccFinish(c){
+  let ai = null, aiTried = false;
+  try{ const cf = chatConf(); aiTried = cf.mode==='proxy' && !!cf.endpoint; ai = await ccAI(c); } catch(e){ ai = null; }
+  const noAI = aiTried ? 'AI가 답하지 못해서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.' : '지금은 AI 연결이 없어서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.';
+  if(ai && ai.none) return { who:'bot', text:(ai.text||'조건에 맞는 오름은 저장된 정보에는 없어요.'), opts:['시간 바꾸기','동행 바꾸기'] };
+  let stops, reasons = {}, src, text = '', relaxed = false;
+  if(ai){ stops = ai.stops; reasons = ai.reasons; src = 'ai'; text = ai.text; }
+  else { const r = ccPick(c); stops = r.stops; relaxed = r.relaxed; src = 'rule'; }
+  if(!stops.length) return { who:'bot', text:'조건에 맞는 오름은 저장된 정보에는 없어요. 시간이나 동행을 바꿔 볼래?', opts:['시간 바꾸기','동행 바꾸기'] };
+  const notes = [ src==='ai' ? 'AI가 저장된 오름 정보(oreums.json) 안에서 골랐어요.' : noAI ];
+  if(relaxed) notes.push(`조건에 딱 맞는 오름은 저장된 정보에는 없어요. ${c.who} 표시는 없지만 가장 가까운 대안을 골랐어요.`);
+  if(stops.some(o => ccFlag(o,/시간|분|왕복/) || ccFlag(o,/난이도/))) notes.push('‘확인 필요’는 자료에 아직 없거나 확인이 안 된 정보라 말하지 않았어요.');
+  notes.push(CC_NOTE_DATA);
+  const m = { who:'bot', kind:'course', c, stops, reasons, src, text, notes };
   CHAT.last = m; return m;
 }
-const ccCard = (o, i, c) => `<div class="cc"><span class="cn">${i+1}</span><div class="cb"><b>${esc(o.이름)}</b>
+const ccCard = (o, i, c, why) => `<div class="cc"><span class="cn">${i+1}</span><div class="cb"><b>${esc(o.이름)}</b>
   <div class="cm"><span>⏱ ${ccFlag(o,/시간|분|왕복/) ? '시간 확인 필요' : `왕복 약 ${esc(o.왕복_분)}분`}</span><span class="lv${CC_LV[o.난이도]||2}">🧗 ${ccFlag(o,/난이도/) ? '난이도 확인 필요' : esc(o.난이도)}</span></div>
-  <p>${esc(ccReason(o,c))}</p></div></div>`;
+  <p>${esc(why || ccReason(o,c))}</p></div></div>`;
 async function chatAsk(q){
   const c = chatConf();
-  if(c.mode==='proxy' && c.endpoint){
+  if(c.mode==="proxy" && c.endpoint){ try{
     const sys = await fetch(c.systemPromptUrl||'prompts/chatbot-prompt.md', { cache:'no-store' }).then(r=>{ if(!r.ok) throw new Error('고정 지시 파일을 못 읽었어'); return r.text(); });
-    const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), c.timeoutMs||15000);
+    const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), Math.min(c.timeoutMs||15000, 20000));
     try{
       const res = await fetch(c.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ system:sys, question:q }), signal:ctrl.signal });
       if(!res.ok) throw new Error('서버 응답 '+res.status);
@@ -1014,14 +1048,14 @@ async function chatAsk(q){
       if(!txt) throw new Error('빈 답');
       return txt;
     } finally { clearTimeout(timer); }
-  }
+  } catch(e){ return chatLocalAnswer(q) + (CHAT.noAI ? "" : (CHAT.noAI = true, "\n(지금은 AI 연결이 없어서 저장된 오름 정보로 답했어요.)")); } }
   await new Promise(r => setTimeout(r, 700));   // 생각하는 중… 이 잠깐 보이게
   return chatLocalAnswer(q);
 }
 const chatBub = (m, last) => m.who==='me'
   ? `<div class="msg me"><div class="bub">${esc(m.text)}</div></div>`
   : m.kind==='course'
-  ? `<div class="msg bot">${mongi('sun','av')}<div class="cbox"><div class="csum">${ccLine(m.c)}</div>${m.text?`<p class="cint">${esc(m.text)}</p>`:''}${m.stops.map((o,i)=>ccCard(o,i,m.c)).join('')}${last?`<div class="cbtns"><button class="btn main sm" type="button" data-chatq="이 코스로 정하기">이 코스로 정하기</button><button class="btn sm" type="button" data-chatq="조건 바꾸기">조건 바꾸기</button></div>`:''}</div></div>`
+  ? `<div class="msg bot">${mongi('sun','av')}<div class="cbox"><div class="chead"><div class="csum">${ccLine(m.c)}</div><span class="csrc ${m.src}">${m.src==="ai"?"AI 응답":"규칙 추천"}</span></div>${m.text?`<p class="cint">${esc(m.text)}</p>`:''}${m.stops.map((o,i)=>ccCard(o,i,m.c,(m.reasons||{})[o.이름])).join("")}${m.notes?`<div class="cnote">${m.notes.map(esc).join("<br>")}</div>`:""}${last?`<div class="cbtns"><button class="btn main sm" type="button" data-chatq="이 코스로 정하기">이 코스로 정하기</button><button class="btn sm" type="button" data-chatq="조건 바꾸기">조건 바꾸기</button></div>`:''}</div></div>`
   : `<div class="msg bot">${mongi('sun','av')}<div class="bcol"><div class="bub${m.thinking?' think':''}">${m.thinking ? '생각하는 중…' : esc(m.text).replace(/\n/g,'<br>')}</div>${last && m.opts ? `<div class="copts">${m.opts.map(t=>`<button type="button" data-chatq="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div></div>`;
 function chatPaint(){
   const log = $('#chatlog'); if(!log) return;
@@ -1040,7 +1074,7 @@ async function chatSend(text){
   const wait = { who:'bot', thinking:true }; CHAT.log.push(wait);
   chatPaint();
   let ans;
-  try{ const cm = chatCourse(q); if(cm){ await new Promise(r=>setTimeout(r,600)); ans = cm; } else ans = await chatAsk(q); }
+  try{ let cm = chatCourse(q); if(cm && cm.needAI) cm = await ccFinish(cm.c); else if(cm) await new Promise(r=>setTimeout(r,500)); ans = cm || await chatAsk(q); }
   catch(e){ ans = '지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.'; }
   CHAT.log[CHAT.log.indexOf(wait)] = typeof ans==="string" ? { who:"bot", text:ans } : ans;
   CHAT.busy = false;
