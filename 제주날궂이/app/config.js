@@ -62,3 +62,13 @@ window.CHAT_CONFIG = {
   timeoutMs: 15000,
   systemPromptUrl: 'prompts/chatbot-prompt.md'
 };
+
+/* 가입·로그인 설정 — 처음 화면에서 '로그인 없이 쓰기' / '로그인하고 쓰기'를 골라요.
+   endpoint          가입·로그인을 받는 서버 주소 (예: tools/ai-test-server.ps1 의 '/auth'). 비워 두면 로그인은 못 하고 '로그인 없이 쓰기'만 돼요.
+   recordsEndpoint   로그인한 사람의 기록(몽이에게 한 질문·일정에 담은 곳·👍👎)을 저장하는 주소.
+   가입자 정보(아이디와 비밀번호 해시)와 기록은 서버의 JSON 파일에만 저장돼요. 이 앱(브라우저)에는 로그인 확인용 임시 열쇠만 있고, 창을 닫으면 사라져요.
+   비밀번호는 서버에서 PBKDF2-SHA256으로 해시해 저장해요. 실제로 서비스할 땐 반드시 https 주소를 쓰세요. */
+window.AUTH_CONFIG = {
+  endpoint: '',
+  recordsEndpoint: ''
+};

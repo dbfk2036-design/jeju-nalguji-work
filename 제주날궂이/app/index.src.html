@@ -256,6 +256,7 @@
   .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
   .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
   /* 몽이(챗봇) 대화창 */
+  body.nochat .chatfab, body.nochat .chatpanel{display:none!important}
   .chatfab{overflow:hidden;position:absolute;right:14px;bottom:14px;z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
   .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
@@ -400,6 +401,8 @@
   <div class="screen" id="s-pass"></div>
   <div class="screen" id="s-stats"></div>
   <div class="screen" id="s-exp"></div>
+  <div class="screen" id="s-gate"></div>
+  <div class="screen" id="s-auth"></div>
   <section class="chatpanel" id="chatpanel" role="dialog" aria-label="몽이 대화창" hidden></section>
   <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <div class="toast" id="toast"></div>
@@ -862,7 +865,9 @@ function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name; SEEN = new Set();
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView };
+  if(!AUTH.mode && name!=='gate' && name!=='auth'){ location.hash = '#/gate'; return; }      // 처음엔 먼저 고르게 해요
+  document.body.classList.toggle('nochat', name==='gate' || name==='auth');
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -1143,6 +1148,7 @@ async function chatSend(text){
   if(inp) inp.value = '';
   CHAT.busy = true;
   CHAT.log.push({ who:'me', text:q });
+  recPost('chat', q);
   const wait = { who:'bot', thinking:true }; CHAT.log.push(wait);
   chatPaint();
   let ans;
@@ -1389,6 +1395,7 @@ function setVote(name, v, why){
   const all = myVotes(), old = all[name] || null;
   if(v) all[name] = { v, why:why||null, who:WHO_TAG[taste.ans.who]||'', t:Date.now() }; else delete all[name];
   lsSet(FB_KEY, all); FB_DIRTY = true;
+  recPost('vote', name + ' ' + (v==='up' ? '좋아요' : v==='down' ? '별로예요' : '취소'));
   if(fbConf().mode==='server') sendVote(name, all[name]||null, old);
 }
 /* 이 오름에 더하거나 뺄 점수 (사실은 바꾸지 않고 순서만 바꿔요) */
@@ -1709,7 +1716,8 @@ function resultView(el){
    결제는 붙어 있지 않아. 패스는 "시연으로 켜 보기"만 되고, 숫자(지표)는 이 브라우저 안에만 남아. */
 const money = () => Object.assign({ pass:'off', freeAiTries:0, partnerSlot:'off', stormNoAds:true, prices:[] }, window.MONEY_CONFIG||{});
 const lsGet = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)||'null'); return v==null ? d : v; }catch(e){ return d; } };
-const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const lsSet = (k, v) => { if(AUTH.mode!=='user' && (k===FB_KEY || k===ST_KEY)) return;   /* 로그인 없이 쓰면 의견·지표 기록을 남기지 않아요 */
+  try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const passSold = () => money().pass==='demo';                       // 패스를 파는 설정인가
 function passInfo(){ const p = lsGet('nalguji-pass', null); return p && p.until > Date.now() ? p : null; }
 const premiumOpen = () => !passSold() || !!passInfo();              // 패스를 안 팔면 모두 무료
@@ -2090,7 +2098,7 @@ function place(el, name){
     <button class="btn" data-go="map">다른 곳 볼래</button>
   </div>`;
   const add = el.querySelector('#addplan');
-  if(add) add.onclick=()=>{ state.plan.push(o.name); toast('일정에 담았어! 순서를 맞춰 보자'); go('plan'); };
+  if(add) add.onclick=()=>{ state.plan.push(o.name); recPost('plan', o.name); toast('일정에 담았어! 순서를 맞춰 보자'); go('plan'); };
 }
 
 /* ───── 비 오는 날 실내 체험 (experiences.json) ───── */
@@ -2214,8 +2222,96 @@ function settings(el){
   $('#from',el).onchange=e=>{ s.from=e.target.value; };
   el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ s.who=b.dataset.who; settings(el); });
   $('#save',el).onclick=()=>{ saveSettings(); toast('저장했어!'); go('home'); };
+  accountCard(el);
 }
 
+/* ───── 가입·로그인 ─────
+   처음 화면에서 '로그인 없이 쓰기' / '로그인하고 쓰기'를 골라요. (이 탭을 닫을 때까지 기억해요)
+   · 로그인 없이: 지금처럼 쓰고, 서버에도 이 기기에도 기록(의견·지표·질문)을 남기지 않아요.
+   · 로그인하고: 아이디·비밀번호만으로 가입해요. 비밀번호는 서버가 해시해서 저장하고, 가입자·기록은 서버의 JSON 파일에만 있어요.
+   브라우저에는 로그인 확인용 임시 열쇠만 두고(창을 닫으면 사라져요), 비밀번호는 어디에도 저장하지 않아요. */
+const AUTH = { mode:null, id:null, token:null };
+try{ AUTH.mode = sessionStorage.getItem('nalguji-entry'); const a = JSON.parse(sessionStorage.getItem('nalguji-auth')||'null'); if(a && a.token){ AUTH.id=a.id; AUTH.token=a.token; } if(AUTH.mode==='user' && !AUTH.token) AUTH.mode = null; }catch(e){}
+const authConf = () => window.AUTH_CONFIG || {};
+const authOn = () => !!authConf().endpoint;
+function authSet(mode, id, token){
+  AUTH.mode = mode; AUTH.id = id||null; AUTH.token = token||null;
+  try{ if(mode) sessionStorage.setItem('nalguji-entry', mode); else sessionStorage.removeItem('nalguji-entry');
+       if(token) sessionStorage.setItem('nalguji-auth', JSON.stringify({ id, token })); else sessionStorage.removeItem('nalguji-auth'); }catch(e){}
+}
+async function authCall(path, body, method){
+  const c = authConf(), h = { 'Content-Type':'application/json' }; if(AUTH.token) h.Authorization = 'Bearer ' + AUTH.token;
+  try{
+    const r = await fetch(c.endpoint + path, { method: method||'POST', headers:h, body: body ? JSON.stringify(body) : undefined });
+    let d = {}; try{ d = await r.json(); }catch(e){}
+    return { ok:r.ok, status:r.status, data:d };
+  }catch(e){ return { ok:false, status:0, data:{ 오류:'로그인 서버에 연결할 수 없어. 잠시 뒤에 다시 해 줘' } }; }
+}
+/* 로그인한 사람만, 몽이에게 한 질문·일정에 담은 곳·👍👎를 서버 기록에 남겨요 (로그인 없이 쓰면 아무것도 보내지 않아요) */
+function recPost(type, text){
+  const u = authConf().recordsEndpoint; if(AUTH.mode!=='user' || !AUTH.token || !u) return;
+  fetch(u, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+AUTH.token }, body:JSON.stringify({ type, text:String(text).slice(0,300) }) }).catch(()=>{});
+}
+function gateView(el){
+  el.innerHTML = `<div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:30px 24px">
+    <div style="width:120px;margin:0 auto" aria-hidden="true">${mongi('sun')}</div>
+    <h2 style="margin:4px 0 0">몽이랑 어떻게 쓸래?</h2>
+    <button class="btn main" type="button" id="gGuest" style="width:100%">로그인 없이 쓰기<br><small style="font-weight:500">지금처럼 바로 써. 기록은 남기지 않아</small></button>
+    <button class="btn mint" type="button" id="gUser" style="width:100%">로그인하고 쓰기<br><small style="font-weight:500">몽이한테 한 질문과 담은 일정이 내 기록으로 남아</small></button>
+    <p class="tiny">가입은 아이디와 비밀번호만 받아. 이름·전화번호·이메일은 묻지 않아.</p></div>`;
+  $('#gGuest',el).onclick = () => { authSet('guest'); go('push'); };
+  $('#gUser',el).onclick = () => go('auth');
+}
+function authView(el){
+  let tab = 'login';
+  const paint = () => {
+    const on = authOn(), signup = tab==='signup';
+    el.innerHTML = `${bar('로그인하고 쓰기','gate')}
+    <div class="body" style="padding:16px 22px">
+      <div class="chips" role="tablist"><button class="chip ${!signup?'on':''}" type="button" data-tab="login">로그인</button><button class="chip ${signup?'on':''}" type="button" data-tab="signup">가입</button></div>
+      ${on ? '' : '<p class="tiny" role="alert">지금은 로그인 서버가 연결돼 있지 않아서 로그인할 수 없어. ‘로그인 없이 쓰기’로 들어가 줘.</p>'}
+      <form id="af" autocomplete="on" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <label>아이디<br><input id="aid" name="username" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="영어 소문자·숫자·_ 4~20자" style="width:100%;min-height:44px;font-size:16px;border:3px solid var(--ink);border-radius:12px;padding:0 12px"></label>
+        <label>비밀번호<br><input id="apw" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" maxlength="64" placeholder="8자 이상" style="width:100%;min-height:44px;font-size:16px;border:3px solid var(--ink);border-radius:12px;padding:0 12px"></label>
+        ${signup ? `<label>비밀번호 한 번 더<br><input id="apw2" type="password" autocomplete="new-password" maxlength="64" style="width:100%;min-height:44px;font-size:16px;border:3px solid var(--ink);border-radius:12px;padding:0 12px"></label>` : ''}
+        <p id="aerr" role="alert" class="tiny" style="color:#B3261E;min-height:18px"></p>
+        <button class="btn main" type="submit" id="asub" ${on?'':'disabled'}>${signup?'가입하고 시작하기':'로그인'}</button>
+      </form>
+      <p class="tiny">${signup?'이름·전화번호·이메일은 받지 않아. 비밀번호는 서버가 되돌릴 수 없게 바꿔서 저장해서, 나도 볼 수 없어.':'비밀번호를 잊으면 찾을 방법이 없어. 새 아이디로 가입해 줘.'}</p>
+    </div>`;
+    el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; paint(); });
+    $('#af',el).onsubmit = async ev => {
+      ev.preventDefault();
+      const id = $('#aid',el).value.trim().toLowerCase(), pw = $('#apw',el).value, err = $('#aerr',el), btn = $('#asub',el);
+      if(!id || !pw){ err.textContent = '아이디와 비밀번호를 써 줘'; return; }
+      if(signup && pw !== $('#apw2',el).value){ err.textContent = '비밀번호 두 개가 달라. 다시 확인해 줘'; return; }
+      btn.disabled = true; err.textContent = '';
+      if(signup){ const s = await authCall('/signup', { id, pw }); if(!s.ok){ err.textContent = s.data.오류 || '가입하지 못했어'; btn.disabled = false; return; } }
+      const r = await authCall('/login', { id, pw });
+      if(!r.ok){ err.textContent = r.data.오류 || '로그인하지 못했어'; btn.disabled = false; return; }
+      authSet('user', r.data.id, r.data.token); toast(`${r.data.id}님, 반가워!`); go('push');
+    };
+  };
+  paint();
+}
+/* 설정 화면 맨 위: 지금 어떻게 쓰는 중인지, 로그인·로그아웃, 내 기록 */
+function accountCard(el){
+  const box = document.createElement('div'); box.className = 'setrow'; box.style.cssText = 'flex-wrap:wrap;gap:8px';
+  const user = AUTH.mode==='user';
+  box.innerHTML = user
+    ? `<div>${esc(AUTH.id)}님으로 쓰는 중<small>질문·담은 일정·의견이 내 기록으로 남아</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" id="acRec">내 기록</button><button class="btn sm" type="button" id="acOut">로그아웃</button></div><div id="acList" class="tiny" style="flex-basis:100%"></div>`
+    : `<div>로그인 없이 쓰는 중<small>기록을 남기지 않아</small></div><button class="btn sm" type="button" id="acIn">로그인하기</button>`;
+  const body = el.querySelector('.body'); const first = body.querySelector('.say, .bubble, p'); body.insertBefore(box, first ? first.nextSibling : body.firstChild);
+  if(!user){ $('#acIn',box).onclick = () => { authSet(null); go('gate'); }; return; }
+  $('#acOut',box).onclick = async () => { await authCall('/logout', {}); authSet(null); go('gate'); };
+  $('#acRec',box).onclick = async () => {
+    const l = $('#acList',box);
+    const rr = await fetch(authConf().recordsEndpoint, { headers:{ Authorization:'Bearer '+AUTH.token } }).then(x=>x.json()).catch(()=>null);
+    const rows = (rr && rr.기록) || [];
+    l.innerHTML = rows.length ? rows.slice(-15).reverse().map(x => `${esc(x.t.slice(5,16).replace('T',' '))} · ${({chat:'몽이 질문',plan:'일정에 담음',vote:'의견'})[x.type]||esc(x.type)}: ${esc(x.text)}`).join('<br>') + `<br><button class="btn sm" type="button" id="acClr" style="margin-top:6px">기록 모두 지우기</button>` : '아직 기록이 없어';
+    const c = $('#acClr',l); if(c) c.onclick = async () => { await fetch(authConf().recordsEndpoint + '/clear', { method:'POST', headers:{ Authorization:'Bearer '+AUTH.token } }).catch(()=>{}); l.textContent = '기록을 지웠어'; };
+  };
+}
 /* ───── 시작 ───── */
 async function start(){
   const load = async (f, fb) => { try { const r = await fetch(f); if(!r.ok) throw 0; return await r.json(); } catch(e){ return fb; } };
@@ -2231,6 +2327,7 @@ async function start(){
   if(!ITEMS.length){ const ld=$('#s-push'); ld.innerHTML = lostHtml('정보를 못 불러왔어','인터넷을 확인하고 다시 불러와 볼래?','다시 불러오기','reload'); return; }
   loadWx();
   loadCrowd();   // server 모드일 때만: 다른 여행자들의 👍👎 모음 받아 오기
+  if(AUTH.mode==='user'){ const me = authOn() ? await authCall('/me', null, 'GET') : { ok:false }; if(!me.ok) authSet(null); }   // 지난 로그인이 아직 살아 있는지 확인
   if(!location.hash) location.hash = '#/push';
   route();
 }

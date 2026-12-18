@@ -14,3 +14,9 @@ secrets.*
 service-account*.json
 *.local.js
 *.local.json
+
+# 가입자(아이디·비밀번호 해시)와 로그인한 사람의 기록 — 서버 쪽 파일이라 GitHub에 올라가면 안 돼요
+server-data/
+**/server-data/
+users.json
+records.json
