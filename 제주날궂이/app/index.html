@@ -258,6 +258,7 @@
   .chatfab{overflow:hidden;position:absolute;right:14px;bottom:14px;z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
   .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
+  .chatfab svg{width:46px;height:auto;display:block}
   .chatfab.open svg{display:none}
   .chatfab.open::after{content:"✕";font-size:22px;font-weight:700}
   .chatfab[hidden],.chatpanel[hidden]{display:none}
@@ -966,6 +967,7 @@ function chatOpen(on){
   }
 }
 function chatInit(){
+  const fb = $('#chatfab'); if(fb) fb.innerHTML = mongi('sun');   // 챗봇 버튼 = 몽이
   const p = $('#chatpanel'); if(!p || p.dataset.ready) return; p.dataset.ready = '1';
   p.innerHTML = `<div class="top"><h2>오름 도우미</h2><button class="iconbtn" type="button" data-chatclose aria-label="닫기">✕</button></div>
   <div class="body chatlog" id="chatlog" role="log" aria-live="polite" aria-label="오름 도우미 대화"></div>
