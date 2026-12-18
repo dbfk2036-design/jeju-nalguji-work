@@ -174,6 +174,7 @@
   .lock small{display:block;margin-top:6px;font-size:11.5px;color:var(--soft)}
   .mlinks{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
   .mlink{border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;box-shadow:0 3px 0 var(--ink)}
+  .ratelink{background:var(--mint);margin-top:10px;font-size:13.5px}
   .mlinks.sm .mlink{font-size:12px;padding:4px 10px;min-height:30px;box-shadow:0 2px 0 var(--ink)}
   /* ── 점검 반영: 누르기 쉬운 크기 · 읽기 쉬운 글자 ── */
   :focus-visible{outline:4px solid var(--lav-d);outline-offset:2px}
@@ -2241,6 +2242,7 @@ function expView(el, arg){
       <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span><span>👥 ${esc((x.누구와||[]).join('·'))}</span><span>💳 가격은 곳마다 달라</span></div>
       ${x.예?`<p>💡 ${esc(x.예)}</p>`:''}
       ${x.확인?`<p>⚠ ${esc(x.확인)}</p>`:''}
+      ${x.실제장소?`<a class="mlink ratelink" href="${LINKS.네이버}${encodeURIComponent(x.검색어||x.이름)}" target="_blank" rel="noopener">⭐ 네이버에서 별점·후기 바로 보기</a>`:''}
       <div class="mlinks sm">${mapLinks(q(x))}</div>
     </div>`).join('') || `<div class="empty">${mongi('rain')}<p><b>여기에 맞는 체험이 아직 없어.</b></p></div>`}
     <p class="tiny">${esc(EXP_META.비고||'')}</p>
