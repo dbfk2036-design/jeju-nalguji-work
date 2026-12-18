@@ -143,3 +143,18 @@
 - 아직 실제 AI와 연결해 본 적이 없어요. 요청·답 형식과 검사는 `mock`과, 가짜 서버 응답(정상 답, 목록에 없는 오름이 든 답, 연결 안 되는 주소)으로만 확인했어요.
 - `system-prompt.md`는 앱이 `proxy` 모드에서 `fetch`로 읽어 가요. 파일을 그냥 열었을 때(`file://`)는 읽히지 않을 수 있어요. 웹 주소로 열어야 해요.
 - 고정 지시에 "목록 안에서만 고르기"를 써 뒀지만 AI가 항상 따르는 것은 아니라서, 앱이 답을 한 번 더 검사해요.
+
+## 오름 도우미 (챗봇 대화창)
+
+홈의 "💬 오름 도우미"(주소 `#/chat`)는 질문하면 **답만 하는 챗봇**이에요. 되묻지 않고, 코스를 대신 짜 주지도 않아요. 답의 재료는 `oreums.json` 하나뿐이고, 자료에 없는 것을 물으면 지어내지 않고 **"저장된 정보에는 없어요."** 라고 답해요. 답을 기다리는 동안 "생각하는 중…" 말풍선이 보여요.
+
+| 파일 | 역할 |
+|---|---|
+| `app/prompts/chatbot-prompt.md` | 챗봇에게 매번 똑같이 보내는 고정 지시 (역할·지키는 규칙·답의 모양) |
+| `app/config.js` 의 `CHAT_CONFIG` | `mock`(이 기기 안에서 oreums.json을 찾아 답함, GitHub 웹에서도 됨) / `proxy`(endpoint 서버가 답함) |
+| `tools/ai-test-server.ps1` 의 `/chat` | 내 컴퓨터 테스트용. 앱의 질문 `{system, question}`을 `chat-req-<번호>.json`으로 저장하고, 하위 에이전트가 쓴 `chat-res-<번호>.txt`(답하는 글)를 앱에 돌려줘요 |
+| `tools/build-app.ps1` | `index.src.html` + JSON 자료 → `index.html` 만들기 (화면을 고친 뒤 꼭 실행) |
+
+**내 컴퓨터에서 해 보는 법**: `tools/ai-test-server.ps1 -Root app -Queue <빈 폴더>`를 실행하면 `http://localhost:8770/index.html#/chat`이 열려요. 서버가 `CHAT_CONFIG`를 `proxy`로 바꿔 주고(저장소의 config.js는 안 바뀜), 질문이 오면 Queue 폴더에 파일이 생겨요. 챗봇 역할을 맡은 하위 에이전트가 그 폴더를 지켜보다가 `oreums.json`만 보고 답 파일을 써 줘요.
+
+`proxy` 서버가 돌려주는 답은 글 한 덩어리(`text/plain`)이거나 `{ "답": "…" }` 모양이면 돼요. 실제 서버에서는 API 키를 서버에만 두고 요청 횟수 제한을 꼭 더해야 해요.

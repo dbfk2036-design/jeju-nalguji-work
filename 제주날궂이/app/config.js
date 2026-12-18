@@ -51,3 +51,14 @@ window.MONEY_CONFIG = {
     { id: 'trip', name: '여행 패스 (4일)', days: 4, price: '3,900원', note: '가장 많이 고를 것 같은 상품', best: true }
   ]
 };
+
+/* 오름 도우미(챗봇) 설정 — 대화창은 홈의 '오름 도우미'에서 열어요. 설명은 docs/AI연결구조.md의 '오름 도우미'.
+   mode     'mock'  : 이 기기 안에서 oreums.json을 찾아 답해요. 밖으로 아무것도 보내지 않아요 (GitHub 웹에서 바로 됨)
+            'proxy' : endpoint 서버로 {system, question}을 보내고, 서버가 oreums.json만 보고 쓴 답(글)을 받아 보여 줘요
+   systemPromptUrl 챗봇에게 매번 똑같이 보낼 고정 지시 (역할: 질문에 답만 하기, 자료에 없으면 '저장된 정보에는 없어요.') */
+window.CHAT_CONFIG = {
+  mode: 'mock',
+  endpoint: '',                                  // 예: '/chat'  (mode가 'proxy'일 때만 써요)
+  timeoutMs: 15000,
+  systemPromptUrl: 'prompts/chatbot-prompt.md'
+};
