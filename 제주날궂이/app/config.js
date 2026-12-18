@@ -70,5 +70,7 @@ window.CHAT_CONFIG = {
    비밀번호는 서버에서 PBKDF2-SHA256으로 해시해 저장해요. 실제로 서비스할 땐 반드시 https 주소를 쓰세요. */
 window.AUTH_CONFIG = {
   endpoint: '',
-  recordsEndpoint: ''
+  recordsEndpoint: '',
+  recsEndpoint: '',      // 내 추천 기록 (예: '/recs')
+  adminEndpoint: ''      // 관리자 메뉴 (예: '/admin')
 };

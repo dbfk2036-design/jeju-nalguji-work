@@ -403,6 +403,9 @@
   <div class="screen" id="s-exp"></div>
   <div class="screen" id="s-gate"></div>
   <div class="screen" id="s-auth"></div>
+  <div class="screen" id="s-myrecs"></div>
+  <div class="screen" id="s-myrec"></div>
+  <div class="screen" id="s-admin"></div>
   <section class="chatpanel" id="chatpanel" role="dialog" aria-label="몽이 대화창" hidden></section>
   <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <div class="toast" id="toast"></div>
@@ -865,7 +868,7 @@ function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name; SEEN = new Set();
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView, myrecs: myRecsView, myrec: myRecView, admin: adminView };
   if(!AUTH.mode && name!=='gate' && name!=='auth'){ location.hash = '#/gate'; return; }      // 처음엔 먼저 고르게 해요
   document.body.classList.toggle('nochat', name==='gate' || name==='auth');
   const fn = views[name] || push;
@@ -2230,14 +2233,14 @@ function settings(el){
    · 로그인 없이: 지금처럼 쓰고, 서버에도 이 기기에도 기록(의견·지표·질문)을 남기지 않아요.
    · 로그인하고: 아이디·비밀번호만으로 가입해요. 비밀번호는 서버가 해시해서 저장하고, 가입자·기록은 서버의 JSON 파일에만 있어요.
    브라우저에는 로그인 확인용 임시 열쇠만 두고(창을 닫으면 사라져요), 비밀번호는 어디에도 저장하지 않아요. */
-const AUTH = { mode:null, id:null, token:null };
-try{ AUTH.mode = sessionStorage.getItem('nalguji-entry'); const a = JSON.parse(sessionStorage.getItem('nalguji-auth')||'null'); if(a && a.token){ AUTH.id=a.id; AUTH.token=a.token; } if(AUTH.mode==='user' && !AUTH.token) AUTH.mode = null; }catch(e){}
+const AUTH = { mode:null, id:null, token:null, admin:false };
+try{ AUTH.mode = sessionStorage.getItem('nalguji-entry'); const a = JSON.parse(sessionStorage.getItem('nalguji-auth')||'null'); if(a && a.token){ AUTH.id=a.id; AUTH.token=a.token; AUTH.admin=!!a.admin; } if(AUTH.mode==='user' && !AUTH.token) AUTH.mode = null; }catch(e){}
 const authConf = () => window.AUTH_CONFIG || {};
 const authOn = () => !!authConf().endpoint;
-function authSet(mode, id, token){
-  AUTH.mode = mode; AUTH.id = id||null; AUTH.token = token||null;
+function authSet(mode, id, token, admin){
+  AUTH.mode = mode; AUTH.id = id||null; AUTH.token = token||null; AUTH.admin = !!admin && !!token;
   try{ if(mode) sessionStorage.setItem('nalguji-entry', mode); else sessionStorage.removeItem('nalguji-entry');
-       if(token) sessionStorage.setItem('nalguji-auth', JSON.stringify({ id, token })); else sessionStorage.removeItem('nalguji-auth'); }catch(e){}
+       if(token) sessionStorage.setItem('nalguji-auth', JSON.stringify({ id, token, admin:!!admin })); else sessionStorage.removeItem('nalguji-auth'); }catch(e){}
 }
 async function authCall(path, body, method){
   const c = authConf(), h = { 'Content-Type':'application/json' }; if(AUTH.token) h.Authorization = 'Bearer ' + AUTH.token;
@@ -2289,7 +2292,7 @@ function authView(el){
       if(signup){ const s = await authCall('/signup', { id, pw }); if(!s.ok){ err.textContent = s.data.오류 || '가입하지 못했어'; btn.disabled = false; return; } }
       const r = await authCall('/login', { id, pw });
       if(!r.ok){ err.textContent = r.data.오류 || '로그인하지 못했어'; btn.disabled = false; return; }
-      authSet('user', r.data.id, r.data.token); toast(`${r.data.id}님, 반가워!`); go('push');
+      authSet('user', r.data.id, r.data.token, r.data.admin); toast(`${r.data.id}님, 반가워!`); go('push');
     };
   };
   paint();
@@ -2299,10 +2302,11 @@ function accountCard(el){
   const box = document.createElement('div'); box.className = 'setrow'; box.style.cssText = 'flex-wrap:wrap;gap:8px';
   const user = AUTH.mode==='user';
   box.innerHTML = user
-    ? `<div>${esc(AUTH.id)}님으로 쓰는 중<small>질문·담은 일정·의견이 내 기록으로 남아</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" id="acRec">내 기록</button><button class="btn sm" type="button" id="acOut">로그아웃</button></div><div id="acList" class="tiny" style="flex-basis:100%"></div>`
+    ? `<div>${esc(AUTH.id)}님으로 쓰는 중<small>질문·담은 일정·의견이 내 기록으로 남아</small></div><div style="display:flex;gap:6px"><button class="btn sm" type="button" id="acRecs">내 추천 기록</button>${AUTH.admin ? '<button class="btn sm" type="button" id="acAdm">관리자</button>' : ''}<button class="btn sm" type="button" id="acRec">질문 기록</button><button class="btn sm" type="button" id="acOut">로그아웃</button></div><div id="acList" class="tiny" style="flex-basis:100%"></div>`
     : `<div>로그인 없이 쓰는 중<small>기록을 남기지 않아</small></div><button class="btn sm" type="button" id="acIn">로그인하기</button>`;
   const body = el.querySelector('.body'); const first = body.querySelector('.say, .bubble, p'); body.insertBefore(box, first ? first.nextSibling : body.firstChild);
   if(!user){ $('#acIn',box).onclick = () => { authSet(null); go('gate'); }; return; }
+  $('#acRecs',box).onclick = () => go('myrecs'); const adm = $('#acAdm',box); if(adm) adm.onclick = () => go('admin');
   $('#acOut',box).onclick = async () => { await authCall('/logout', {}); authSet(null); go('gate'); };
   $('#acRec',box).onclick = async () => {
     const l = $('#acList',box);
@@ -2311,6 +2315,107 @@ function accountCard(el){
     l.innerHTML = rows.length ? rows.slice(-15).reverse().map(x => `${esc(x.t.slice(5,16).replace('T',' '))} · ${({chat:'몽이 질문',plan:'일정에 담음',vote:'의견'})[x.type]||esc(x.type)}: ${esc(x.text)}`).join('<br>') + `<br><button class="btn sm" type="button" id="acClr" style="margin-top:6px">기록 모두 지우기</button>` : '아직 기록이 없어';
     const c = $('#acClr',l); if(c) c.onclick = async () => { await fetch(authConf().recordsEndpoint + '/clear', { method:'POST', headers:{ Authorization:'Bearer '+AUTH.token } }).catch(()=>{}); l.textContent = '기록을 지웠어'; };
   };
+}
+/* ───── 내 추천 기록 (로그인한 사람만) ─────
+   몽이가 코스를 추천할 때마다 서버(recommendations.json)에 자동으로 남고, 내 아이디 것만 보여요. 로그인 없이 쓰면 아무것도 저장하지 않아요. */
+async function apiCall(path, body, method){
+  const h = { 'Content-Type':'application/json' }; if(AUTH.token) h.Authorization = 'Bearer ' + AUTH.token;
+  try{ const r = await fetch(path, { method: method || (body ? 'POST' : 'GET'), headers:h, body: body ? JSON.stringify(body) : undefined });
+       let d = {}; try{ d = await r.json(); }catch(e){} return { ok:r.ok, status:r.status, data:d };
+  }catch(e){ return { ok:false, status:0, data:{ 오류:'서버에 연결할 수 없어' } }; }
+}
+const recsUrl = p => (authConf().recsEndpoint || '') + (p||'');
+function recSave(c, m){
+  if(AUTH.mode!=='user' || !AUTH.token || !authConf().recsEndpoint || !m) return;
+  const ok = m.kind==='course';
+  const 추천 = ok ? m.stops.map((o,i) => ({ 순서:i+1, 오름:o.이름, 이유:String((m.reasons && m.reasons[o.이름]) || ccReason(o,c)) })) : [];
+  const 안내 = ok ? m.notes.filter(n => n!==CC_NOTE_DATA).slice(0,3) : (m.text ? [m.text] : []);
+  apiCall(recsUrl(), { 조건:{ 이동수단:c.how, 가능한_시간:c.time, 동행:c.who, ...(c.rain ? { 날씨:'비 오는 날' } : {}) }, 방식: ok && m.src==='ai' ? 'AI' : '규칙', 추천, 안내 }).catch(()=>{});
+}
+const ccFinish0 = ccFinish;
+ccFinish = async function(c){ const m = await ccFinish0(c); try{ recSave(c, m); }catch(e){} return m; };
+const fmtT = s => String(s||'').slice(0,16).replace('T',' ');
+const condText = c => [c.이동수단, c.가능한_시간, c.동행, c.날씨].filter(Boolean).join(' · ');
+async function myRecsView(el){
+  if(AUTH.mode!=='user'){ go('gate'); return; }
+  el.innerHTML = `${bar('내 추천 기록','settings')}<div class="body"><p class="tiny">불러오는 중…</p></div>`;
+  const r = await apiCall(recsUrl(), null, 'GET'), rows = ((r.data && r.data.기록) || []).slice().reverse();
+  el.innerHTML = `${bar('내 추천 기록','settings')}<div class="body">
+    <p class="tiny">몽이가 코스를 추천해 줄 때마다 자동으로 남아. 나만 볼 수 있어.</p>
+    ${r.ok ? '' : `<p class="tiny" role="alert">${esc(r.data.오류||'기록을 불러오지 못했어')}</p>`}
+    ${rows.length ? rows.map(x => `<button class="setrow" type="button" data-go="myrec" data-arg="${esc(x.id)}" style="width:100%;text-align:left;cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:14px;margin:8px 0">
+      <div><b>${esc(fmtT(x.일시))}</b> · ${esc(condText(x.조건||{}))}<small>${x.결과==='코스' ? esc((x.추천||[]).map(o=>o.오름).join(' → ')) : '맞는 오름이 없었어'}</small></div><span aria-hidden="true">›</span></button>`).join('') : '<p>아직 기록이 없어. 몽이에게 “코스 짜 줘”라고 해 봐!</p>'}
+    ${rows.length ? '<button class="btn sm" type="button" id="mrClear" style="margin-top:10px">전체 지우기</button>' : ''}</div>`;
+  const clr = $('#mrClear',el);
+  if(clr) clr.onclick = async () => { if(clr.dataset.sure!=='1'){ clr.dataset.sure='1'; clr.textContent='정말 전부 지울까? 한 번 더 눌러'; return; } await apiCall(recsUrl('/clear'), {}); toast('기록을 모두 지웠어'); myRecsView(el); };
+}
+async function myRecView(el, id){
+  if(AUTH.mode!=='user'){ go('gate'); return; }
+  const r = await apiCall(recsUrl(), null, 'GET'), x = ((r.data && r.data.기록) || []).find(y => y.id===id);
+  if(!x){ el.innerHTML = `${bar('추천 기록','myrecs')}<div class="body"><p>이 기록을 찾을 수 없어. 이미 지웠을 수 있어.</p></div>`; return; }
+  const c = x.조건 || {};
+  el.innerHTML = `${bar('추천 기록','myrecs')}<div class="body">
+    <p class="tiny">${esc(fmtT(x.일시))} · ${x.방식==='AI' ? 'AI 응답' : '규칙 추천'}</p>
+    <div class="setrow"><div>내가 말한 조건<small>${esc(c.이동수단||'-')} · ${esc(c.가능한_시간||'-')} · ${esc(c.동행||'-')}${c.날씨 ? ' · '+esc(c.날씨) : ''}</small></div></div>
+    <h3 style="margin:14px 0 4px">${x.결과==='코스' ? '추천된 오름' : '결과'}</h3>
+    ${(x.추천||[]).length ? x.추천.map(o => `<div class="setrow" style="border:3px solid var(--ink);border-radius:14px;margin:8px 0"><div><b>${esc(o.순서)}. ${esc(o.오름)}</b><small>${esc(o.이유)}</small></div></div>`).join('') : '<p>조건에 맞는 오름이 없었어.</p>'}
+    ${(x.안내||[]).length ? `<h3 style="margin:14px 0 4px">안내</h3>${x.안내.map(n=>`<p class="tiny">${esc(n)}</p>`).join('')}` : ''}
+    <button class="btn sm" type="button" id="mrDel" style="margin-top:12px">이 기록 지우기</button></div>`;
+  const d = $('#mrDel',el);
+  d.onclick = async () => { if(d.dataset.sure!=='1'){ d.dataset.sure='1'; d.textContent='정말 지울까? 한 번 더 눌러'; return; } await apiCall(recsUrl('/delete'), { id }); toast('지웠어'); go('myrecs'); };
+}
+/* ───── 관리자 메뉴 ─────
+   관리자 아이디(서버가 정해 둬요)로 로그인해야 보여요. 메뉴가 보이는지와 상관없이 서버가 요청마다 관리자인지 다시 확인해요.
+   비밀번호·해시·로그인 열쇠, 한 사람의 질문·추천 내용은 서버가 아예 보내지 않아요. */
+const admUrl = p => (authConf().adminEndpoint || '/admin') + p;
+let ADM_TAB = 'members', ADM_FILE = 'oreums.json', ADM_ITEM = '';
+async function adminView(el){
+  if(!AUTH.admin){ el.innerHTML = `${bar('관리자','settings')}<div class="body"><p>관리자만 볼 수 있어.</p></div>`; return; }
+  const tabs = [['members','회원'],['stats','통계'],['data','데이터'],['log','기록']];
+  const paint = body => { el.innerHTML = `${bar('관리자','settings')}<div class="body">
+    <div class="chips" role="tablist">${tabs.map(([k,l]) => `<button class="chip ${ADM_TAB===k?'on':''}" type="button" data-atab="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+    el.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => { ADM_TAB = b.dataset.atab; adminView(el); }); };
+  paint('<p class="tiny">불러오는 중…</p>');
+  const sure = (btn, label, fn) => { btn.onclick = async () => { if(btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent = label; return; } await fn(); }; };
+  if(ADM_TAB==='members'){
+    const r = await apiCall(admUrl('/members'), null, 'GET'); if(!r.ok){ paint(`<p role="alert">${esc(r.data.오류||'불러오지 못했어')}</p>`); return; }
+    const rows = r.data.회원;
+    paint(`<p class="tiny">회원 ${rows.filter(m=>!m.관리자).length}명 (관리자 제외). 비밀번호는 서버도 몰라서 여기에 없어.</p>` + rows.map(m => `<div class="setrow" style="flex-wrap:wrap;gap:6px"><div><b>${esc(m.id)}</b>${m.관리자?' (관리자)':''}${m.잠김?' 🔒':''}<small>가입 ${esc(fmtT(m.가입))} · 최근 ${esc(fmtT(m.최근로그인)||'없음')}</small></div>
+      ${m.관리자 ? '' : `<div style="display:flex;gap:6px">${m.잠김?`<button class="btn sm" type="button" data-unlock="${esc(m.id)}">잠금 풀기</button>`:''}<button class="btn sm" type="button" data-del="${esc(m.id)}">삭제</button></div>`}</div>`).join(''));
+    el.querySelectorAll('[data-unlock]').forEach(b => b.onclick = async () => { await apiCall(admUrl('/unlock'), { id:b.dataset.unlock }); toast('잠금을 풀었어'); adminView(el); });
+    el.querySelectorAll('[data-del]').forEach(b => sure(b, '기록도 함께 지워져. 한 번 더', async () => { await apiCall(admUrl('/delete-member'), { id:b.dataset.del }); toast('삭제했어'); adminView(el); }));
+  } else if(ADM_TAB==='stats'){
+    const r = await apiCall(admUrl('/stats'), null, 'GET'); if(!r.ok){ paint(`<p role="alert">${esc(r.data.오류||'불러오지 못했어')}</p>`); return; }
+    const s = r.data, list = (t, a) => `<div class="setrow" style="display:block"><b>${t}</b><small>${(a||[]).length ? a.map(x=>`${esc(x.이름)} ${x.횟수}`).join(' · ') : '아직 없어'}</small></div>`;
+    const num = (l, v) => `<div style="flex:1 1 40%;border:3px solid var(--ink);border-radius:14px;padding:8px;text-align:center;background:#fff"><b style="font-size:22px">${v}</b><br><small>${l}</small></div>`;
+    paint(`<p class="tiny">전체 합계만 보여. 한 사람의 질문·추천 내용은 볼 수 없어.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${num('회원',s.회원수)}${num('오늘 가입',s.오늘가입)}${num('이번 주 가입',s.이번주가입)}${num('몽이 질문',s.몽이질문)}${num('코스 추천',s.추천횟수)}${num('맞는 오름 없음',s.추천없음)}${num('일정에 담기',s.일정담기)}${num('👍 / 👎',s.좋아요+' / '+s.별로예요)}</div>
+      ${list('많이 추천된 오름', s.많이추천된오름)}${list('많이 물어본 곳', s.많이물어본곳)}${list('이동수단', s.이동수단)}${list('가능한 시간', s.시간)}${list('동행', s.동행)}`);
+  } else if(ADM_TAB==='data'){
+    const r = await apiCall(admUrl('/data'), null, 'GET'); if(!r.ok){ paint(`<p role="alert">${esc(r.data.오류||'불러오지 못했어')}</p>`); return; }
+    const files = Object.keys(r.data.데이터), items = r.data.데이터[ADM_FILE] || [];
+    if(!items.some(i => i.이름===ADM_ITEM)) ADM_ITEM = items[0] ? items[0].이름 : '';
+    const it = items.find(i => i.이름===ADM_ITEM) || {}, fields = r.data.편집칸[ADM_FILE] || [];
+    const hist = (r.data.이력||[]).map((h,i)=>({h,i})).reverse().slice(0,8);
+    paint(`<p class="tiny">고친 값은 앱이 바로 읽어 가. 원본 파일은 그대로 두고, 되돌릴 수 있어.</p>
+      <select id="admF" aria-label="자료 종류">${files.map(f=>`<option value="${esc(f)}" ${f===ADM_FILE?'selected':''}>${f==='oreums.json'?'오름':'장소'}</option>`).join('')}</select>
+      <select id="admI" aria-label="항목">${items.map(i=>`<option ${i.이름===ADM_ITEM?'selected':''}>${esc(i.이름)}</option>`).join('')}</select>
+      ${fields.map(f => f==='확인필요'
+        ? `<div class="setrow" style="display:block"><b>확인필요</b>${(it[f]||[]).length ? (it[f]||[]).map((t,k)=>`<small style="display:flex;gap:6px;align-items:center">${esc(t)} <button class="btn sm" type="button" data-resolve="${k}">확인했어</button></small>`).join('') : '<small>없어</small>'}</div>`
+        : `<div class="setrow" style="display:block"><label><b>${esc(f)}</b><br><input data-field="${esc(f)}" value="${esc(it[f]==null?'':it[f])}" style="width:68%;min-height:40px;font-size:15px;border:3px solid var(--ink);border-radius:10px;padding:0 8px"></label> <button class="btn sm" type="button" data-save="${esc(f)}">저장</button></div>`).join('')}
+      <p id="admMsg" class="tiny" role="alert"></p>
+      <h3 style="margin:12px 0 4px">최근 수정 (되돌리기)</h3>
+      ${hist.length ? hist.map(({h,i}) => `<div class="setrow" style="display:block"><small>${esc(fmtT(h.t))} · ${esc(h.이름)} · ${esc(h.field)}: ${esc(JSON.stringify(h.old))} → ${esc(JSON.stringify(h.new))}${h.되돌림?' (되돌림)':''}</small><button class="btn sm" type="button" data-revert="${i}">이 수정 되돌리기</button></div>`).join('') : '<p class="tiny">아직 수정한 게 없어</p>'}`);
+    const upd = async (field, value) => { const u = await apiCall(admUrl('/data/update'), { file:ADM_FILE, 이름:ADM_ITEM, field, value }); if(!u.ok){ $('#admMsg',el).textContent = u.data.오류 || '저장하지 못했어'; return; } toast('저장했어'); adminView(el); };
+    $('#admF',el).onchange = e => { ADM_FILE = e.target.value; ADM_ITEM = ''; adminView(el); };
+    $('#admI',el).onchange = e => { ADM_ITEM = e.target.value; adminView(el); };
+    el.querySelectorAll('[data-save]').forEach(b => b.onclick = () => { const f = b.dataset.save, v = el.querySelector(`[data-field="${f}"]`).value; upd(f, f==='정상까지_분' || f==='머무는_분' ? (v.trim()!=='' && !isNaN(+v) ? +v : v) : v); });
+    el.querySelectorAll('[data-resolve]').forEach(b => b.onclick = () => upd('확인필요', (it.확인필요||[]).filter((_,k) => k !== +b.dataset.resolve)));
+    el.querySelectorAll('[data-revert]').forEach(b => b.onclick = async () => { await apiCall(admUrl('/data/revert'), { index:+b.dataset.revert }); toast('되돌렸어'); adminView(el); });
+  } else {
+    const r = await apiCall(admUrl('/log'), null, 'GET'); if(!r.ok){ paint(`<p role="alert">${esc(r.data.오류||'불러오지 못했어')}</p>`); return; }
+    paint(`<p class="tiny">관리자가 한 일이야. 여기서는 지울 수 없어.</p>` + ((r.data.로그||[]).slice(-40).reverse().map(l => `<div class="setrow"><div><small>${esc(fmtT(l.t))} · ${esc(l.admin)}</small>${esc(l.what)}</div></div>`).join('') || '<p class="tiny">아직 없어</p>'));
+  }
 }
 /* ───── 시작 ───── */
 async function start(){
