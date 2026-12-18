@@ -84,7 +84,8 @@ $overFile = Join-Path $Data 'data-overrides.json'       # 서비스 데이터 �
 $histFile = Join-Path $Data 'data-history.json'         # 수정 이력 (되돌리기용)
 $AdminIds = @('admin')                                  # 관리자 아이디. 일반 가입으로는 이 아이디를 만들 수 없어요
 function New-D { return @{} }
-function Is-Admin($id) { return ($id -and ($AdminIds -contains $id)) }
+function Arr($x) { $l = New-Object 'System.Collections.Generic.List[object]'; if ($x) { foreach ($y in $x) { $l.Add($y) } }; return ,$l.ToArray() }   # 빈 목록도 안전하게 보내요
+function Is-Admin($id) { if (-not $id) { return $false }; $uu = Load-Json $usersFile; return ($uu.ContainsKey($id) -and [string]$uu[$id]['role'] -eq '관리자') }   # 가입자 정보의 role(일반/관리자)로 구분해요
 function Add-Log([string]$who, [string]$what) {
   $l = New-Object 'System.Collections.Generic.List[object]'; $o = Load-Json $adminLog
   if ($o.ContainsKey('log')) { foreach ($x in $o['log']) { $l.Add($x) } }
@@ -97,19 +98,27 @@ $u0 = Load-Json $usersFile
 if (-not $u0.ContainsKey('admin')) {
   $rb = New-Object byte[] 9; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($rb); $apw = ([Convert]::ToBase64String($rb)) -replace '[+/=]', 'x'
   $salt = New-Object byte[] 16; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($salt)
-  $r = New-D; $r['salt'] = [Convert]::ToBase64String($salt); $r['hash'] = (New-Hash $apw $salt $AuthIter); $r['iter'] = $AuthIter; $r['algo'] = 'PBKDF2-SHA256'; $r['created'] = (Get-Date).ToString('s')
+  $r = New-D; $r['salt'] = [Convert]::ToBase64String($salt); $r['hash'] = (New-Hash $apw $salt $AuthIter); $r['iter'] = $AuthIter; $r['algo'] = 'PBKDF2-SHA256'; $r['created'] = (Get-Date).ToString('s'); $r['role'] = '관리자'
   $u0['admin'] = $r; Save-Json $usersFile $u0
   [IO.File]::WriteAllText((Join-Path $Data 'admin-first-password.txt'), "관리자 아이디: admin`n첫 비밀번호: $apw`n(로그인한 뒤 이 파일은 지워도 돼요)`n", $utf8)
   Write-Host "관리자 계정을 만들었어요. 첫 비밀번호는 $Data\admin-first-password.txt 에 있어요"
 }
+$u0 = Load-Json $usersFile; $mig = $false          # 예전 가입자에게 role 이 없으면 채워 줘요 (admin 만 관리자)
+foreach ($k in @($u0.Keys)) { if (-not $u0[$k].ContainsKey('role')) { $u0[$k]['role'] = $(if ($k -eq 'admin') { '관리자' } else { '일반' }); $mig = $true } }
+if ($mig) { Save-Json $usersFile $u0 }
 # 서비스 데이터: 원본 json + 수정값. 관리자가 고칠 수 있는 칸만 허용해요
 $EditFields = @{ 'oreums.json' = @('왕복_분','정상까지_분','난이도','추천계절','비오는날_가능','한줄소개','확인필요'); 'places.json' = @('주차','머무는_분','아이_등급','비오는날_포인트') }
 $ListKey = @{ 'oreums.json' = '오름'; 'places.json' = '장소' }
-function Merged-Data([string]$file) {
-  $d = $json.DeserializeObject([IO.File]::ReadAllText((Join-Path $Root $file), $utf8))
-  $ov = Load-Json $overFile; if (-not $ov.ContainsKey($file)) { return $d }
-  foreach ($item in $d[$ListKey[$file]]) { $n = [string]$item['이름']; if ($ov[$file].ContainsKey($n)) { foreach ($k in @($ov[$file][$n].Keys)) { $item[$k] = $ov[$file][$n][$k] } } }
-  return $d
+function Merged-Data([string]$file) {      # 원본 + 관리자가 추가한 것 − 관리자가 삭제한 것, 그 위에 고친 값 덧씌우기
+  $d = $json.DeserializeObject([IO.File]::ReadAllText((Join-Path $Root $file), $utf8)); $key = $ListKey[$file]
+  $ov = Load-Json $overFile; $del = @(); $add = @()
+  if ($ov.ContainsKey('__deleted__') -and $ov['__deleted__'].ContainsKey($file)) { $del = @($ov['__deleted__'][$file]) }
+  if ($ov.ContainsKey('__added__') -and $ov['__added__'].ContainsKey($file)) { $add = @($ov['__added__'][$file]) }
+  $list = New-Object 'System.Collections.Generic.List[object]'
+  foreach ($i in $d[$key]) { if ($del -notcontains [string]$i['이름']) { $list.Add($i) } }
+  foreach ($i in $add) { if ($del -notcontains [string]$i['이름']) { $list.Add($i) } }
+  if ($ov.ContainsKey($file)) { foreach ($i in $list) { $n = [string]$i['이름']; if ($ov[$file].ContainsKey($n)) { foreach ($k in @($ov[$file][$n].Keys)) { $i[$k] = $ov[$file][$n][$k] } } } }
+  $d[$key] = $list.ToArray(); return $d
 }
 while ($l.IsListening) {
   $c = $l.GetContext()
@@ -196,7 +205,7 @@ while ($l.IsListening) {
       $users = Load-Json $usersFile
       if ($path -eq '/admin/members') {
         $rows = New-Object 'System.Collections.Generic.List[object]'
-        foreach ($k in $users.Keys) { $r = New-D; $r['id'] = $k; $r['가입'] = [string]$users[$k]['created']; $r['최근로그인'] = [string]$users[$k]['last']; $f = $Fails[$k]; $r['잠김'] = [bool]($f -and $f.n -ge 5 -and $now -lt $f.until); $r['관리자'] = (Is-Admin $k); $rows.Add($r) }   # 해시·소금은 절대 안 보내요
+        foreach ($k in $users.Keys) { $r = New-D; $r['id'] = $k; $r['가입'] = [string]$users[$k]['created']; $r['최근로그인'] = [string]$users[$k]['last']; $f = $Fails[$k]; $r['잠김'] = [bool]($f -and $f.n -ge 5 -and $now -lt $f.until); $r['관리자'] = ([string]$users[$k]['role'] -eq '관리자'); $r['역할'] = [string]$users[$k]['role']; $rows.Add($r) }   # 해시·소금은 절대 안 보내요
         Send-Json $c 200 @{ 회원 = $rows.ToArray() }; continue
       }
       if ($path -eq '/admin/unlock') { $b = Read-Body $c; $id = [string]$b['id']; $Fails.Remove($id); Add-Log $me "잠금 풀기: $id"; Send-Json $c 200 @{ 성공 = $true }; continue }
@@ -224,7 +233,9 @@ while ($l.IsListening) {
       }
       if ($path -eq '/admin/data' -and $c.Request.HttpMethod -eq 'GET') {
         $o = @{}; foreach ($f in $EditFields.Keys) { $o[$f] = (Merged-Data $f)[$ListKey[$f]] }
-        $hh = Load-Json $histFile; Send-Json $c 200 @{ 편집칸 = $EditFields; 데이터 = $o; 이력 = $(if ($hh.ContainsKey('h')) { $hh['h'] } else { [object[]]@() }) }; continue
+        $hh = Load-Json $histFile; $ov0 = Load-Json $overFile; $dl0 = @{}
+        foreach ($f in $EditFields.Keys) { $tl = New-Object 'System.Collections.Generic.List[object]'; if ($ov0.ContainsKey('__deleted__') -and $ov0['__deleted__'].ContainsKey($f)) { foreach ($x in $ov0['__deleted__'][$f]) { $tl.Add($x) } }; $dl0[$f] = $tl.ToArray() }
+        Send-Json $c 200 @{ 삭제됨 = $dl0; 편집칸 = $EditFields; 데이터 = $o; 이력 = (Arr $(if ($hh.ContainsKey('h')) { $hh['h'] })) }; continue
       }
       if ($path -eq '/admin/data/update' -or $path -eq '/admin/data/revert') {
         $b = Read-Body $c; $ov = Load-Json $overFile; $hh = Load-Json $histFile
@@ -236,7 +247,7 @@ while ($l.IsListening) {
           if (-not $cur) { Send-Json $c 404 @{ 오류 = '없는 항목이야' }; continue }
           if ($field -eq '난이도' -and $val -notin @('쉬움','보통','어려움')) { Send-Json $c 400 @{ 오류 = '난이도는 쉬움·보통·어려움 중에서 골라 줘' }; continue }
           if ($field -eq '비오는날_가능' -and $val -notin @('가능','조건부','불가')) { Send-Json $c 400 @{ 오류 = '가능·조건부·불가 중에서 골라 줘' }; continue }
-          if ($field -eq '확인필요') { $val = @($val | ForEach-Object { [string]$_ } | Select-Object -First 20) } elseif ($val -is [string]) { $val = $val.Substring(0, [math]::Min(300, $val.Length)) }
+          if ($field -eq '확인필요') { $vl = New-Object 'System.Collections.Generic.List[object]'; foreach ($pp in @($val)) { if ($vl.Count -lt 20) { $vl.Add([string]$pp) } }; $val = $vl.ToArray() } elseif ($val -is [string]) { $val = $val.Substring(0, [math]::Min(300, $val.Length)) }
           $h = New-D; $h['t'] = $now.ToString('s'); $h['admin'] = $me; $h['file'] = $f; $h['이름'] = $n; $h['field'] = $field; $h['old'] = $cur[$field]; $h['new'] = $val; $hl.Add($h)
           Add-Log $me "데이터 수정: $f / $n / $field"
         } else {
@@ -251,7 +262,49 @@ while ($l.IsListening) {
         $hh['h'] = $hl.ToArray(); Save-Json $histFile $hh; Save-Json $overFile $ov
         Send-Json $c 200 @{ 성공 = $true }; continue
       }
-      if ($path -eq '/admin/log') { $o = Load-Json $adminLog; Send-Json $c 200 @{ 로그 = $(if ($o.ContainsKey('log')) { $o['log'] } else { [object[]]@() }) }; continue }
+      if ($path -eq '/admin/member') {                                   # 회원 한 명의 이용 기록 (비밀번호·해시는 없음). 열람은 관리자 기록에 남아요
+        $id = [string]$c.Request.QueryString['id']
+        if (-not $users.ContainsKey($id)) { Send-Json $c 404 @{ 오류 = '없는 아이디야' }; continue }
+        $rec = Load-Json $recFile; $rcs = Load-Json $recsFile
+        Add-Log $me "회원 이용 기록 열람: $id"
+        Send-Json $c 200 @{ id = $id; 역할 = [string]$users[$id]['role']; 가입 = [string]$users[$id]['created']; 최근로그인 = [string]$users[$id]['last']; 활동 = (Arr $(if ($rec.ContainsKey($id)) { $rec[$id] })); 추천 = (Arr $(if ($rcs.ContainsKey($id)) { $rcs[$id] })) }; continue
+      }
+      if ($path -eq '/admin/data/add' -or $path -eq '/admin/data/delete' -or $path -eq '/admin/data/restore') {
+        $b = Read-Body $c; $f = [string]$b['file']; $ov = Load-Json $overFile
+        if (-not $ListKey.ContainsKey($f)) { Send-Json $c 400 @{ 오류 = '없는 자료야' }; continue }
+        foreach ($k in @('__added__','__deleted__')) { if (-not $ov.ContainsKey($k)) { $ov[$k] = New-D } }
+        $cur = @{}; foreach ($i in (Merged-Data $f)[$ListKey[$f]]) { $cur[[string]$i['이름']] = $true }
+        if ($path -eq '/admin/data/add') {
+          $it = $b['item']; $n = ([string]$it['이름']).Trim()
+          if ($n.Length -lt 1 -or $n.Length -gt 30) { Send-Json $c 400 @{ 오류 = '이름은 1~30자로 써 줘' }; continue }
+          if ($cur.ContainsKey($n)) { Send-Json $c 409 @{ 오류 = '같은 이름이 이미 있어' }; continue }
+          $new = New-D; $new['이름'] = $n
+          $bad = ""
+          $allow = $(if ($f -eq 'oreums.json') { @('지역','위치','정상까지_분','왕복_분','난이도','추천계절','비오는날_가능','한줄소개','어울리는_동행','분위기') } else { @('종류','위치','주소','주차','머무는_분','아이_등급','비오는날_포인트') })
+          foreach ($k in $allow) {
+            $v = $it[$k]; if ($null -eq $v -or ([string]$v).Trim() -eq '') { continue }
+            if ($k -in @('어울리는_동행','분위기')) { $ll = New-Object 'System.Collections.Generic.List[object]'; foreach ($pp in ([string]$v -split '[,，、]')) { $tt = $pp.Trim(); if ($tt -and $ll.Count -lt 8) { $ll.Add($tt) } }; $new[$k] = $ll.ToArray() }
+            elseif ($k -in @('정상까지_분','머무는_분')) { $num = 0; if ([int]::TryParse([string]$v, [ref]$num)) { $new[$k] = $num } else { $bad = "$k 는 숫자로 써 줘" } }
+            else { $s = ([string]$v).Trim(); $new[$k] = $s.Substring(0, [math]::Min(300, $s.Length)) }
+          }
+          if ($bad) { Send-Json $c 400 @{ 오류 = $bad }; continue }
+          if ($new.ContainsKey('난이도') -and $new['난이도'] -notin @('쉬움','보통','어려움')) { Send-Json $c 400 @{ 오류 = '난이도는 쉬움·보통·어려움 중에서 골라 줘' }; continue }
+          if ($new.ContainsKey('비오는날_가능') -and $new['비오는날_가능'] -notin @('가능','조건부','불가')) { Send-Json $c 400 @{ 오류 = '비 오는 날은 가능·조건부·불가 중에서 골라 줘' }; continue }
+          if ($f -eq 'oreums.json') { $new['확인필요'] = @('관리자가 직접 추가한 항목이라 값이 아직 확인되지 않았어'); $new['자료상태'] = '관리자 추가' }
+          $al = New-Object 'System.Collections.Generic.List[object]'; if ($ov['__added__'].ContainsKey($f)) { foreach ($x in $ov['__added__'][$f]) { $al.Add($x) } }
+          $al.Add($new); $ov['__added__'][$f] = $al.ToArray(); Save-Json $overFile $ov; Add-Log $me "데이터 추가: $f / $n"
+        } else {
+          $n = [string]$b['이름']
+          $dl = New-Object 'System.Collections.Generic.List[object]'; if ($ov['__deleted__'].ContainsKey($f)) { foreach ($x in $ov['__deleted__'][$f]) { $dl.Add($x) } }
+          if ($path -eq '/admin/data/delete') {
+            if (-not $cur.ContainsKey($n)) { Send-Json $c 404 @{ 오류 = '없는 항목이야' }; continue }
+            $dl.Add($n); Add-Log $me "데이터 삭제: $f / $n"
+          } else { $keep = New-Object 'System.Collections.Generic.List[object]'; foreach ($x in $dl) { if ([string]$x -ne $n) { $keep.Add($x) } }; $dl = $keep; Add-Log $me "데이터 복원: $f / $n" }
+          $ov['__deleted__'][$f] = $dl.ToArray(); Save-Json $overFile $ov
+        }
+        Send-Json $c 200 @{ 성공 = $true }; continue
+      }
+      if ($path -eq '/admin/log') { $o = Load-Json $adminLog; Send-Json $c 200 @{ 로그 = (Arr $(if ($o.ContainsKey('log')) { $o['log'] })) }; continue }
       Send-Json $c 404 @{ 오류 = '없는 주소야' }; continue
     }
     if ($path -like '/auth/*' -or $path -like '/records*') {
@@ -264,7 +317,7 @@ while ($l.IsListening) {
         $u = Load-Json $usersFile
         if ($u.ContainsKey($id)) { Send-Json $c 409 @{ 오류 = '이미 있는 아이디야. 다른 걸로 해 줘' }; continue }
         $salt = New-Object byte[] 16; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($salt)
-        $u[$id] = @{ salt = [Convert]::ToBase64String($salt); hash = (New-Hash $pw $salt $AuthIter); iter = $AuthIter; algo = 'PBKDF2-SHA256'; created = $now.ToString('s') }
+        $u[$id] = @{ role = '일반'; salt = [Convert]::ToBase64String($salt); hash = (New-Hash $pw $salt $AuthIter); iter = $AuthIter; algo = 'PBKDF2-SHA256'; created = $now.ToString('s') }
         Save-Json $usersFile $u
         Write-Host "[$(Get-Date -Format HH:mm:ss)] 가입: $id"
         Send-Json $c 200 @{ 성공 = $true }; continue

@@ -2368,20 +2368,34 @@ async function myRecView(el, id){
    관리자 아이디(서버가 정해 둬요)로 로그인해야 보여요. 메뉴가 보이는지와 상관없이 서버가 요청마다 관리자인지 다시 확인해요.
    비밀번호·해시·로그인 열쇠, 한 사람의 질문·추천 내용은 서버가 아예 보내지 않아요. */
 const admUrl = p => (authConf().adminEndpoint || '/admin') + p;
-let ADM_TAB = 'members', ADM_FILE = 'oreums.json', ADM_ITEM = '';
+let ADM_TAB = 'members', ADM_FILE = 'oreums.json', ADM_ITEM = '', ADM_MEMBER = '', ADM_ADD = false;
 async function adminView(el){
   if(!AUTH.admin){ el.innerHTML = `${bar('관리자','settings')}<div class="body"><p>관리자만 볼 수 있어.</p></div>`; return; }
   const tabs = [['members','회원'],['stats','통계'],['data','데이터'],['log','기록']];
   const paint = body => { el.innerHTML = `${bar('관리자','settings')}<div class="body">
     <div class="chips" role="tablist">${tabs.map(([k,l]) => `<button class="chip ${ADM_TAB===k?'on':''}" type="button" data-atab="${k}">${l}</button>`).join('')}</div>${body}</div>`;
-    el.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => { ADM_TAB = b.dataset.atab; adminView(el); }); };
+    el.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => { ADM_TAB = b.dataset.atab; ADM_MEMBER = ''; adminView(el); }); };
   paint('<p class="tiny">불러오는 중…</p>');
   const sure = (btn, label, fn) => { btn.onclick = async () => { if(btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent = label; return; } await fn(); }; };
-  if(ADM_TAB==='members'){
+  if(ADM_TAB==='members' && ADM_MEMBER){        // 회원 한 명의 이용 기록 (비밀번호·해시는 서버가 안 보내요. 열람은 관리자 기록에 남아요)
+    const r = await apiCall(admUrl('/member?id=' + encodeURIComponent(ADM_MEMBER)), null, 'GET'), d = r.data || {};
+    const back = `<button class="btn sm" type="button" id="admBack">‹ 회원 목록</button>`;
+    if(!r.ok){ paint(`${back}<p role="alert">${esc(d.오류||'불러오지 못했어')}</p>`); $('#admBack',el).onclick = () => { ADM_MEMBER = ''; adminView(el); }; return; }
+    const act = (d.활동||[]).slice(-30).reverse(), rc = (d.추천||[]).slice().reverse();
+    paint(`${back}<h3 style="margin:10px 0 2px">${esc(d.id)} <small>(${esc(d.역할||'일반')})</small></h3>
+      <p class="tiny">가입 ${esc(fmtT(d.가입))} · 최근 로그인 ${esc(fmtT(d.최근로그인)||'없음')}<br>이 화면을 연 것은 관리자 기록에 남아.</p>
+      <h3 style="margin:10px 0 4px">추천 기록 ${rc.length}건</h3>
+      ${rc.length ? rc.map(x => `<div class="setrow" style="display:block"><b>${esc(fmtT(x.일시))}</b> · ${esc(condText(x.조건||{}))}<small>${x.결과==='코스' ? esc((x.추천||[]).map(o=>o.오름).join(' → ')) : '맞는 오름 없음'} · ${esc(x.방식)}</small></div>`).join('') : '<p class="tiny">없어</p>'}
+      <h3 style="margin:10px 0 4px">활동 기록 (최근 30건)</h3>
+      ${act.length ? act.map(x => `<div class="setrow" style="display:block"><small>${esc(fmtT(x.t))} · ${({chat:'몽이 질문',plan:'일정에 담음',vote:'의견'})[x.type]||esc(x.type)}</small>${esc(x.text)}</div>`).join('') : '<p class="tiny">없어</p>'}`);
+    $('#admBack',el).onclick = () => { ADM_MEMBER = ''; adminView(el); };
+  } else if(ADM_TAB==='members'){
     const r = await apiCall(admUrl('/members'), null, 'GET'); if(!r.ok){ paint(`<p role="alert">${esc(r.data.오류||'불러오지 못했어')}</p>`); return; }
     const rows = r.data.회원;
     paint(`<p class="tiny">회원 ${rows.filter(m=>!m.관리자).length}명 (관리자 제외). 비밀번호는 서버도 몰라서 여기에 없어.</p>` + rows.map(m => `<div class="setrow" style="flex-wrap:wrap;gap:6px"><div><b>${esc(m.id)}</b>${m.관리자?' (관리자)':''}${m.잠김?' 🔒':''}<small>가입 ${esc(fmtT(m.가입))} · 최근 ${esc(fmtT(m.최근로그인)||'없음')}</small></div>
+      <div style="display:flex;gap:6px"><button class="btn sm" type="button" data-mrec="${esc(m.id)}">이용 기록</button></div>
       ${m.관리자 ? '' : `<div style="display:flex;gap:6px">${m.잠김?`<button class="btn sm" type="button" data-unlock="${esc(m.id)}">잠금 풀기</button>`:''}<button class="btn sm" type="button" data-del="${esc(m.id)}">삭제</button></div>`}</div>`).join(''));
+    el.querySelectorAll('[data-mrec]').forEach(b => b.onclick = () => { ADM_MEMBER = b.dataset.mrec; adminView(el); });
     el.querySelectorAll('[data-unlock]').forEach(b => b.onclick = async () => { await apiCall(admUrl('/unlock'), { id:b.dataset.unlock }); toast('잠금을 풀었어'); adminView(el); });
     el.querySelectorAll('[data-del]').forEach(b => sure(b, '기록도 함께 지워져. 한 번 더', async () => { await apiCall(admUrl('/delete-member'), { id:b.dataset.del }); toast('삭제했어'); adminView(el); }));
   } else if(ADM_TAB==='stats'){
@@ -2403,15 +2417,31 @@ async function adminView(el){
       ${fields.map(f => f==='확인필요'
         ? `<div class="setrow" style="display:block"><b>확인필요</b>${(it[f]||[]).length ? (it[f]||[]).map((t,k)=>`<small style="display:flex;gap:6px;align-items:center">${esc(t)} <button class="btn sm" type="button" data-resolve="${k}">확인했어</button></small>`).join('') : '<small>없어</small>'}</div>`
         : `<div class="setrow" style="display:block"><label><b>${esc(f)}</b><br><input data-field="${esc(f)}" value="${esc(it[f]==null?'':it[f])}" style="width:68%;min-height:40px;font-size:15px;border:3px solid var(--ink);border-radius:10px;padding:0 8px"></label> <button class="btn sm" type="button" data-save="${esc(f)}">저장</button></div>`).join('')}
+      ${ADM_ITEM ? '<button class="btn sm" type="button" id="admDelItem" style="margin-top:8px">이 항목 삭제</button>' : ''}
       <p id="admMsg" class="tiny" role="alert"></p>
+      <button class="btn sm" type="button" id="admAddToggle">${ADM_ADD ? '새 항목 추가 닫기' : '＋ 새 항목 추가'}</button>
+      ${ADM_ADD ? `<div class="setrow" style="display:block;border:3px dashed var(--ink);border-radius:14px;margin-top:8px"><p class="tiny">이름은 꼭 써 줘. 나머지는 비워도 돼. ${ADM_FILE==='oreums.json' ? '추가한 오름은 ‘확인필요’로 표시돼서 몽이가 시간·난이도를 말하지 않아.' : ''}</p>
+        ${(ADM_FILE==='oreums.json' ? [['이름','이름'],['지역','지역(예: 동)'],['위치','위치'],['정상까지_분','정상까지 분(숫자)'],['왕복_분','왕복 분(예: 40~50)'],['난이도','쉬움/보통/어려움'],['추천계절','추천 계절'],['비오는날_가능','가능/조건부/불가'],['어울리는_동행','어울리는 동행(쉼표로)'],['분위기','분위기(쉼표로)'],['한줄소개','한 줄 소개']] : [['이름','이름'],['종류','종류(예: 동굴)'],['위치','위치'],['주소','주소'],['주차','주차'],['머무는_분','머무는 분(숫자)'],['아이_등급','아이 등급'],['비오는날_포인트','비 오는 날 포인트']]).map(([k,l]) => `<input data-new="${k}" placeholder="${esc(l)}" aria-label="${esc(l)}" style="width:100%;min-height:40px;font-size:15px;border:3px solid var(--ink);border-radius:10px;padding:0 8px;margin:3px 0">`).join('')}
+        <button class="btn main sm" type="button" id="admAddGo" style="margin-top:6px">추가하기</button></div>` : ''}
+      ${((r.data.삭제됨||{})[ADM_FILE]||[]).length ? `<h3 style="margin:12px 0 4px">삭제한 항목</h3>${r.data.삭제됨[ADM_FILE].map(n => `<div class="setrow"><div>${esc(n)}</div><button class="btn sm" type="button" data-restore="${esc(n)}">복원</button></div>`).join('')}` : ''}
       <h3 style="margin:12px 0 4px">최근 수정 (되돌리기)</h3>
       ${hist.length ? hist.map(({h,i}) => `<div class="setrow" style="display:block"><small>${esc(fmtT(h.t))} · ${esc(h.이름)} · ${esc(h.field)}: ${esc(JSON.stringify(h.old))} → ${esc(JSON.stringify(h.new))}${h.되돌림?' (되돌림)':''}</small><button class="btn sm" type="button" data-revert="${i}">이 수정 되돌리기</button></div>`).join('') : '<p class="tiny">아직 수정한 게 없어</p>'}`);
     const upd = async (field, value) => { const u = await apiCall(admUrl('/data/update'), { file:ADM_FILE, 이름:ADM_ITEM, field, value }); if(!u.ok){ $('#admMsg',el).textContent = u.data.오류 || '저장하지 못했어'; return; } toast('저장했어'); adminView(el); };
     $('#admF',el).onchange = e => { ADM_FILE = e.target.value; ADM_ITEM = ''; adminView(el); };
     $('#admI',el).onchange = e => { ADM_ITEM = e.target.value; adminView(el); };
-    el.querySelectorAll('[data-save]').forEach(b => b.onclick = () => { const f = b.dataset.save, v = el.querySelector(`[data-field="${f}"]`).value; upd(f, f==='정상까지_분' || f==='머무는_분' ? (v.trim()!=='' && !isNaN(+v) ? +v : v) : v); });
-    el.querySelectorAll('[data-resolve]').forEach(b => b.onclick = () => upd('확인필요', (it.확인필요||[]).filter((_,k) => k !== +b.dataset.resolve)));
-    el.querySelectorAll('[data-revert]').forEach(b => b.onclick = async () => { await apiCall(admUrl('/data/revert'), { index:+b.dataset.revert }); toast('되돌렸어'); adminView(el); });
+    const numField = f => f==='정상까지_분' || f==='머무는_분';
+    el.querySelectorAll('[data-save]').forEach(b => sure(b, '정말 바꿀까? 한 번 더', async () => { const f = b.dataset.save, v = el.querySelector(`[data-field="${f}"]`).value; await upd(f, numField(f) ? (v.trim()!=='' && !isNaN(+v) ? +v : v) : v); }));
+    el.querySelectorAll('[data-resolve]').forEach(b => sure(b, '확인했다고 표시할까? 한 번 더', async () => { await upd('확인필요', (it.확인필요||[]).filter((_,k) => k !== +b.dataset.resolve)); }));
+    el.querySelectorAll('[data-revert]').forEach(b => sure(b, '정말 되돌릴까? 한 번 더', async () => { await apiCall(admUrl('/data/revert'), { index:+b.dataset.revert }); toast('되돌렸어'); adminView(el); }));
+    const del = $('#admDelItem',el); if(del) sure(del, `‘${ADM_ITEM}’을(를) 정말 삭제할까? 한 번 더`, async () => { const u = await apiCall(admUrl('/data/delete'), { file:ADM_FILE, 이름:ADM_ITEM }); if(!u.ok){ $('#admMsg',el).textContent = u.data.오류 || '삭제하지 못했어'; return; } ADM_ITEM = ''; toast('삭제했어 (아래에서 복원할 수 있어)'); adminView(el); });
+    el.querySelectorAll('[data-restore]').forEach(b => sure(b, '복원할까? 한 번 더', async () => { await apiCall(admUrl('/data/restore'), { file:ADM_FILE, 이름:b.dataset.restore }); toast('복원했어'); adminView(el); }));
+    const tg = $('#admAddToggle',el); if(tg) tg.onclick = () => { ADM_ADD = !ADM_ADD; adminView(el); };
+    const addB = $('#admAddGo',el);
+    if(addB) sure(addB, '이 내용으로 추가할까? 한 번 더', async () => {
+      const item = {}; el.querySelectorAll('[data-new]').forEach(i => { item[i.dataset.new] = i.value; });
+      const u = await apiCall(admUrl('/data/add'), { file:ADM_FILE, item }); if(!u.ok){ $('#admMsg',el).textContent = u.data.오류 || '추가하지 못했어'; addB.dataset.sure = ''; addB.textContent = '추가하기'; return; }
+      ADM_ADD = false; ADM_ITEM = item.이름.trim(); toast('추가했어'); adminView(el);
+    });
   } else {
     const r = await apiCall(admUrl('/log'), null, 'GET'); if(!r.ok){ paint(`<p role="alert">${esc(r.data.오류||'불러오지 못했어')}</p>`); return; }
     paint(`<p class="tiny">관리자가 한 일이야. 여기서는 지울 수 없어.</p>` + ((r.data.로그||[]).slice(-40).reverse().map(l => `<div class="setrow"><div><small>${esc(fmtT(l.t))} · ${esc(l.admin)}</small>${esc(l.what)}</div></div>`).join('') || '<p class="tiny">아직 없어</p>'));
