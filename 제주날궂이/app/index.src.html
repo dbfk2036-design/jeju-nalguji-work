@@ -2242,7 +2242,154 @@ function authSet(mode, id, token, admin){
   try{ if(mode) sessionStorage.setItem('nalguji-entry', mode); else sessionStorage.removeItem('nalguji-entry');
        if(token) sessionStorage.setItem('nalguji-auth', JSON.stringify({ id, token, admin:!!admin })); else sessionStorage.removeItem('nalguji-auth'); }catch(e){}
 }
+/* ───── Supabase 연결 ─────
+   config.js 의 AUTH_CONFIG.supabase { url, key } 가 있으면, 가입·로그인·기록·관리자 요청을 Supabase 로 보내요. (없으면 아래 옛 방식의 테스트 서버 주소를 써요)
+   key 는 '공개용(publishable)' 키뿐이에요. 관리자용(secret / service_role) 키는 이 파일 어디에도 없고, 넣으면 안 돼요.
+   남의 데이터를 못 보게 하는 건 이 키가 아니라 Supabase 의 접근 규칙(RLS)이에요. 표와 규칙은 docs/supabase-schema.sql 에 있어요.
+   비밀번호는 Supabase 가 해시해서 저장하고, 이 앱은 저장하지 않아요. 아이디는 '아이디@members.nalguji.app' 형태의 내부용 이메일로 바꿔 보내요. */
+const SB = () => (window.AUTH_CONFIG && window.AUTH_CONFIG.supabase && window.AUTH_CONFIG.supabase.url) ? window.AUTH_CONFIG.supabase : null;
+const sbEmail = id => id + '@members.nalguji.app';
+const SB_EDIT = { 'oreums.json':['왕복_분','정상까지_분','난이도','추천계절','비오는날_가능','한줄소개','확인필요'], 'places.json':['주차','머무는_분','아이_등급','비오는날_포인트'] };
+const SB_KEY = { 'oreums.json':'오름', 'places.json':'장소' };
+async function sbRefresh(){
+  const s = SB(), rt = sessionStorage.getItem('nalguji-rt'); if(!rt) return false;
+  try{ const r = await fetch(s.url + '/auth/v1/token?grant_type=refresh_token', { method:'POST', headers:{ apikey:s.key, 'Content-Type':'application/json' }, body:JSON.stringify({ refresh_token:rt }) });
+    if(!r.ok) return false; const d = await r.json(); AUTH.token = d.access_token; sessionStorage.setItem('nalguji-rt', d.refresh_token);
+    const a = JSON.parse(sessionStorage.getItem('nalguji-auth')||'{}'); a.token = d.access_token; sessionStorage.setItem('nalguji-auth', JSON.stringify(a)); return true;
+  }catch(e){ return false; }
+}
+async function sbReq(method, path, body, token){
+  const s = SB();
+  const one = async () => { const h = { apikey:s.key, 'Content-Type':'application/json' }; const t = token===undefined ? AUTH.token : token; if(t) h.Authorization = 'Bearer ' + t;
+    if(method==='POST' && path.startsWith('/rest/v1/') && !path.startsWith('/rest/v1/rpc/')) h.Prefer = 'return=minimal';
+    const r = await fetch(s.url + path, { method, headers:h, body: body===undefined ? undefined : JSON.stringify(body) });
+    let d = null; try{ d = await r.json(); }catch(e){} return { ok:r.ok, status:r.status, data:d }; };
+  try{ let r = await one();
+    if(r.status===401 && !token && AUTH.token && /JWT/i.test((r.data && r.data.message)||'')){ if(await sbRefresh()) r = await one(); }
+    return r;
+  }catch(e){ return { ok:false, status:0, data:null }; }
+}
+const sbFail = (r, msg) => ({ ok:false, status:r.status||0, data:{ 오류: (r.data && r.data.message && /관리자|없는|쓸 수|지울 수|가입 정보/.test(r.data.message)) ? r.data.message : (msg || (r.status===0 ? '서버에 연결할 수 없어. 잠시 뒤에 다시 해 줘' : '요청하지 못했어')) } });
+const sbOk = d => ({ ok:true, status:200, data:d });
+/* 원본 + 관리자가 추가한 것 − 관리자가 삭제한 것, 그 위에 고친 값 덧씌우기 (doc = { edits:{이름:{칸:값}}, added:[…], deleted:[이름…] }) */
+function sbMerge(file, orig, doc){
+  doc = doc || {}; const key = SB_KEY[file], del = doc.deleted || [], add = doc.added || [], ed = doc.edits || {};
+  const list = (orig[key]||[]).concat(add).filter(i => !del.includes(i.이름)).map(i => ed[i.이름] ? Object.assign({}, i, ed[i.이름]) : i);
+  return Object.assign({}, orig, { [key]: list });
+}
+async function sbDocs(){
+  const r = await sbReq('GET', '/rest/v1/data_overrides?select=file,doc'); const o = {};
+  if(r.ok && Array.isArray(r.data)) r.data.forEach(x => { o[x.file] = x.doc || {}; }); return o;
+}
+async function sbOrig(file){ try{ const r = await fetch(file); return r.ok ? await r.json() : null; }catch(e){ return null; } }
+async function sbHistory(){
+  const r = await sbReq('GET', '/rest/v1/data_history?select=t,admin,file,name,field,old,new,revert&order=id.asc&limit=300');
+  return (r.ok && Array.isArray(r.data)) ? r.data.map(h => ({ t:h.t, admin:h.admin, file:h.file, 이름:h.name, field:h.field, old:h.old, new:h.new, 되돌림:h.revert })) : [];
+}
+const sbDiff = ['쉬움','보통','어려움'], sbRain = ['가능','조건부','불가'];
+async function sbApi(path, body, method){
+  method = method || (body ? 'POST' : 'GET');
+  const qi = path.indexOf('?'), p = qi<0 ? path : path.slice(0,qi), q = new URLSearchParams(qi<0 ? '' : path.slice(qi+1));
+  // ── 가입·로그인
+  if(p==='/auth/signup'){
+    const id = String(body.id||'').trim().toLowerCase(), pw = String(body.pw||'');
+    if(!/^[a-z0-9_]{4,20}$/.test(id)) return { ok:false, status:400, data:{ 오류:'아이디는 영어 소문자·숫자·_ 4~20자로 써 줘' } };
+    if(id==='admin') return { ok:false, status:400, data:{ 오류:'쓸 수 없는 아이디야' } };
+    if(pw.length<8 || pw.length>64) return { ok:false, status:400, data:{ 오류:'비밀번호는 8~64자로 써 줘' } };
+    const r = await sbReq('POST', '/auth/v1/signup', { email:sbEmail(id), password:pw, data:{ username:id } });
+    if(r.ok) return sbOk({ 성공:true });
+    const m = JSON.stringify(r.data||{});
+    if(r.status===429) return { ok:false, status:429, data:{ 오류:'잠깐 쉬었다가 다시 해 줘' } };
+    if(/already|registered|exists/i.test(m)) return { ok:false, status:409, data:{ 오류:'이미 있는 아이디야. 다른 걸로 해 줘' } };
+    if(/password/i.test(m)) return { ok:false, status:400, data:{ 오류:'비밀번호가 너무 쉬워. 더 길게 써 줘' } };
+    return sbFail(r, '가입하지 못했어. 아이디를 확인해 줘');
+  }
+  if(p==='/auth/login'){
+    const id = String(body.id||'').trim().toLowerCase();
+    const r = await sbReq('POST', '/auth/v1/token?grant_type=password', { email:sbEmail(id), password:String(body.pw||'') }, '');
+    if(!r.ok || !r.data || !r.data.access_token) return { ok:false, status:r.status||0, data:{ 오류: r.status===0 ? '로그인 서버에 연결할 수 없어. 잠시 뒤에 다시 해 줘' : (r.status===429 ? '잠깐 쉬었다가 다시 해 줘' : '아이디나 비밀번호가 맞지 않아') } };
+    const t = await sbReq('POST', '/rest/v1/rpc/touch_login', {}, r.data.access_token);
+    if(!t.ok || !t.data) return { ok:false, status:403, data:{ 오류:'가입 정보를 찾지 못했어. 다시 가입해 줘' } };
+    try{ sessionStorage.setItem('nalguji-rt', r.data.refresh_token||''); }catch(e){}
+    return sbOk({ id:t.data.id, token:r.data.access_token, admin:!!t.data.admin });
+  }
+  if(p==='/auth/logout'){ const r = await sbReq('POST', '/auth/v1/logout', {}); try{ sessionStorage.removeItem('nalguji-rt'); }catch(e){} return sbOk({ 성공:true }); }
+  if(p==='/auth/me'){ const r = await sbReq('GET', '/auth/v1/user'); return r.ok ? sbOk({}) : { ok:false, status:r.status, data:{} }; }
+  // ── 내 질문·일정·의견 기록
+  if(p==='/records'){
+    if(method==='POST'){ const r = await sbReq('POST', '/rest/v1/activity', { type:body.type, text:String(body.text||'').slice(0,300) }); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '기록하지 못했어'); }
+    const r = await sbReq('GET', '/rest/v1/activity?select=type,text,t&order=t.desc&limit=15'); return r.ok ? sbOk({ 기록:(r.data||[]).reverse() }) : sbFail(r, '기록을 불러오지 못했어');
+  }
+  if(p==='/records/clear'){ const r = await sbReq('DELETE', '/rest/v1/activity?id=gt.0'); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '지우지 못했어'); }
+  // ── 내 추천 기록
+  if(p==='/recs'){
+    if(method==='POST'){ const d = Object.assign({}, body, { 결과: (body.추천||[]).length ? '코스' : '없음' }); const r = await sbReq('POST', '/rest/v1/recommendations', { data:d }); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '저장하지 못했어'); }
+    const r = await sbReq('GET', '/rest/v1/recommendations?select=id,created_at,data&order=created_at.asc&limit=200');
+    return r.ok ? sbOk({ 기록:(r.data||[]).map(x => Object.assign({}, x.data, { id:x.id, 일시:x.created_at })) }) : sbFail(r, '기록을 불러오지 못했어');
+  }
+  if(p==='/recs/delete'){ const r = await sbReq('DELETE', '/rest/v1/recommendations?id=eq.' + encodeURIComponent(body.id)); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '지우지 못했어'); }
+  if(p==='/recs/clear'){ const r = await sbReq('DELETE', '/rest/v1/recommendations?id=not.is.null'); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '지우지 못했어'); }
+  // ── 관리자 (함수·표 안에서 요청마다 관리자인지 다시 확인해요)
+  if(p==='/admin/members'){ const r = await sbReq('POST', '/rest/v1/rpc/admin_members', {}); return r.ok ? sbOk(r.data) : sbFail(r, '불러오지 못했어'); }
+  if(p==='/admin/member'){ const r = await sbReq('POST', '/rest/v1/rpc/admin_member', { p_username:q.get('id') }); return r.ok ? sbOk(r.data) : sbFail(r, '불러오지 못했어'); }
+  if(p==='/admin/unlock') return sbOk({ 성공:true });
+  if(p==='/admin/delete-member'){ const r = await sbReq('POST', '/rest/v1/rpc/admin_delete_member', { p_username:body.id }); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '지우지 못했어'); }
+  if(p==='/admin/stats'){ const r = await sbReq('POST', '/rest/v1/rpc/admin_stats', { p_names: ITEMS.map(i => i.name) }); return r.ok ? sbOk(r.data) : sbFail(r, '불러오지 못했어'); }
+  if(p==='/admin/log'){ const r = await sbReq('GET', '/rest/v1/admin_log?select=t,admin,what&order=id.desc&limit=40'); return r.ok ? sbOk({ 로그:(r.data||[]).reverse() }) : sbFail(r, '불러오지 못했어'); }
+  if(p==='/admin/data' && method==='GET'){
+    const docs = await sbDocs(), o = {}, del = {};
+    for(const f of Object.keys(SB_EDIT)){ const orig = await sbOrig(f); if(!orig) return { ok:false, status:500, data:{ 오류:'원본 자료를 못 읽었어' } }; o[f] = sbMerge(f, orig, docs[f])[SB_KEY[f]]; del[f] = (docs[f] && docs[f].deleted) || []; }
+    return sbOk({ 삭제됨:del, 편집칸:SB_EDIT, 데이터:o, 이력:await sbHistory() });
+  }
+  if(p.startsWith('/admin/data/')){
+    const f = String(body.file || ''), docs = await sbDocs();
+    const save = async (file, doc, log, hist) => { const r = await sbReq('POST', '/rest/v1/rpc/admin_save_data', { p_file:file, p_doc:doc, p_log:log, p_hist:hist||null }); return r.ok ? sbOk({ 성공:true }) : sbFail(r, '저장하지 못했어'); };
+    const cloneDoc = file => { const d = JSON.parse(JSON.stringify(docs[file] || {})); d.edits = d.edits || {}; d.added = d.added || []; d.deleted = d.deleted || []; return d; };
+    const curOf = async (file, n) => { const orig = await sbOrig(file); return orig ? sbMerge(file, orig, docs[file])[SB_KEY[file]].find(i => i.이름===n) : null; };
+    if(p==='/admin/data/update' || p==='/admin/data/revert'){
+      let n, field, val, old, rev = false, file = f;
+      if(p==='/admin/data/update'){
+        n = String(body.이름||''); field = String(body.field||''); val = body.value;
+        if(!SB_EDIT[file] || !SB_EDIT[file].includes(field)) return { ok:false, status:400, data:{ 오류:'고칠 수 없는 칸이야' } };
+        const cur = await curOf(file, n); if(!cur) return { ok:false, status:404, data:{ 오류:'없는 항목이야' } };
+        if(field==='난이도' && !sbDiff.includes(val)) return { ok:false, status:400, data:{ 오류:'난이도는 쉬움·보통·어려움 중에서 골라 줘' } };
+        if(field==='비오는날_가능' && !sbRain.includes(val)) return { ok:false, status:400, data:{ 오류:'가능·조건부·불가 중에서 골라 줘' } };
+        if(field==='확인필요') val = (Array.isArray(val) ? val : []).slice(0,20).map(String); else if(typeof val==='string') val = val.slice(0,300);
+        old = cur[field] == null ? null : cur[field];
+      } else {
+        const hl = await sbHistory(), ix = +body.index; if(!(ix>=0 && ix<hl.length)) return { ok:false, status:404, data:{ 오류:'없는 이력이야' } };
+        const h = hl[ix]; file = h.file; n = h.이름; field = h.field; val = h.old; rev = true;
+        const cur = await curOf(file, n); old = cur && cur[field] != null ? cur[field] : null;
+      }
+      const d = cloneDoc(file); d.edits[n] = d.edits[n] || {}; d.edits[n][field] = val;
+      return save(file, d, (rev ? '데이터 되돌리기: ' : '데이터 수정: ') + file + ' / ' + n + ' / ' + field, { 이름:n, field, old, new:val, 되돌림:rev });
+    }
+    if(!SB_KEY[f]) return { ok:false, status:400, data:{ 오류:'없는 자료야' } };
+    const orig = await sbOrig(f), names = new Set((orig ? sbMerge(f, orig, docs[f])[SB_KEY[f]] : []).map(i => i.이름)), d = cloneDoc(f);
+    if(p==='/admin/data/add'){
+      const it = body.item || {}, n = String(it.이름||'').trim();
+      if(n.length<1 || n.length>30) return { ok:false, status:400, data:{ 오류:'이름은 1~30자로 써 줘' } };
+      if(names.has(n)) return { ok:false, status:409, data:{ 오류:'같은 이름이 이미 있어' } };
+      const allow = f==='oreums.json' ? ['지역','위치','정상까지_분','왕복_분','난이도','추천계절','비오는날_가능','한줄소개','어울리는_동행','분위기'] : ['종류','위치','주소','주차','머무는_분','아이_등급','비오는날_포인트'];
+      const nw = { 이름:n }; let bad = '';
+      for(const k of allow){ const v = it[k]; if(v==null || String(v).trim()==='') continue;
+        if(k==='어울리는_동행' || k==='분위기') nw[k] = String(v).split(/[,，、]/).map(s=>s.trim()).filter(Boolean).slice(0,8);
+        else if(k==='정상까지_분' || k==='머무는_분'){ if(/^\d+$/.test(String(v).trim())) nw[k] = +String(v).trim(); else bad = k + ' 는 숫자로 써 줘'; }
+        else nw[k] = String(v).trim().slice(0,300); }
+      if(bad) return { ok:false, status:400, data:{ 오류:bad } };
+      if(nw.난이도 && !sbDiff.includes(nw.난이도)) return { ok:false, status:400, data:{ 오류:'난이도는 쉬움·보통·어려움 중에서 골라 줘' } };
+      if(nw.비오는날_가능 && !sbRain.includes(nw.비오는날_가능)) return { ok:false, status:400, data:{ 오류:'비 오는 날은 가능·조건부·불가 중에서 골라 줘' } };
+      if(f==='oreums.json'){ nw.확인필요 = ['관리자가 직접 추가한 항목이라 값이 아직 확인되지 않았어']; nw.자료상태 = '관리자 추가'; }
+      d.added.push(nw); return save(f, d, '데이터 추가: ' + f + ' / ' + n);
+    }
+    const n = String(body.이름||'');
+    if(p==='/admin/data/delete'){ if(!names.has(n)) return { ok:false, status:404, data:{ 오류:'없는 항목이야' } }; d.deleted.push(n); return save(f, d, '데이터 삭제: ' + f + ' / ' + n); }
+    if(p==='/admin/data/restore'){ d.deleted = d.deleted.filter(x => x!==n); return save(f, d, '데이터 복원: ' + f + ' / ' + n); }
+  }
+  return { ok:false, status:404, data:{ 오류:'없는 주소야' } };
+}
 async function authCall(path, body, method){
+  if(SB()) return sbApi('/auth' + path, body, method);
   const c = authConf(), h = { 'Content-Type':'application/json' }; if(AUTH.token) h.Authorization = 'Bearer ' + AUTH.token;
   try{
     const r = await fetch(c.endpoint + path, { method: method||'POST', headers:h, body: body ? JSON.stringify(body) : undefined });
@@ -2253,6 +2400,7 @@ async function authCall(path, body, method){
 /* 로그인한 사람만, 몽이에게 한 질문·일정에 담은 곳·👍👎를 서버 기록에 남겨요 (로그인 없이 쓰면 아무것도 보내지 않아요) */
 function recPost(type, text){
   const u = authConf().recordsEndpoint; if(AUTH.mode!=='user' || !AUTH.token || !u) return;
+  if(SB()){ sbApi('/records', { type, text }, 'POST'); return; }
   fetch(u, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+AUTH.token }, body:JSON.stringify({ type, text:String(text).slice(0,300) }) }).catch(()=>{});
 }
 function gateView(el){
@@ -2310,15 +2458,16 @@ function accountCard(el){
   $('#acOut',box).onclick = async () => { await authCall('/logout', {}); authSet(null); go('gate'); };
   $('#acRec',box).onclick = async () => {
     const l = $('#acList',box);
-    const rr = await fetch(authConf().recordsEndpoint, { headers:{ Authorization:'Bearer '+AUTH.token } }).then(x=>x.json()).catch(()=>null);
+    const rr = SB() ? (await sbApi('/records', null, 'GET')).data : await fetch(authConf().recordsEndpoint, { headers:{ Authorization:'Bearer '+AUTH.token } }).then(x=>x.json()).catch(()=>null);
     const rows = (rr && rr.기록) || [];
     l.innerHTML = rows.length ? rows.slice(-15).reverse().map(x => `${esc(x.t.slice(5,16).replace('T',' '))} · ${({chat:'몽이 질문',plan:'일정에 담음',vote:'의견'})[x.type]||esc(x.type)}: ${esc(x.text)}`).join('<br>') + `<br><button class="btn sm" type="button" id="acClr" style="margin-top:6px">기록 모두 지우기</button>` : '아직 기록이 없어';
-    const c = $('#acClr',l); if(c) c.onclick = async () => { await fetch(authConf().recordsEndpoint + '/clear', { method:'POST', headers:{ Authorization:'Bearer '+AUTH.token } }).catch(()=>{}); l.textContent = '기록을 지웠어'; };
+    const c = $('#acClr',l); if(c) c.onclick = async () => { if(SB()) await sbApi('/records/clear', {}, 'POST'); else await fetch(authConf().recordsEndpoint + '/clear', { method:'POST', headers:{ Authorization:'Bearer '+AUTH.token } }).catch(()=>{}); l.textContent = '기록을 지웠어'; };
   };
 }
 /* ───── 내 추천 기록 (로그인한 사람만) ─────
    몽이가 코스를 추천할 때마다 서버(recommendations.json)에 자동으로 남고, 내 아이디 것만 보여요. 로그인 없이 쓰면 아무것도 저장하지 않아요. */
 async function apiCall(path, body, method){
+  if(SB() && /^\/(recs|admin)/.test(path)) return sbApi(path, body, method);
   const h = { 'Content-Type':'application/json' }; if(AUTH.token) h.Authorization = 'Bearer ' + AUTH.token;
   try{ const r = await fetch(path, { method: method || (body ? 'POST' : 'GET'), headers:h, body: body ? JSON.stringify(body) : undefined });
        let d = {}; try{ d = await r.json(); }catch(e){} return { ok:r.ok, status:r.status, data:d };
@@ -2451,8 +2600,9 @@ async function adminView(el){
 async function start(){
   const load = async (f, fb) => { try { const r = await fetch(f); if(!r.ok) throw 0; return await r.json(); } catch(e){ return fb; } };
   { const ld=$('#s-push'); ld.classList.add('on'); ld.innerHTML = `<div class="lockscr"><div class="empty" style="margin-top:90px">${mongi('rain')}<p><b>몽이가 짐 싸는 중…</b></p></div></div>`; }
-  const [P, O, A, PH, X] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O), load('partners.json', FALLBACK_A),
+  let [P, O, A, PH, X] = await Promise.all([load('places.json', FALLBACK_P), load('oreums.json', FALLBACK_O), load('partners.json', FALLBACK_A),
     load('photos.json', FALLBACK_PH), load('experiences.json', FALLBACK_X)]);
+  if(SB()){ try{ const ov = await sbDocs(); if(ov['places.json']) P = sbMerge('places.json', P, ov['places.json']); if(ov['oreums.json']) O = sbMerge('oreums.json', O, ov['oreums.json']); }catch(e){} }   // 관리자가 고친 서비스 데이터 덧씌우기
   PARTNERS = A || { 제휴:[] };
   PHOTOS = (PH && PH.사진) || {};
   EXPS = (X && X.체험) || []; EXP_META = { 비고: (X && X.비고) || '' };

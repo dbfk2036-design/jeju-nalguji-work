@@ -69,8 +69,17 @@ window.CHAT_CONFIG = {
    가입자 정보(아이디와 비밀번호 해시)와 기록은 서버의 JSON 파일에만 저장돼요. 이 앱(브라우저)에는 로그인 확인용 임시 열쇠만 있고, 창을 닫으면 사라져요.
    비밀번호는 서버에서 PBKDF2-SHA256으로 해시해 저장해요. 실제로 서비스할 땐 반드시 https 주소를 쓰세요. */
 window.AUTH_CONFIG = {
-  endpoint: '',
-  recordsEndpoint: '',
-  recsEndpoint: '',      // 내 추천 기록 (예: '/recs')
-  adminEndpoint: ''      // 관리자 메뉴 (예: '/admin')
+  /* Supabase 연결 — 가입자·기록·관리자 데이터를 Supabase(서울 지역)에 저장해요. 표와 접근 규칙: docs/supabase-schema.sql
+     url   프로젝트 주소(공개되어도 돼요)
+     key   '공개용(publishable)' 키. 브라우저에 있어도 안전하도록 만들어진 키예요. 남의 데이터를 못 보게 막는 건 Supabase 접근 규칙(RLS)이에요.
+     ⚠ 관리자용 키(secret / service_role)는 절대 여기나 GitHub에 넣지 마세요. */
+  supabase: {
+    url: 'https://eksqdcljnuboasrwphhv.supabase.co',
+    key: 'sb_publishable_H2aKXLEU9NTP1CwdcSqrUw_WdwRpcjE'
+  },
+  // 아래 네 개는 '연결됨' 표시용 이름이에요. Supabase 를 쓰면 실제 주소가 아니라 앱 안에서 Supabase 요청으로 바뀌어요.
+  endpoint: '/auth',
+  recordsEndpoint: '/records',
+  recsEndpoint: '/recs',
+  adminEndpoint: '/admin'
 };
