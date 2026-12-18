@@ -255,6 +255,15 @@
   .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
   .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
   /* 오름 도우미(챗봇) 대화창 */
+  .chatfab{position:absolute;right:14px;bottom:80px;z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+  .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
+  .chatfab[hidden],.chatpanel[hidden]{display:none}
+  .chatpanel{position:absolute;right:12px;bottom:148px;z-index:29;width:min(344px,calc(100% - 24px));height:min(460px,calc(100% - 170px));background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(28,34,38,.25);display:flex;flex-direction:column;overflow:hidden}
+  .chatpanel .top{padding:10px 10px 6px 16px;border-bottom:3px solid var(--ink)}
+  .chatpanel .iconbtn{width:36px;height:36px;font-size:15px}
+  .chatpanel .foot{padding:8px 10px 10px}
+  .chatpanel .body{padding:4px 12px 12px}
   .chatlog{display:flex;flex-direction:column;gap:10px;padding-top:8px}
   .msg{display:flex;gap:8px;align-items:flex-end}
   .msg.me{justify-content:flex-end}
@@ -344,7 +353,7 @@
   <p>휴대폰 화면 크기(390px)로 만든 눌러 볼 수 있는 시안이야. 화면은 <b>알림 → 홈 → 지도 → 장소 상세 → 일정 바꾸기 → 완료</b> 순서로 이어져.</p>
   <p class="demo">시연용이야. 오늘 비 소식, 이동 시간, 대기 시간은 가짜 예시이고, 장소 정보는 <b>places.json</b>(비 오는 날 장소 19곳)과 <b>oreums.json</b>(오름 20곳, 비 그친 뒤)이야. 숙소는 애월로 가정했고, 숙소·장소 사이 이동 시간은 어림값이야.</p>
   <p>
-    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-go="chat">오름 도우미</button><button data-go="settings">설정</button><button data-go="pass">여행 패스</button><button data-go="stats">제휴 지표</button>
+    <button data-go="push">처음(알림)</button><button data-go="home">홈</button><button data-go="map">지도</button><button data-go="plan">일정</button><button data-chat>오름 도우미</button><button data-go="settings">설정</button><button data-go="pass">여행 패스</button><button data-go="stats">제휴 지표</button>
   </p>
   <p class="demo">수익 시안: 여행 패스(유료, 결제 없이 시연으로만 켜짐)와 장소·추천·완료 화면 맨 아래 제휴 카드 1장. 제휴 가게·가격·쿠폰은 모두 가상의 예시야. 설명은 docs/수익모델.md.</p>
 </div>
@@ -363,7 +372,8 @@
   <div class="screen" id="s-pass"></div>
   <div class="screen" id="s-stats"></div>
   <div class="screen" id="s-exp"></div>
-  <div class="screen" id="s-chat"></div>
+  <section class="chatpanel" id="chatpanel" role="dialog" aria-label="오름 도우미 대화창" hidden></section>
+  <button class="chatfab" id="chatfab" type="button" aria-label="오름 도우미 열기" aria-expanded="false" hidden>💬</button>
   <div class="toast" id="toast"></div>
   <div class="langsheet" id="langsheet" role="dialog" aria-modal="true" aria-label="언어 / 语言 / Language"></div>
 </div>
@@ -824,9 +834,10 @@ function route(){
   const [, name='push', arg] = (location.hash || '#/push').split('/');
   prevRoute = curRoute; curRoute = name; SEEN = new Set();
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, chat: chatView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView };
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  { const cf = $('#chatfab'); if(cf){ cf.hidden = (name==='push'); if(name==='push') chatOpen(false); } }   // 첫 잠금화면에서는 챗봇 아이콘을 숨김
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
   const el = $('#s-' + (views[name] ? name : 'push'));
   el.classList.add('on');
@@ -942,16 +953,32 @@ async function chatSend(text){
   chatPaint();
   const i2 = $('#chatin'); if(i2) i2.focus();
 }
-function chatView(el){
-  if(!CHAT.log.length) CHAT.log.push({ who:'bot', text:CHAT_HELLO });
-  el.innerHTML = `${bar('오름 도우미','home')}
+/* 오른쪽 아래 아이콘(💬)을 누르면 대화창이 열리고, 다시 누르거나 ✕·Esc로 닫아요 */
+function chatOpen(on){
+  const p = $('#chatpanel'), f = $('#chatfab'); if(!p || !f) return;
+  if(on===undefined) on = p.hidden;
+  p.hidden = !on; f.setAttribute('aria-expanded', String(on)); f.textContent = on ? '✕' : '💬';
+  f.setAttribute('aria-label', on ? '오름 도우미 닫기' : '오름 도우미 열기');
+  if(on){
+    if(!CHAT.log.length) CHAT.log.push({ who:'bot', text:CHAT_HELLO });
+    chatPaint(); const i = $('#chatin'); if(i) i.focus();
+  }
+}
+function chatInit(){
+  const p = $('#chatpanel'); if(!p || p.dataset.ready) return; p.dataset.ready = '1';
+  p.innerHTML = `<div class="top"><h2>오름 도우미</h2><button class="iconbtn" type="button" data-chatclose aria-label="닫기">✕</button></div>
   <div class="body chatlog" id="chatlog" role="log" aria-live="polite" aria-label="오름 도우미 대화"></div>
   <form class="foot chatform" id="chatform" autocomplete="off">
     <div class="chatchips" aria-label="물어볼 만한 질문">${CHAT_SAMPLES.map(s=>`<button type="button" data-chatq="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <div class="chatrow"><input id="chatin" type="text" maxlength="120" placeholder="오름에 대해 물어보세요" aria-label="질문 입력" enterkeyhint="send"><button class="btn main sm" type="submit" id="chatsend">보내기</button></div>
   </form>`;
-  chatPaint();
 }
+document.addEventListener('click', e => {
+  if(e.target.closest('#chatfab')) chatOpen();
+  else if(e.target.closest('[data-chatclose]')) chatOpen(false);
+  else if(e.target.closest('[data-chat]')) chatOpen(true);
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape') chatOpen(false); });
 document.addEventListener('submit', e => { if(e.target.id==='chatform'){ e.preventDefault(); chatSend(); } });
 document.addEventListener('click', e => { const c = e.target.closest('[data-chatq]'); if(c) chatSend(c.dataset.chatq); });
 
@@ -1592,7 +1619,6 @@ function home(el){
     <div class="pins">
       <div class="pin a big" data-go="map" role="button" tabindex="0"><i>🗺️</i><b>비 오는 날 지도 보기</b>안 젖고 놀 곳 한눈에</div>
       <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 6개로 나한테 맞는 곳 찾기</div>
-      <div class="pin a" data-go="chat" role="button" tabindex="0" style="margin-top:14px"><i>💬</i><b>오름 도우미</b>궁금한 오름을 물어보기 (챗봇)</div>
       <div class="pins3">
         <div class="pin l" data-go="plan" role="button" tabindex="0"><i>🗓️</i><b>일정 바꾸기</b>다시 짜기</div>
         <div class="pin p" data-go="settings" role="button" tabindex="0"><i>🔔</i><b>비 알림</b>딱 한 번만</div>
@@ -1979,6 +2005,7 @@ async function start(){
   if(!location.hash) location.hash = '#/push';
   route();
 }
+chatInit();
 start();
 </script>
 </body>
