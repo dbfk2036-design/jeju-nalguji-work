@@ -284,6 +284,10 @@
   .cbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
   .csum{align-self:flex-start;border:2.5px solid var(--ink);border-radius:999px;background:var(--lav);font-weight:800;font-size:13px;padding:4px 12px;line-height:1.3}
   .cint{margin:0;font-size:13.5px;font-weight:700}
+  .chmode{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border-bottom:2px solid #EEE7D8;background:var(--paper)}
+  .chmode button{border:2.5px solid var(--ink);border-radius:999px;background:#fff;font:800 13px/1 inherit;padding:5px 12px;cursor:pointer;color:var(--ink)}
+  .chmode button[aria-pressed="true"]{background:var(--mint)}
+  .chmode small{flex-basis:100%;font-size:12px;color:#4a565a;line-height:1.35}
   .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .csrc{border:2.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:900;padding:2px 10px;background:var(--apricot)} .csrc.ai{background:var(--mint)}
   .cnote{border:2.5px dashed #8c969a;border-radius:12px;background:#fff;font-size:12.5px;line-height:1.5;color:#4a565a;padding:7px 10px}
@@ -887,7 +891,7 @@ document.addEventListener('keydown', e => {   // 버튼 모양 칸(role=button)�
    질문하면 oreums.json 안의 내용으로 답만 해요. 되묻지 않고, 코스를 대신 짜 주지도 않아요. 자료에 없으면 '저장된 정보에는 없어요.'
    답하는 곳: config.js 의 CHAT_CONFIG.mode — 'mock'(이 기기 안에서 oreums.json을 찾아 답함) / 'proxy'(endpoint 서버가 답함) */
 const chatConf = () => window.CHAT_CONFIG || { mode:'mock' };
-const CHAT = { log:[], busy:false };
+const CHAT = { log:[], busy:false, mode:(()=>{ try{ return localStorage.getItem('nalguji-chatmode')==='bot' ? 'bot' : 'agent'; }catch(e){ return 'agent'; } })() };
 const CHAT_HELLO = '안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요';
 const CHAT_NONE = '저장된 정보에는 없어요.';
 const CHAT_SAMPLES = ['새별오름 오르는 시간', '쉬운 오름이 어디예요?', '아부오름 주차장', '코스 짜 줘'];
@@ -1025,7 +1029,7 @@ async function ccAI(c){
   const sys = await fetch(cf.courseSystemPromptUrl||'prompts/system-prompt.md', { cache:'no-store' }).then(r=>{ if(!r.ok) throw 0; return r.text(); });
   const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), cf.courseTimeoutMs||12000);
   try{
-    const question = JSON.stringify({ 모드:'코스', 대화:{ 이동수단:c.how, 가능한_시간:c.time, 동행:c.who },
+    const question = JSON.stringify({ 모드:'코스', 대화:{ 이동수단:c.how, 가능한_시간:c.time, 동행:c.who, ...(c.rain ? { 날씨:'비 오는 날' } : {}) },
       오름: OREUMS.map(o=>({ 이름:o.이름, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요 })) });
     const res = await fetch(cf.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ system:sys, question }), signal:ctrl.signal });
     if(!res.ok) throw 0;
@@ -1037,10 +1041,28 @@ async function ccAI(c){
     return { stops:list.map(x=>x.o), reasons:Object.fromEntries(list.map(x=>[x.o.이름, x.why])), text:String(d.답||'') };
   } finally { clearTimeout(timer); }
 }
+/* AI가 고른 코스가 앱의 규칙(가족엔 '어려움' 제외, 비 오는 날은 '가능'만, 시간·이동수단 한도)에 어긋나면 받아 주지 않고 규칙으로 다시 골라요 */
+function ccBad(stops, c){
+  if(c.rain && stops.some(o => o.비오는날_가능!=='가능')) return '비 오는 날은 ‘가능’인 오름만 골라야 해요';
+  if(c.who==='가족' && stops.some(o => o.난이도==='어려움')) return '가족에게 ‘어려움’ 오름이 들어 있어요';
+  const lim = { '30분 이내':30, '2~3시간':60, '반나절':120 }[c.time];
+  if(lim && stops.some(o => ccNum(o.왕복_분)>lim)) return `${c.time}에 비해 왕복이 긴 오름이 들어 있어요`;
+  if(c.how!=='렌터카' && stops.length>2) return `${c.how}라서 2곳 안이어야 해요`;
+  return '';
+}
 async function ccFinish(c){
   let ai = null, aiTried = false;
   try{ const cf = chatConf(); aiTried = cf.mode==='proxy' && !!cf.endpoint; ai = await ccAI(c); } catch(e){ ai = null; }
-  const noAI = aiTried ? 'AI가 답하지 못해서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.' : '지금은 AI 연결이 없어서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.';
+  let rejected = '';
+  if(ai && !ai.none){
+    rejected = ccBad(ai.stops, c);
+    if(rejected) ai = null;
+    else ai.stops.forEach(o => {                                    // 자료에 '확인 필요'인 난이도·시간을 AI가 말했으면 그 이유 글은 버리고 규칙 글을 써요
+      const w = ai.reasons[o.이름] || '';
+      if((ccFlag(o,/난이도/) && /난이도|쉬움|쉬워|쉽|어려|힘들/.test(w)) || (ccFlag(o,/시간|분|왕복/) && /\d+\s*분|시간/.test(w))) delete ai.reasons[o.이름];
+    });
+  }
+  const noAI = rejected ? `AI가 고른 코스가 규칙에 맞지 않아서(${rejected}) 저장된 오름 정보로 다시 골랐어요.` : aiTried ? 'AI가 답하지 못해서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.' :'지금은 AI 연결이 없어서 저장된 오름 정보(oreums.json)로 규칙에 따라 골랐어요.';
   if(ai && ai.none) return { who:'bot', text:(ai.text||'조건에 맞는 오름은 저장된 정보에는 없어요.'), opts:['시간 바꾸기','동행 바꾸기'] };
   let stops, reasons = {}, src, text = "", relaxed = false, timeUnsure = false, rainNone = false;
   if(ai){ stops = ai.stops; reasons = ai.reasons; src = 'ai'; text = ai.text; }
@@ -1099,13 +1121,28 @@ async function chatSend(text){
   const wait = { who:'bot', thinking:true }; CHAT.log.push(wait);
   chatPaint();
   let ans;
-  try{ let cm = chatCourse(q); if(cm && cm.needAI) cm = await ccFinish(cm.c); else if(cm) await new Promise(r=>setTimeout(r,500)); ans = cm || await chatAsk(q); }
+  try{ let cm = CHAT.mode==='agent' ? chatCourse(q) : null; if(cm && cm.needAI) cm = await ccFinish(cm.c); else if(cm) await new Promise(r=>setTimeout(r,500)); ans = cm || await chatAsk(q); }
   catch(e){ ans = '지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.'; }
+  if(CHAT.mode==='bot' && typeof ans==='string' && /짜 드리지/.test(ans)) ans += '\n(코스가 필요하면 위에서 ‘Agent’로 바꿔 주세요.)';
   CHAT.log[CHAT.log.indexOf(wait)] = typeof ans==="string" ? { who:"bot", text:ans } : ans;
   CHAT.busy = false;
   chatPaint();
   const i2 = $('#chatin'); if(i2) i2.focus();
 }
+/* 대화 방식: 챗봇(질문에 답만) / Agent(코스를 물으면 되묻고 카드로 짜 줌) */
+const CHAT_MODE_DESC = { bot:'질문에 답만 해요. 되묻거나 코스를 짜지 않아요.', agent:'코스를 물으면 조건을 되묻고 카드로 짜 줘요.' };
+function chatModeSync(){
+  document.querySelectorAll('#chatpanel [data-chmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.chmode===CHAT.mode)));
+  const d = $('#chmdesc'); if(d) d.textContent = CHAT_MODE_DESC[CHAT.mode];
+}
+function chatSetMode(m){
+  if(m===CHAT.mode || CHAT.busy) return;
+  CHAT.mode = m; CHAT.flow = false; CHAT.cond = {}; CHAT.last = null;
+  try{ localStorage.setItem('nalguji-chatmode', m); }catch(e){}
+  CHAT.log.push({ who:'bot', text: m==='agent' ? 'Agent 방식으로 바꿨어요. 코스를 물어보시면 조건을 되묻고 카드로 짜 드려요.' : '챗봇 방식으로 바꿨어요. 질문에 답만 해 드려요.' });
+  chatModeSync(); chatPaint();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-chmode]'); if(b) chatSetMode(b.dataset.chmode); });
 /* 오른쪽 아래 아이콘(💬)을 누르면 대화창이 열리고, 다시 누르거나 ✕·Esc로 닫아요 */
 function chatOpen(on){
   const p = $('#chatpanel'), f = $('#chatfab'); if(!p || !f) return;
@@ -1114,13 +1151,14 @@ function chatOpen(on){
   f.setAttribute('aria-label', on ? '오름 도우미 닫기' : '오름 도우미 열기');
   if(on){
     if(!CHAT.log.length) CHAT.log.push({ who:'bot', text:CHAT_HELLO });
-    chatPaint(); const i = $('#chatin'); if(i) i.focus();
+    chatModeSync(); chatPaint(); const i = $("#chatin"); if(i) i.focus();
   }
 }
 function chatInit(){
   const fb = $('#chatfab'); if(fb) fb.innerHTML = mongi('sun');   // 챗봇 버튼 = 몽이
   const p = $('#chatpanel'); if(!p || p.dataset.ready) return; p.dataset.ready = '1';
   p.innerHTML = `<div class="top"><h2>오름 도우미</h2><button class="iconbtn" type="button" data-chatclose aria-label="닫기">✕</button></div>
+  <div class="chmode" role="group" aria-label="대화 방식"><button type="button" data-chmode="bot">챗봇</button><button type="button" data-chmode="agent">Agent</button><small id="chmdesc"></small></div>
   <div class="body chatlog" id="chatlog" role="log" aria-live="polite" aria-label="오름 도우미 대화"></div>
   <form class="foot chatform" id="chatform" autocomplete="off">
     <div class="chatchips" aria-label="물어볼 만한 질문">${CHAT_SAMPLES.map(s=>`<button type="button" data-chatq="${esc(s)}">${esc(s)}</button>`).join('')}</div>

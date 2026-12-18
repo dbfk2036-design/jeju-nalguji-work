@@ -22,7 +22,7 @@ $types = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css; charset=utf-8'
 # 저장소의 config.js를 그대로 쓰고, 테스트에 필요한 값만 뒤에 덧붙여 바꿔요 (저장소 파일은 안 바뀜)
 $testConfig = [IO.File]::ReadAllText((Join-Path $Root 'config.js'), $utf8) + "`n/* ── 테스트 서버가 덧붙인 설정 ── */`n"
 if ($AiMode -eq 'proxy') { $testConfig += "Object.assign(window.AI_CONFIG, { mode:'proxy', endpoint:'/recommend', timeoutMs:" + ($WaitSec * 1000 - 5000) + " });`n" }
-if ($AiMode -eq 'proxy') { $testConfig += "Object.assign(window.CHAT_CONFIG, { mode:'proxy', endpoint:'/chat', timeoutMs:" + ($WaitSec * 1000 - 5000) + " });`n" }
+if ($AiMode -eq 'proxy') { $testConfig += "Object.assign(window.CHAT_CONFIG, { mode:'proxy', endpoint:'/chat', timeoutMs:" + ($WaitSec * 1000 - 5000) + ", courseTimeoutMs:40000 });`n" }
 $testConfig += "window.FEEDBACK_CONFIG = Object.assign(window.FEEDBACK_CONFIG||{}, { mode:'server', endpoint:'/feedback', minVotes:$MinVotes });`n"
 Add-Type -AssemblyName System.Web.Extensions
 $json = New-Object System.Web.Script.Serialization.JavaScriptSerializer
