@@ -265,7 +265,7 @@
   .chatfab.open svg{display:none}
   .chatfab.open::after{content:"✕";font-size:22px;font-weight:700}
   .chatfab[hidden],.chatpanel[hidden]{display:none}
-  .chatpanel{position:absolute;right:12px;bottom:82px;z-index:29;width:min(344px,calc(100% - 24px));height:min(460px,calc(100% - 100px));background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(28,34,38,.25);display:flex;flex-direction:column;overflow:hidden}
+  .chatpanel{position:absolute;right:12px;bottom:82px;z-index:29;width:min(344px,calc(100% - 24px));height:min(560px,calc(100% - 100px));background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(28,34,38,.25);display:flex;flex-direction:column;overflow:hidden}
   .chatpanel .top{padding:10px 10px 6px 16px;border-bottom:3px solid var(--ink)}
   .chatpanel .iconbtn{width:36px;height:36px;font-size:15px}
   .chatpanel .foot{padding:8px 10px 10px}
@@ -278,6 +278,21 @@
   .msg.bot .bub{border-bottom-left-radius:4px;background:var(--mint)}
   .msg.me .bub{border-bottom-right-radius:4px;background:var(--apricot)}
   .msg .bub.think{color:var(--soft);animation:chatpulse 1.2s ease-in-out infinite}
+  .msg .bcol{display:flex;flex-direction:column;gap:6px;max-width:82%} .msg .bcol .bub{max-width:100%}
+  .copts{display:flex;flex-wrap:wrap;gap:6px} .copts button,.cbtns .btn{cursor:pointer}
+  .copts button{border:2.5px solid var(--ink);border-radius:999px;background:#fff;font:800 13.5px/1.2 inherit;padding:6px 12px;color:var(--ink)}
+  .cbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .csum{align-self:flex-start;border:2.5px solid var(--ink);border-radius:999px;background:var(--lav);font-weight:800;font-size:13px;padding:4px 12px;line-height:1.3}
+  .cint{margin:0;font-size:13.5px;font-weight:700}
+  .cc{display:flex;gap:9px;align-items:flex-start;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px 10px}
+  .cc .cn{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);display:grid;place-items:center;font-weight:900;font-size:14px}
+  .cc .cb{min-width:0;flex:1} .cc b{font-size:15.5px;font-weight:900}
+  .cc .cm{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 2px}
+  .cc .cm span{border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:12px;font-weight:800;padding:1px 8px}
+  .cc .cm .lv1{background:var(--mint)} .cc .cm .lv2{background:var(--apricot)} .cc .cm .lv3{background:var(--pink)}
+  .cc p{margin:2px 0 0;font-size:13px;line-height:1.4;color:#3b464a}
+  .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px} .cbtns .btn{margin:0;flex:1 1 auto;white-space:nowrap;font-size:14px;padding:6px 12px}
+  .msg.bot:has(.cbox) .av{display:none}
   @keyframes chatpulse{50%{opacity:.45}}
   @media (prefers-reduced-motion:reduce){.msg .bub.think{animation:none}}
   .chatform{display:flex;flex-direction:column;gap:8px}
@@ -872,7 +887,7 @@ const chatConf = () => window.CHAT_CONFIG || { mode:'mock' };
 const CHAT = { log:[], busy:false };
 const CHAT_HELLO = '안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요';
 const CHAT_NONE = '저장된 정보에는 없어요.';
-const CHAT_SAMPLES = ['새별오름 오르는 시간', '용눈이오름 분위기', '쉬운 오름이 어디예요?', '아부오름 주차장'];
+const CHAT_SAMPLES = ['새별오름 오르는 시간', '쉬운 오름이 어디예요?', '아부오름 주차장', '코스 짜 줘'];
 function chatLocalAnswer(q){
   const nq = String(q).replace(/\s+/g,'');
   const nm = o => o.이름.replace(/\s+/g,'');
@@ -915,6 +930,76 @@ function chatLocalAnswer(q){
   if(who){ const k=({아이:'가족',연인:'커플'})[who]||who, a=OREUMS.filter(o=>(o.어울리는_동행||[]).includes(k)); if(a.length) return `어울리는 동행에 '${k}'이(가) 저장된 오름은 ${names(a)}이에요.`; }
   return /오름|악$|봉|산/.test(q) ? CHAT_NONE : '오름에 대한 질문에만 답할 수 있어요.';
 }
+/* ───── 코스 제안 (카드) : 이동수단·시간·동행을 되묻고, 모이면 oreums.json 안에서만 골라 카드로 보여 줘요 ───── */
+const CC_OPTS = { how:['렌터카','버스','뚜벅이'], time:['2~3시간','반나절','하루'], who:['가족','커플','혼자','친구'] };
+const CC_ASK = { how:'뭐 타고 다녀?', time:'시간은 얼마나 돼?', who:'누구랑 가?' };
+const CC_RE = {
+  how:[['렌터카',/렌터|렌트|자차|운전|차로|차량|차\s*(있|가져)/],['버스',/버스|대중교통/],['뚜벅이',/뚜벅|도보|걸어|택시|차\s*없/]],
+  time:[['2~3시간',/2\s*~?\s*3\s*시간|두\s*세\s*시간|2시간|3시간|두\s*시간|세\s*시간|1시간|짧게|잠깐/],['반나절',/반나절|4시간|네\s*시간/],['하루',/하루|종일/]],
+  who:[['가족',/가족|아이|아기|부모|엄마|아빠/],['커플',/커플|연인|부부|남친|여친|남자친구|여자친구/],['혼자',/혼자|혼행/],['친구',/친구/]] };
+CHAT.cond = {}; CHAT.flow = false; CHAT.last = null;
+const ccParse = q => { const r = {}; for(const k in CC_RE){ for(const [v,re] of CC_RE[k]) if(re.test(q)){ r[k]=v; break; } } return r; };
+const ccNum = s => { const m = String(s==null?'':s).match(/\d+/g); return m ? Math.max(...m.map(Number)) : 0; };
+const ccFlag = (o, re) => (o.확인필요||[]).some(s => re.test(s));
+const CC_LV = { 쉬움:1, 보통:2, 어려움:3 };
+function ccPick(c){
+  const walk = c.how!=='렌터카';                                              // 버스·뚜벅이는 한 쪽에서 적게
+  const cap = { '2~3시간':90, '반나절':180, '하루':300 }[c.time];
+  const maxN = Math.min({ '2~3시간':2, '반나절':3, '하루':4 }[c.time], walk ? 2 : 9);
+  const fit = o => c.time==='2~3시간' ? ccNum(o.왕복_분)<=60 : c.time==='반나절' ? ccNum(o.왕복_분)<=120 : true;
+  const safe = o => c.who==='가족' ? o.난이도!=='어려움' : true;
+  const likes = o => (o.어울리는_동행||[]).includes(c.who);
+  let pool = OREUMS.filter(o => fit(o) && safe(o) && likes(o)), relaxed = false;
+  if(!pool.length){ pool = OREUMS.filter(o => fit(o) && safe(o)); relaxed = true; }
+  const groups = {}; pool.forEach(o => (groups[o.지역] = groups[o.지역] || []).push(o));
+  let best = [], bestScore = -1;
+  Object.values(groups).forEach(g => {
+    const sc = o => 3 + (3-(CC_LV[o.난이도]||2))*0.5 - (ccFlag(o,/난이도|시간|왕복/) ? 0.4 : 0);
+    g.sort((a,b) => sc(b)-sc(a));
+    const pick = []; let used = 0;
+    for(const o of g){ if(pick.length>=maxN) break; const t = ccNum(o.왕복_분); if(used+t>cap) continue; pick.push(o); used += t; }
+    const total = pick.reduce((s,o)=>s+sc(o),0);
+    if(total>bestScore){ bestScore = total; best = pick; }
+  });
+  best.sort((a,b) => (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2) || ccNum(a.왕복_분)-ccNum(b.왕복_분));   // 가벼운 곳부터
+  return { stops:best, relaxed };
+}
+function ccReason(o, c){
+  const p = [], mood = (o.분위기||[]).slice(0,2).join('·');
+  if(mood) p.push(`${mood} 분위기`);
+  if(!ccFlag(o,/동행|난이도/) && (o.어울리는_동행||[]).includes(c.who)) p.push(c.who==='혼자' ? '혼자 가기 좋아' : `${c.who}${c.who==='친구'?'와':'과'} 가기 좋아`);
+  return p.join(' · ') || '자료에 있는 오름이야';
+}
+const ccAsk = (fields, first) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
+function ccLine(c){ return `${c.how==='렌터카'?'🚗':'🚶'} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}`; }
+function chatCourse(q){
+  if(/이\s*코스로\s*정하/.test(q) && CHAT.last){
+    const m = CHAT.last; CHAT.flow = false;
+    return { who:'bot', text:`좋아, 이 코스로 정했어! ${m.stops.map((o,i)=>`${i+1}. ${o.이름}`).join(' → ')} 순서로 다녀와 🙂` + (m.c.how==='렌터카' ? '' : ' 가는 길은 지도 앱에서 확인해!') };
+  }
+  if(/조건\s*바꾸|(이동수단|시간|동행)\s*바꾸|바꿀래|바꿔/.test(q)){
+    CHAT.flow = true;
+    const f = /이동|수단|렌터|버스|뚜벅/.test(q) ? 'how' : /시간/.test(q) ? 'time' : /동행|누구|사람/.test(q) ? 'who' : null;
+    if(f){ delete CHAT.cond[f]; return ccAsk([f]); }
+    return { who:'bot', text:'뭘 바꿀까?', opts:['이동수단 바꾸기','시간 바꾸기','동행 바꾸기'] };
+  }
+  const intent = /코스|일정|루트|동선|짜\s*줘|짜\s*주|짜줘|계획|어디\s*가/.test(q);
+  const p = ccParse(q);
+  if(!CHAT.flow && !intent) return null;
+  if(CHAT.flow && !intent && !Object.keys(p).length) return null;           // 코스와 상관없는 질문은 보통 답으로
+  const fresh = !CHAT.flow; if(fresh) CHAT.cond = {};
+  CHAT.flow = true; Object.assign(CHAT.cond, p);
+  const miss = ['how','time','who'].filter(k => !CHAT.cond[k]);
+  if(miss.length) return ccAsk(miss.slice(0,2), fresh);
+  const c = { ...CHAT.cond }, r = ccPick(c);
+  if(!r.stops.length) return { who:'bot', text:'조건에 맞는 오름이 자료에 없어. 시간이나 동행을 바꿔 볼래?', opts:['시간 바꾸기','동행 바꾸기'] };
+  const m = { who:'bot', kind:'course', c, stops:r.stops,
+    text: r.relaxed ? `조건에 딱 맞는 오름은 자료에 없어. ${c.who} 표시는 없지만 가장 가까운 대안을 골랐어` : '' };
+  CHAT.last = m; return m;
+}
+const ccCard = (o, i, c) => `<div class="cc"><span class="cn">${i+1}</span><div class="cb"><b>${esc(o.이름)}</b>
+  <div class="cm"><span>⏱ ${ccFlag(o,/시간|분|왕복/) ? '시간 확인 필요' : `왕복 약 ${esc(o.왕복_분)}분`}</span><span class="lv${CC_LV[o.난이도]||2}">🧗 ${ccFlag(o,/난이도/) ? '난이도 확인 필요' : esc(o.난이도)}</span></div>
+  <p>${esc(ccReason(o,c))}</p></div></div>`;
 async function chatAsk(q){
   const c = chatConf();
   if(c.mode==='proxy' && c.endpoint){
@@ -933,13 +1018,17 @@ async function chatAsk(q){
   await new Promise(r => setTimeout(r, 700));   // 생각하는 중… 이 잠깐 보이게
   return chatLocalAnswer(q);
 }
-const chatBub = m => m.who==='me'
+const chatBub = (m, last) => m.who==='me'
   ? `<div class="msg me"><div class="bub">${esc(m.text)}</div></div>`
-  : `<div class="msg bot">${mongi('sun','av')}<div class="bub${m.thinking?' think':''}">${m.thinking ? '생각하는 중…' : esc(m.text).replace(/\n/g,'<br>')}</div></div>`;
+  : m.kind==='course'
+  ? `<div class="msg bot">${mongi('sun','av')}<div class="cbox"><div class="csum">${ccLine(m.c)}</div>${m.text?`<p class="cint">${esc(m.text)}</p>`:''}${m.stops.map((o,i)=>ccCard(o,i,m.c)).join('')}${last?`<div class="cbtns"><button class="btn main sm" type="button" data-chatq="이 코스로 정하기">이 코스로 정하기</button><button class="btn sm" type="button" data-chatq="조건 바꾸기">조건 바꾸기</button></div>`:''}</div></div>`
+  : `<div class="msg bot">${mongi('sun','av')}<div class="bcol"><div class="bub${m.thinking?' think':''}">${m.thinking ? '생각하는 중…' : esc(m.text).replace(/\n/g,'<br>')}</div>${last && m.opts ? `<div class="copts">${m.opts.map(t=>`<button type="button" data-chatq="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div></div>`;
 function chatPaint(){
   const log = $('#chatlog'); if(!log) return;
-  log.innerHTML = CHAT.log.map(chatBub).join('');
-  log.scrollTop = log.scrollHeight;
+  log.innerHTML = CHAT.log.map((m,i) => chatBub(m, i===CHAT.log.length-1)).join('');
+  const lm = CHAT.log[CHAT.log.length-1], le = log.lastElementChild;
+  if(lm && lm.kind==="course" && le) log.scrollTop += le.getBoundingClientRect().top - log.getBoundingClientRect().top - 6;   // 코스는 맨 위(조건 요약)부터 보이게
+  else log.scrollTop = log.scrollHeight;
   const b = $('#chatsend'); if(b) b.disabled = CHAT.busy;
 }
 async function chatSend(text){
@@ -951,9 +1040,9 @@ async function chatSend(text){
   const wait = { who:'bot', thinking:true }; CHAT.log.push(wait);
   chatPaint();
   let ans;
-  try{ ans = await chatAsk(q); }
+  try{ const cm = chatCourse(q); if(cm){ await new Promise(r=>setTimeout(r,600)); ans = cm; } else ans = await chatAsk(q); }
   catch(e){ ans = '지금은 답을 가져오지 못했어요. 잠시 뒤에 다시 물어봐 주세요.'; }
-  CHAT.log[CHAT.log.indexOf(wait)] = { who:'bot', text:ans };
+  CHAT.log[CHAT.log.indexOf(wait)] = typeof ans==="string" ? { who:"bot", text:ans } : ans;
   CHAT.busy = false;
   chatPaint();
   const i2 = $('#chatin'); if(i2) i2.focus();
