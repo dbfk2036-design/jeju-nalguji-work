@@ -260,6 +260,8 @@
   .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
   .chatfab svg{width:46px;height:auto;display:block}
+  span.ei{border:0!important;padding:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:inline-block!important;width:1.2em!important;height:1.2em!important;min-width:1.2em;flex:none;vertical-align:-.25em;line-height:1;font-size:inherit}
+  span.ei svg{display:block!important;width:1.2em!important;height:1.2em!important;max-width:none}
   .chatfab.open svg{display:none}
   .chatfab.open::after{content:"✕";font-size:22px;font-weight:700}
   .chatfab[hidden],.chatpanel[hidden]{display:none}
@@ -2020,7 +2022,110 @@ async function start(){
   if(!location.hash) location.hash = '#/push';
   route();
 }
-chatInit();
+/* ───── 이모지 → 몽이 그림체 아이콘 (모양은 이모지 그대로, 굵은 검은 선 + 파스텔색) ─────
+   화면에 나온 글자 속 이모지를 찾아 같은 모양의 작은 그림으로 바꿔요. 글자 자체는 건드리지 않아서 복사·번역은 그대로예요. */
+const K5=`stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`, K3=`stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+const P64 = b => `<svg viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+const cloudP = (f, y=0) => `<path d="M16 ${46-y} C6 ${46-y} 4 ${30-y} 17 ${28-y} C17 ${14-y} 38 ${10-y} 44 ${21-y} C56 ${19-y} 62 ${33-y} 52 ${42-y} C50 ${45-y} 46 ${46-y} 43 ${46-y}Z" fill="${f}" ${K5}/>`;
+const faceP = (f, inner) => `<circle cx="32" cy="32" r="26" fill="${f}" ${K5}/>${inner}`;
+const dots2 = (y=28) => `<circle cx="23" cy="${y}" r="3.2" fill="${INK}"/><circle cx="41" cy="${y}" r="3.2" fill="${INK}"/>`;
+const thumb = `<rect x="4" y="27" width="13" height="28" rx="3.5" fill="#6FB3AA" ${K5}/><path d="M21 29 L31 7 Q40 7 38 19 L36 27 L54 27 Q60 28 58 36 L55 51 Q54 56 49 56 L21 56Z" fill="#FFD9B8" ${K5}/>`;
+const heart = f => P64(`<path d="M32 57 C32 57 5 40 5 22 C5 10 22 8 32 20 C42 8 59 10 59 22 C59 40 32 57 32 57Z" fill="${f}" ${K5}/>`);
+const rainCloud = (f, extra) => P64(`${cloudP(f, 6)}${extra}`);
+const EI = {
+  '😌':NEED_ART['휴식'], '🎉':NEED_ART['재미'], '🤝':NEED_ART['관계'], '🧗':NEED_ART['도전'], '📖':NEED_ART['자기성장'], '📸':NEED_ART['공유'], '📷':NEED_ART['공유'],
+  '👍':P64(thumb), '👎':P64(`<g transform="rotate(180 32 32)">${thumb}</g>`),
+  '👶':P64(`<circle cx="32" cy="34" r="23" fill="#FFE5CC" ${K5}/><path d="M26 13 Q32 4 38 13" fill="none" ${K5}/>${dots2(34)}<path d="M27 43 Q32 48 37 43" fill="none" ${K3}/><circle cx="18" cy="42" r="3.5" fill="#FFB5C8"/><circle cx="46" cy="42" r="3.5" fill="#FFB5C8"/>`),
+  '🎟':P64(`<path d="M5 16 H59 V27 A5 5 0 0 0 59 37 V48 H5 V37 A5 5 0 0 0 5 27Z" fill="#FFD66B" ${K5}/><path d="M42 19 V45" stroke="${INK}" stroke-width="3.5" stroke-dasharray="4 4"/><path d="M23 24 L25.5 30 L32 30.5 L27 34.5 L28.5 41 L23 37.5 L17.5 41 L19 34.5 L14 30.5 L20.5 30Z" fill="#fff" ${K3}/>`),
+  '📍':P64(`<path d="M32 60 C32 60 11 40 11 26 A21 21 0 0 1 53 26 C53 40 32 60 32 60Z" fill="#FF8FA8" ${K5}/><circle cx="32" cy="26" r="7.5" fill="#fff" ${K3}/>`),
+  '🤖':P64(`<line x1="32" y1="8" x2="32" y2="17" ${K5}/><circle cx="32" cy="6" r="3.5" fill="#FF8FA8" ${K3}/><rect x="9" y="16" width="46" height="36" rx="10" fill="#CFE8FF" ${K5}/><circle cx="23" cy="32" r="5" fill="#fff" ${K3}/><circle cx="41" cy="32" r="5" fill="#fff" ${K3}/><circle cx="23" cy="32" r="2" fill="${INK}"/><circle cx="41" cy="32" r="2" fill="${INK}"/><path d="M24 43 H40" ${K3}/><rect x="2" y="28" width="6" height="12" rx="2" fill="#B9A5FF" ${K3}/><rect x="56" y="28" width="6" height="12" rx="2" fill="#B9A5FF" ${K3}/>`),
+  '🏠':P64(`<rect x="12" y="29" width="40" height="28" rx="2" fill="#FFE9A8" ${K5}/><path d="M5 32 L32 8 L59 32Z" fill="#FF8FA8" ${K5}/><rect x="26" y="40" width="12" height="17" rx="2" fill="#B9A5FF" ${K3}/>`),
+  '🔒':P64(`<path d="M19 29 V21 A13 13 0 0 1 45 21 V29" fill="none" ${K5}/><rect x="10" y="28" width="44" height="30" rx="7" fill="#FFD66B" ${K5}/><circle cx="32" cy="41" r="4.5" fill="${INK}"/><path d="M32 44 V51" ${K3}/>`),
+  '🕳':P64(`<ellipse cx="32" cy="38" rx="27" ry="17" fill="#B9A5FF" ${K5}/><ellipse cx="32" cy="40" rx="17" ry="9" fill="#3A3047" ${K3}/>`),
+  '🚗':P64(`<path d="M5 42 L11 27 Q13 22 19 22 H45 Q51 22 53 27 L59 42 V50 H5Z" fill="#FF8FA8" ${K5}/><path d="M16 27 H29 V36 H12Z M33 27 H46 L51 36 H33Z" fill="#CFE8FF" ${K3}/><circle cx="17" cy="51" r="6.5" fill="#6B7580" ${K5}/><circle cx="47" cy="51" r="6.5" fill="#6B7580" ${K5}/>`),
+  '🌤':P64(`<circle cx="22" cy="22" r="11" fill="#FFD66B" ${K5}/><path d="M18 54 C8 54 6 40 18 38 C18 26 38 23 43 33 C55 31 60 44 51 51 C49 54 46 54 43 54Z" fill="#fff" ${K5}/>`),
+  '🌦':P64(`<circle cx="22" cy="20" r="10" fill="#FFD66B" ${K5}/><path d="M18 46 C8 46 6 32 18 30 C18 18 38 15 43 25 C55 23 60 36 51 43 C49 46 46 46 43 46Z" fill="#fff" ${K5}/><path d="M22 53 L20 60 M34 53 L32 60 M46 53 L44 60" stroke="#6FB3AA" stroke-width="4.5" stroke-linecap="round"/>`),
+  '☔':P64(`<path d="M5 32 A27 27 0 0 1 59 32Z" fill="#B9A5FF" ${K5}/><path d="M32 32 V52 Q32 58 26 58" fill="none" ${K5}/><path d="M12 45 L10 50 M52 45 L50 50" stroke="#6FB3AA" stroke-width="4.5" stroke-linecap="round"/>`),
+  '✅':P64(`<rect x="7" y="7" width="50" height="50" rx="12" fill="#8FD3A8" ${K5}/><path d="M18 33 L28 43 L46 22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`),
+  '⛰':P64(`<path d="M3 56 L24 16 L37 40 L45 28 L61 56Z" fill="#8FD3A8" ${K5}/><path d="M24 16 L31 29 L26 27 L22 31 L18 26Z" fill="#fff" ${K3}/>`),
+  '✏':P64(`<path d="M10 54 L13 40 L41 12 L52 23 L24 51Z" fill="#FFD66B" ${K5}/><path d="M10 54 L13 40 L24 51Z" fill="#FFD9B8" ${K3}/><path d="M36 17 L47 28" ${K3}/>`),
+  '☀':P64(`<circle cx="32" cy="32" r="13" fill="#FFD66B" ${K5}/><path d="M32 5 V11 M32 53 V59 M5 32 H11 M53 32 H59 M13 13 L17 17 M47 47 L51 51 M51 13 L47 17 M17 47 L13 51" ${K5}/>`),
+  '🎯':P64(`<circle cx="32" cy="32" r="26" fill="#fff" ${K5}/><circle cx="32" cy="32" r="16" fill="#FF8FA8" ${K5}/><circle cx="32" cy="32" r="6" fill="#fff" ${K3}/>`),
+  '⏱':P64(`<circle cx="32" cy="36" r="23" fill="#fff" ${K5}/><path d="M32 36 V22 M32 36 L41 41" ${K5}/><path d="M26 7 H38 M32 7 V13" ${K5}/><path d="M50 14 L54 10" ${K5}/>`),
+  '📴':P64(`<rect x="17" y="6" width="30" height="52" rx="7" fill="#CFE8FF" ${K5}/><path d="M7 7 L57 57" stroke="#FF8FA8" stroke-width="7" stroke-linecap="round"/>`),
+  '🌧':rainCloud('#DDD5FF', `<path d="M18 52 L15 60 M32 52 L29 60 M46 52 L43 60" stroke="#6FB3AA" stroke-width="5" stroke-linecap="round"/>`),
+  '🌨':rainCloud('#DDD5FF', `<circle cx="18" cy="54" r="3.5" fill="#fff" ${K3}/><circle cx="32" cy="58" r="3.5" fill="#fff" ${K3}/><circle cx="46" cy="54" r="3.5" fill="#fff" ${K3}/>`),
+  '⛈':rainCloud('#B8B0D8', `<path d="M35 42 L25 55 H34 L29 63 L44 49 H35 L41 42Z" fill="#FFD66B" ${K3}/>`),
+  '🌫':P64(`${cloudP('#EDE9F5', 10)}<path d="M10 42 H54 M18 53 H46" ${K5}/>`),
+  '☁':P64(cloudP('#fff')),
+  '🌊':P64(`<path d="M3 40 Q11 28 20 38 Q29 48 38 36 Q47 24 61 38 V58 H3Z" fill="#CFE8FF" ${K5}/><path d="M3 22 Q11 12 20 20 Q29 28 38 18" fill="none" ${K3}/>`),
+  '🗺':P64(`<path d="M5 14 L22 8 L42 14 L59 8 V50 L42 56 L22 50 L5 56Z" fill="#FFE9A8" ${K5}/><path d="M22 8 V50 M42 14 V56" ${K3}/>`),
+  '⚠':P64(`<path d="M32 6 L60 56 H4Z" fill="#FFD66B" ${K5}/><path d="M32 23 V39" ${K5}/><circle cx="32" cy="47" r="3" fill="${INK}"/>`),
+  '💓':heart('#FF8FA8'), '❤':heart('#FF8FA8'), '💛':heart('#FFD66B'),
+  '💳':P64(`<rect x="5" y="12" width="54" height="40" rx="8" fill="#CFE8FF" ${K5}/><rect x="5" y="22" width="54" height="9" fill="${INK}"/><path d="M12 43 H26" ${K3}/>`),
+  '🍯':P64(`<path d="M14 24 Q10 36 14 50 Q32 60 50 50 Q54 36 50 24Z" fill="#FFB84D" ${K5}/><rect x="12" y="13" width="40" height="12" rx="4" fill="#FFE9A8" ${K5}/>`),
+  '🔎':P64(`<circle cx="26" cy="26" r="18" fill="#CFE8FF" ${K5}/><path d="M39 39 L57 57" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M17 22 Q20 16 27 16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`),
+  '🏛':P64(`<path d="M4 24 L32 7 L60 24Z" fill="#FFD9B8" ${K5}/><path d="M14 29 V47 M26 29 V47 M38 29 V47 M50 29 V47" ${K5}/><rect x="5" y="50" width="54" height="8" rx="2" fill="#FFE9A8" ${K5}/>`),
+  '📋':P64(`<rect x="10" y="9" width="44" height="50" rx="7" fill="#FFE9A8" ${K5}/><rect x="22" y="3" width="20" height="12" rx="4" fill="#B9A5FF" ${K5}/><path d="M20 30 H44 M20 40 H44 M20 50 H34" ${K3}/>`),
+  '✋':P64(`<path d="M16 34 V16 Q16 11 21 11 Q26 11 26 16 V8 Q26 3 31 3 Q36 3 36 8 V12 Q36 7 41 7 Q46 7 46 12 V22 Q46 17 51 17 Q56 17 56 22 V38 Q56 58 38 58 Q26 58 20 48 L10 36 Q8 32 12 30 Q15 29 16 34Z" fill="#FFD9B8" ${K5}/>`),
+  '🖼':P64(`<rect x="5" y="9" width="54" height="46" rx="6" fill="#FFB84D" ${K5}/><rect x="13" y="17" width="38" height="30" rx="2" fill="#CFE8FF" ${K3}/><path d="M13 47 L26 31 L35 41 L41 34 L51 47Z" fill="#8FD3A8" ${K3}/><circle cx="42" cy="25" r="4" fill="#FFD66B" ${K3}/>`),
+  '🎁':P64(`<rect x="8" y="26" width="48" height="31" rx="4" fill="#FF8FA8" ${K5}/><rect x="5" y="16" width="54" height="13" rx="4" fill="#FFB5C8" ${K5}/><path d="M32 16 V57" ${K5}/><path d="M32 16 Q22 2 18 10 Q16 16 32 16 Q48 16 46 10 Q42 2 32 16Z" fill="#FFD66B" ${K3}/>`),
+  '🌳':P64(`<rect x="27" y="40" width="10" height="19" rx="3" fill="#C89B6D" ${K5}/><circle cx="32" cy="26" r="21" fill="#8FD3A8" ${K5}/>`),
+  '🌲':P64(`<path d="M32 4 L48 24 H38 L52 42 H12 L26 24 H16Z" fill="#8FD3A8" ${K5}/><rect x="27" y="42" width="10" height="16" rx="2" fill="#C89B6D" ${K5}/>`),
+  '🌾':P64(`<path d="M32 58 V22 M20 58 V32 M44 58 V32" fill="none" ${K5}/><path d="M32 30 Q22 28 20 14 Q30 16 32 30Z M32 30 Q42 28 44 14 Q34 16 32 30Z" fill="#FFD66B" ${K3}/>`),
+  '🔄':P64(`<path d="M52 24 A21 21 0 0 0 14 22" fill="none" ${K5}/><path d="M12 40 A21 21 0 0 0 50 42" fill="none" ${K5}/><path d="M54 8 V25 H37Z" fill="#6FB3AA" ${K3}/><path d="M10 56 V39 H27Z" fill="#6FB3AA" ${K3}/>`),
+  '👥':P64(`<circle cx="22" cy="20" r="9" fill="#FFD9B8" ${K5}/><circle cx="43" cy="22" r="8" fill="#FFE5CC" ${K5}/><path d="M5 57 Q5 36 22 36 Q39 36 39 57Z" fill="#B9A5FF" ${K5}/><path d="M44 38 Q60 38 60 57 H46" fill="#CFE8FF" ${K5}/>`),
+  '💦':P64(`<path d="M20 8 Q32 26 32 34 A12 12 0 0 1 8 34 Q8 26 20 8Z" fill="#CFE8FF" ${K5}/><path d="M46 26 Q55 38 55 44 A9 9 0 0 1 37 44 Q37 38 46 26Z" fill="#CFE8FF" ${K5}/>`),
+  '⚙':P64(`<circle cx="32" cy="32" r="22" fill="none" stroke="${INK}" stroke-width="9" stroke-dasharray="7 6.1"/><circle cx="32" cy="32" r="17" fill="#DDD5FF" ${K5}/><circle cx="32" cy="32" r="6" fill="#fff" ${K3}/>`),
+  '👀':P64(`<ellipse cx="19" cy="32" rx="14" ry="18" fill="#fff" ${K5}/><ellipse cx="45" cy="32" rx="14" ry="18" fill="#fff" ${K5}/><circle cx="23" cy="36" r="6" fill="${INK}"/><circle cx="41" cy="36" r="6" fill="${INK}"/>`),
+  '🟢':P64(`<circle cx="32" cy="32" r="22" fill="#8FD3A8" ${K5}/>`), '🟡':P64(`<circle cx="32" cy="32" r="22" fill="#FFD66B" ${K5}/>`),
+  '💬':P64(`<path d="M8 12 H56 Q60 12 60 16 V40 Q60 44 56 44 H30 L16 56 V44 H8 Q4 44 4 40 V16 Q4 12 8 12Z" fill="#DDD5FF" ${K5}/><circle cx="20" cy="28" r="3" fill="${INK}"/><circle cx="32" cy="28" r="3" fill="${INK}"/><circle cx="44" cy="28" r="3" fill="${INK}"/>`),
+  '🌐':P64(`<circle cx="32" cy="32" r="25" fill="#CFE8FF" ${K5}/><ellipse cx="32" cy="32" rx="11" ry="25" fill="none" ${K3}/><path d="M8 32 H56 M12 19 H52 M12 45 H52" ${K3}/>`),
+  '🗓':P64(`<rect x="6" y="12" width="52" height="46" rx="8" fill="#fff" ${K5}/><path d="M6 20 Q6 12 14 12 H50 Q58 12 58 20 V28 H6Z" fill="#FF8FA8" ${K5}/><path d="M19 6 V17 M45 6 V17" ${K5}/><path d="M18 40 H24 M30 40 H36 M42 40 H48 M18 50 H24 M30 50 H36" ${K3}/>`),
+  '🧑':P64(`<circle cx="32" cy="20" r="12" fill="#FFD9B8" ${K5}/><path d="M8 58 Q8 36 32 36 Q56 36 56 58Z" fill="#B9A5FF" ${K5}/>`),
+  '🧭':P64(`<circle cx="32" cy="32" r="26" fill="#fff" ${K5}/><path d="M32 12 L40 32 L32 52 L24 32Z" fill="#FF8FA8" ${K3}/><circle cx="32" cy="32" r="3" fill="${INK}"/>`),
+  '🙂':P64(faceP('#FFE9A8', `${dots2(27)}<path d="M21 38 Q32 50 43 38" fill="none" ${K5}/>`)),
+  '😴':P64(faceP('#FFE9A8', `<path d="M17 30 Q23 35 29 30 M35 30 Q41 35 47 30" fill="none" ${K5}/><path d="M26 45 H38" ${K5}/>`)),
+  '😎':P64(faceP('#FFE9A8', `<rect x="10" y="22" width="20" height="12" rx="5" fill="${INK}"/><rect x="34" y="22" width="20" height="12" rx="5" fill="${INK}"/><path d="M30 27 H34" ${K3}/><path d="M22 42 Q32 50 42 42" fill="none" ${K5}/>`)),
+  '🥵':P64(faceP('#FF9C8A', `<path d="M16 26 L28 30 M48 26 L36 30" ${K5}/><path d="M22 42 H42 V50 Q32 58 22 50Z" fill="#fff" ${K3}/><path d="M52 8 Q58 18 52 20 Q46 18 52 8Z" fill="#CFE8FF" ${K3}/>`)),
+  '🥶':P64(faceP('#CFE8FF', `${dots2(27)}<path d="M20 43 Q26 38 32 43 Q38 48 44 43" fill="none" ${K5}/><path d="M10 46 L18 46 M46 46 L54 46" ${K3}/>`)),
+  '🌇':P64(`<path d="M14 44 A18 18 0 0 1 50 44Z" fill="#FFB84D" ${K5}/><path d="M3 44 H61 M10 54 H54" ${K5}/>`),
+  '✨':P64(`<path d="M26 8 L31 24 L47 29 L31 34 L26 50 L21 34 L5 29 L21 24Z" fill="#FFD66B" ${K5}/><path d="M50 36 L52.5 44 L60 46.5 L52.5 49 L50 57 L47.5 49 L40 46.5 L47.5 44Z" fill="#FFB5C8" ${K3}/>`),
+  '💑':P64(`<circle cx="20" cy="26" r="15" fill="#FFD9B8" ${K5}/><circle cx="44" cy="26" r="15" fill="#FFE5CC" ${K5}/><circle cx="16" cy="24" r="2.2" fill="${INK}"/><circle cx="24" cy="24" r="2.2" fill="${INK}"/><circle cx="40" cy="24" r="2.2" fill="${INK}"/><circle cx="48" cy="24" r="2.2" fill="${INK}"/><path d="M32 60 C32 60 17 50 17 42 C17 36 28 36 32 42 C36 36 47 36 47 42 C47 50 32 60 32 60Z" fill="#FF8FA8" ${K3}/>`),
+  '🚶':P64(`<circle cx="34" cy="10" r="7" fill="#FFD9B8" ${K5}/><path d="M34 20 L30 37 L18 58 M30 37 L42 48 L44 58 M32 25 L20 33 M32 25 L46 33" fill="none" ${K5}/>`),
+  '🔔':P64(`<path d="M32 6 Q16 8 16 30 V40 L8 50 H56 L48 40 V30 Q48 8 32 6Z" fill="#FFD66B" ${K5}/><path d="M26 54 Q32 62 38 54" fill="#FFB84D" ${K3}/>`),
+  '💡':P64(`<path d="M32 4 A20 20 0 0 1 44 40 V46 H20 V40 A20 20 0 0 1 32 4Z" fill="#FFE9A8" ${K5}/><path d="M22 54 H42 M26 61 H38" ${K5}/>`),
+  '💪':P64(`<path d="M6 44 Q8 22 26 20 Q30 8 42 12 Q54 16 50 28 L58 38 Q60 50 48 54 L20 56 Q8 56 6 44Z" fill="#FFD9B8" ${K5}/><path d="M30 28 Q40 30 42 40" fill="none" ${K3}/>`),
+  '❄':P64(`<path d="M32 4 V60 M8 18 L56 46 M8 46 L56 18" ${K5}/><circle cx="32" cy="32" r="8" fill="#CFE8FF" ${K5}/>`),
+  '🧥':P64(`<path d="M20 6 L8 16 V58 H24 V30 L32 40 L40 30 V58 H56 V16 L44 6 Q32 18 20 6Z" fill="#6FB3AA" ${K5}/>`),
+  '🧑‍🤝‍🧑':P64(`<circle cx="22" cy="20" r="9" fill="#FFD9B8" ${K5}/><circle cx="43" cy="22" r="8" fill="#FFE5CC" ${K5}/><path d="M5 57 Q5 36 22 36 Q39 36 39 57Z" fill="#B9A5FF" ${K5}/><path d="M44 38 Q60 38 60 57 H46" fill="#CFE8FF" ${K5}/>`)
+};
+const EI_RE = '\\p{Extended_Pictographic}\\uFE0F?(?:\\u200D\\p{Extended_Pictographic}\\uFE0F?)*';
+function emojiSvgs(root){
+  if(!root) return;
+  const skip = /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|NOSCRIPT)$/;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+    const p = n.parentNode; if(!p || skip.test(p.nodeName) || (p.closest && p.closest('svg,.ei'))) return NodeFilter.FILTER_REJECT;
+    return new RegExp(EI_RE,'u').test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+  const list = []; let n; while((n = w.nextNode())) list.push(n);
+  list.forEach(t => {
+    const s = t.nodeValue, frag = document.createDocumentFragment(); let last = 0, hit = false;
+    s.replace(new RegExp(EI_RE,'gu'), (m, off) => {
+      const ic = EI[m.replace(/\uFE0F/g,'')]; if(!ic) return m;
+      if(off > last) frag.append(s.slice(last, off));
+      const sp = document.createElement('span'); sp.className = 'ei'; sp.innerHTML = ic; frag.append(sp); last = off + m.length; hit = true; return m; });
+    if(!hit) return;
+    if(last < s.length) frag.append(s.slice(last));
+    t.replaceWith(frag);
+  });
+}
+let eiBusy = false, eiT = 0;
+function eiRun(){
+  eiT = 0; if(eiBusy) return; eiBusy = true;
+  try{ if(LANG!=='ko'){ const ph = $('#phone'); if(ph) zhApply(ph); } emojiSvgs(document.body); } finally { eiBusy = false; }
+}
+new MutationObserver(() => { if(!eiBusy && !eiT) eiT = setTimeout(eiRun, 40); }).observe(document.body, { childList:true, subtree:true, characterData:true });
+chatInit(); eiRun();
 start();
 </script>
 </body>
