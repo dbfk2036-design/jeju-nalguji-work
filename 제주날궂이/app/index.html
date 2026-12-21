@@ -1095,6 +1095,8 @@ function ccPick(c){
   if(!pool.length){ pool = BASE.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o)); relaxed = true; }
   if(!pool.length && c.rain){ pool = BASE.filter(o => fit(o) && sureTime(o) && safe(o) && o.비오는날_가능==="조건부"); relaxed = true; rainNone = true; }
   if(!pool.length && T30){ pool = BASE.filter(o => fit(o) && safe(o)); relaxed = true; timeUnsure = true; }
+  let looseTime = false;
+  if(!pool.length){ pool = BASE.filter(o => safe(o) && rainOK(o)).sort((a,b)=>ccNum(a.왕복_분)-ccNum(b.왕복_분)).slice(0, 12); relaxed = true; looseTime = true; }   // 마지막: 시간 조건을 풀고 가까운 대안
   const groups = {}; pool.forEach(o => (groups[o.지역] = groups[o.지역] || []).push(o));
   let best = [], bestScore = -1;
   Object.values(groups).forEach(g => {
@@ -1105,8 +1107,15 @@ function ccPick(c){
     const total = pick.reduce((s,o)=>s+sc(o),0);
     if(total>bestScore){ bestScore = total; best = pick; }
   });
+  let filled = false;                                                         // 딱 맞는 곳이 모자라면 같은 지역의 비슷한 곳으로 채워요
+  if(best.length && best.length < maxN){
+    const used0 = best.reduce((s,o)=>s+ccNum(o.왕복_분),0), reg = best[0].지역;
+    const extra = BASE.filter(o => !best.includes(o) && (o.지역===reg || o.지역==='곳곳') && safe(o) && rainOK(o) && fit(o)).sort((a,b)=>(likes(b)?1:0)-(likes(a)?1:0) || (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2));
+    let used = used0;
+    for(const o of extra){ if(best.length>=maxN) break; const t = ccNum(o.왕복_분); if(used+t>cap) continue; best.push(o); used += t; filled = true; }
+  }
   best.sort((a,b) => (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2) || ccNum(a.왕복_분)-ccNum(b.왕복_분));   // 가벼운 곳부터
-  return { stops:best, relaxed, timeUnsure, rainNone };
+  return { stops:best, relaxed, timeUnsure, rainNone, filled, looseTime };
 }
 /* 저장된 정보에 없는 오름·다른 지역을 말하면 코스를 짜기 전에 먼저 알려요 */
 const CC_OTHER = /서울|부산|대구|인천|광주|대전|강원|경주|전주|여수|우도|마라도|가파도|추자|울릉|독도|일본|해외|육지|제주\s*밖/;
@@ -1196,12 +1205,14 @@ async function ccFinish(c){
   }
   const noAI = rejected ? `AI가 고른 코스가 규칙에 맞지 않아서(${rejected}) 저장된 자연 정보로 다시 골랐어.` : aiTried ? 'AI가 답하지 못해서 저장된 자연 정보(places.json·oreums.json)로 규칙에 따라 골랐어.' :'지금은 AI 연결이 없어서 저장된 자연 정보(places.json·oreums.json)로 규칙에 따라 골랐어.';
   if(ai && ai.none) return { who:'bot', text:(ai.text||'조건에 맞는 곳은 저장된 정보에는 없어.'), opts:['시간 바꾸기','동행 바꾸기'] };
-  let stops, reasons = {}, src, text = "", relaxed = false, timeUnsure = false, rainNone = false;
+  let stops, reasons = {}, src, text = "", relaxed = false, timeUnsure = false, rainNone = false, filled = false, looseTime = false;
   if(ai){ stops = ai.stops; reasons = ai.reasons; src = 'ai'; text = ai.text; }
-  else { const r = ccPick(c); stops = r.stops; relaxed = r.relaxed; timeUnsure = r.timeUnsure; rainNone = r.rainNone; src = "rule"; }
+  else { const r = ccPick(c); stops = r.stops; relaxed = r.relaxed; timeUnsure = r.timeUnsure; rainNone = r.rainNone; filled = r.filled; looseTime = r.looseTime; src = "rule"; }
   if(!stops.length) return { who:'bot', text:`${c.time==='30분 이내' ? '30분 안에 다녀올 수 있는 곳은' : '조건에 맞는 곳은'} 저장된 정보에는 없어. 시간이나 동행을 바꿔 볼래?`, opts:['시간 바꾸기','동행 바꾸기'] };
   const notes = [ src==='ai' ? 'AI가 저장된 자연 정보(places.json·oreums.json) 안에서 골랐어.' : noAI ];
   if(relaxed && !rainNone) notes.push(`조건에 딱 맞는 곳은 저장된 정보에는 없어. ${c.time==='30분 이내' ? '시간·' : ''}${c.who} 조건이 조금 다르지만 가장 가까운 대안을 골랐어.`);
+  if(filled) notes.push('조건에 딱 맞는 곳이 적어서, 같은 지역의 비슷한 곳을 함께 넣었어.');
+  if(looseTime) notes.push(`${c.time} 안에 딱 맞는 곳은 저장된 정보에는 없어서, 시간 조건을 조금 풀고 가까운 곳을 골랐어. 이동 시간은 지도 앱에서 꼭 확인해 줘.`);
   if(rainNone) notes.push("비 오는 날 갈 수 있다고 저장된 곳은 없어. 날씨를 보고 정해야 하는 ‘조건부’ 곳을 골랐고, 비 오는 동안은 실내 체험이 더 좋아.");
   if(timeUnsure) notes.push('30분 안에 다녀올 수 있다고 확인된 곳은 저장된 정보에는 없어. 왕복 시간이 짧게 적힌 곳이지만 시간은 ‘확인 필요’야.');
   if(c.how!=='렌터카') notes.push(`${c.how}로 가는 길은 저장된 정보에 없어서 지도 앱에서 확인해 줘. 한 쪽 지역에서 2곳 안으로만 골랐어.`);
@@ -2349,8 +2360,7 @@ function expView(el, arg){
   <div class="body">
     ${say(nd ? `${nd.i} “${nd.say}”` : '오늘은 어떤 마음이야? 마음에 맞는 할 거리를 골라 줄게', nd ? `${nd.k}${josa(nd.k)} 채워 줄 체험이야` : '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야', 'happy')}
     <div class="chips" role="group" aria-label="종류">${EXP_CATS.map(([k,l])=>`<button class="chip ${expCat===k?'on':''}" data-cat="${k}" aria-pressed="${expCat===k}">${l}</button>`).join('')}</div>
-    <details class="moodfold"${expNeed!=='전체'?' open':''}><summary>💛 오늘의 마음으로 고르기</summary>
-    <div class="chips" role="group" aria-label="오늘의 마음"><button class="chip ${expNeed==='전체'?'on':''}" data-need="전체" aria-pressed="${expNeed==='전체'}">전체</button>${NEEDS.map(n=>`<button class="chip ${expNeed===n.k?'on':''}" data-need="${n.k}" aria-pressed="${expNeed===n.k}">${n.i} ${n.k}</button>`).join('')}</div></details>
+    ${nd ? `<div class="chips"><button class="chip on" data-need="전체" title="마음 고르기 풀기">💛 ${esc(nd.k)} ✕ 풀기</button></div>` : ''}
     <p class="tiny" style="margin:6px 2px">${full.length}곳 중 ${list.length}곳을 보여 줘요${fitN<full.length ? ` · 조건에 딱 맞는 곳은 ${fitN}곳이라 비슷한 곳도 함께 보여 줘요` : ''}</p>
     ${list.map(x=>`<div class="card exp" id="x-${esc(x.id)}">
       ${photoBox(x.사진, x.아이콘, x.이름)}
