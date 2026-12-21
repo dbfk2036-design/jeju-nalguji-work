@@ -175,6 +175,8 @@
   .mlinks{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
   .nestbox{margin:12px 0 4px;border:3px dashed var(--ink);border-radius:16px;padding:10px 12px;background:var(--mint)}.nestbox>b{display:block;margin-bottom:6px}
   .nest{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:8px 10px;margin:8px 0}.nest h4{margin:0 0 4px;font-size:15px}.nest p{margin:4px 0}
+  #s-home .needs{display:flex;gap:7px;overflow-x:auto;margin:2px 0 4px;padding:2px 0 6px;scrollbar-width:none;scroll-snap-type:x proximity}#s-home .needs button{flex:0 0 84px;scroll-snap-align:start}
+  #s-home .hchips{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:2px 0 6px;scrollbar-width:none}#s-home .hchips .chip{flex:0 0 auto;white-space:nowrap}
   .cardact{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}.cardact .btn{flex:1 1 auto;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
   details.xmore{margin-top:8px;border-top:2px dashed #cfc7b8;padding-top:6px}details.xmore>summary{cursor:pointer;font-weight:800;font-size:14px;padding:8px 0;list-style:none}details.xmore>summary::-webkit-details-marker{display:none}
   .hero{display:block;width:100%;text-align:left;border:3px solid var(--ink);border-radius:22px;background:var(--apricot);box-shadow:0 5px 0 var(--ink);padding:14px 16px;margin:4px 0 12px;font:inherit;color:var(--ink);cursor:pointer}.hero small{display:block;font-weight:800;font-size:12.5px;margin-bottom:4px}.hero b{display:block;font-size:20px;line-height:1.25}.hero span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;margin-top:6px;line-height:1.4}
@@ -2062,7 +2064,7 @@ function home(el){
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
     <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.length}곳 ›</button></span></div>
-    <div class="chips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k && !NEST_IDS.includes(x.id)).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
+    <div class="chips hchips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k && !NEST_IDS.includes(x.id)).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
     <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="map">지도 ›</button></span></div>
     ${gpsStatusHtml()}
     <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기">
