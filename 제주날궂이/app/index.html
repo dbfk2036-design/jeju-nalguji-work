@@ -2039,8 +2039,8 @@ function home(el){
     <div class="rowh"><b>${(WHO_OPTS.find(w=>w[1]===taste.ans.who)||['👥'])[0]} ${esc(taste.ans.who||'')}${taste.ans.who==='혼자'?' 여행':'와 함께'}</b><button data-go="who">바꾸기 ›</button></div>
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
-    <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.filter(whoOk).length}곳 ›</button></span></div>
-    <div class="chips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k && whoOk(x)).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
+    <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.length}곳 ›</button></span></div>
+    <div class="chips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
     <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="map">지도 ›</button></span></div>
     ${gpsStatusHtml()}
     <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기">
@@ -2334,7 +2334,15 @@ function expView(el, arg){
   else if(arg && arg.startsWith('c:')){ expCat = arg.slice(2); expNeed = '전체'; expShow = 4; id = null; }
   else if(arg){ expNeed = '전체'; const hx = EXPS.find(x=>x.id===arg); if(hx){ expCat = expCatOf(hx); expShow = Math.max(4, EXPS.filter(x=>expCatOf(x)===expCat).findIndex(x=>x.id===arg)+1); } }   // 체험 하나를 눌러 들어오면 그 카드가 있는 묶음으로
   const score = x => (x.욕구||[])[0]===expNeed ? 2 : (x.욕구||[]).includes(expNeed) ? 1 : 0;
-  const full = (expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p))).filter(x => expCat==='전체' || expCatOf(x)===expCat).filter(whoOk), list = full.slice(0, expShow);   // 고른 동행·마음과 상관없는 곳은 빼요
+  /* 조건(종류·마음·동행)에 맞는 곳을 먼저, 모자라면 비슷한 다른 곳으로 채워요 (없다고만 하지 않아요) */
+  const inCat = x => expCat==='전체' || expCatOf(x)===expCat;
+  const byNeed = expNeed==='전체' ? EXPS.filter(inCat) : EXPS.filter(x=>inCat(x) && score(x)).sort((p,q)=>score(q)-score(p));
+  const fit = byNeed.filter(whoOk), lessFit = byNeed.filter(x=>!whoOk(x));
+  const similar = expNeed==='전체' ? [] : EXPS.filter(x=>inCat(x) && !score(x)).sort((p,q)=>whoOk(q)-whoOk(p));   // 마음이 달라도 같은 종류인 곳
+  const needMore = fit.length < 4;
+  const full = fit.concat(needMore ? similar : [], lessFit), list = full.slice(0, expShow);
+  const fitN = fit.length, simN = needMore ? similar.length : 0;
+  const mark = x => full.indexOf(x) >= fitN ? (full.indexOf(x) < fitN+simN ? '🔁 마음은 조금 달라도 비슷한 곳' : '🔁 동행에는 덜 맞을 수 있어') : '';
   const nd = NEEDS.find(n=>n.k===expNeed);
   const q = x => ({ q:x.검색어||x.이름 });
   el.innerHTML = `${bar('비 오는 날 실내 체험','home')}
@@ -2343,11 +2351,11 @@ function expView(el, arg){
     <div class="chips" role="group" aria-label="종류">${EXP_CATS.map(([k,l])=>`<button class="chip ${expCat===k?'on':''}" data-cat="${k}" aria-pressed="${expCat===k}">${l}</button>`).join('')}</div>
     <details class="moodfold"${expNeed!=='전체'?' open':''}><summary>💛 오늘의 마음으로 고르기</summary>
     <div class="chips" role="group" aria-label="오늘의 마음"><button class="chip ${expNeed==='전체'?'on':''}" data-need="전체" aria-pressed="${expNeed==='전체'}">전체</button>${NEEDS.map(n=>`<button class="chip ${expNeed===n.k?'on':''}" data-need="${n.k}" aria-pressed="${expNeed===n.k}">${n.i} ${n.k}</button>`).join('')}</div></details>
-    <p class="tiny" style="margin:6px 2px">${full.length}곳 중 ${list.length}곳을 보여 줘요</p>
+    <p class="tiny" style="margin:6px 2px">${full.length}곳 중 ${list.length}곳을 보여 줘요${fitN<full.length ? ` · 조건에 딱 맞는 곳은 ${fitN}곳이라 비슷한 곳도 함께 보여 줘요` : ''}</p>
     ${list.map(x=>`<div class="card exp" id="x-${esc(x.id)}">
       ${photoBox(x.사진, x.아이콘, x.이름)}
       ${x.실제장소 && !x.사진 ? `<a class="mlink ratelink" style="display:block;text-align:center;margin:6px 0 10px;font-weight:800" href="${LINKS.네이버}${encodeURIComponent(x.검색어||x.이름)}" target="_blank" rel="noopener">📷 진짜 사진·메뉴·후기 보기 (네이버지도)</a>` : ''}
-      <span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${(x.욕구||[]).map((k,j)=>`<span class="tag${j?'':' l'}">${NEED_ICON[k]||''} ${k}${j?'':' (핵심)'}</span>`).join('')}
+      ${mark(x) ? `<span class="tag">${mark(x)}</span>` : ''}<span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${(x.욕구||[]).map((k,j)=>`<span class="tag${j?'':' l'}">${NEED_ICON[k]||''} ${k}${j?'':' (핵심)'}</span>`).join('')}
       <h3>${esc(x.이름)}</h3>
       <p class="one" style="-webkit-line-clamp:unset">${esc(x.한줄)}</p>
       ${x.이야기?`<p class="xstory">“${esc(x.이야기)}”</p>`:''}
