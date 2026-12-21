@@ -1361,7 +1361,7 @@ const taste = { step:0, ans:{} };
 /* 처음에 '누구랑 와?'를 먼저 골라요. 골라 두면 홈·체험 순서와 취향 질문에 그대로 써요 */
 const WHO_OPTS = [['💑','연인·부부','둘이서 감성 있게'],['🧑‍🤝‍🧑','친구','같이 놀고 사진 남기고'],['👶','아이와 가족','아이 눈높이에 맞춰'],['🚶','혼자','내 속도로 천천히']];
 const whoSaved = () => { try{ return localStorage.getItem('nalguji-who') || ''; }catch(e){ return ''; } };
-{ const w = whoSaved(); if(w && WHO_OPTS.some(o=>o[1]===w)) taste.ans.who = w; }
+try{ localStorage.removeItem('nalguji-who'); }catch(e){}   // 앱을 열 때마다 처음에 다시 물어봐요 (저장하지 않음)
 function whoView(el){
   const cur = taste.ans.who || '';
   el.innerHTML = `<div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:26px 22px">
@@ -1370,7 +1370,7 @@ function whoView(el){
     <p class="tiny" style="margin:0">골라 두면 어울리는 곳부터 보여 줄게. 언제든 홈에서 바꿀 수 있어.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">${WHO_OPTS.map(([i,k,d])=>`<button class="btn ${cur===k?'main':''}" type="button" data-who="${k}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:112px;font-size:17px;gap:3px;padding:8px 6px;border-radius:22px"><span style="display:block;font-size:34px;line-height:1">${i}</span><b style="display:block">${k}</b><small style="display:block;font-weight:500;font-size:12px">${d}</small></button>`).join('')}</div>
     ${cur ? '<button class="btn sm ghost" type="button" id="whoback" style="margin:6px auto 0">← 홈으로</button>' : ''}</div>`;
-  el.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { const k = b.dataset.who; taste.ans.who = k; try{ localStorage.setItem('nalguji-who', k); }catch(e){} go('home'); });
+  el.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { const k = b.dataset.who; taste.ans.who = k; go('home'); });
   const bk = el.querySelector('#whoback'); if(bk) bk.onclick = () => go('home');
 }
 function tasteView(el){
