@@ -428,6 +428,7 @@
 
 <div class="phone" id="phone">
   <!-- 알림(잠금 화면) -->
+  <div class="screen" id="s-who"></div>
   <div class="screen" id="s-push"></div>
   <div class="screen" id="s-home"></div>
   <div class="screen" id="s-map"></div>
@@ -911,10 +912,11 @@ function route(){
   if(name==='taste' && prevRoute!=='taste' && prevRoute!=='result') taste.step = 0;   // 홈 등에서 새로 들어오면 1번 질문부터
   { const gs = document.getElementById('guidesheet'); if(gs){ gs.classList.remove('on'); gs.innerHTML = ''; } }   // 다른 화면으로 가면 안내 창은 닫아요
   const a = arg ? decodeURIComponent(arg) : null;
-  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, auth: authView, myrecs: myRecsView, myrec: myRecView, admin: adminView, intro: introView };
+  const views = { push, home, map, place, plan, done, settings, taste: tasteView, result: resultView, pass: passView, stats: statsView, exp: expView, gate: gateView, who: whoView, auth: authView, myrecs: myRecsView, myrec: myRecView, admin: adminView, intro: introView };
   if(!AUTH.mode && name!=='gate' && name!=='auth'){ location.hash = '#/gate'; return; }      // 처음엔 먼저 고르게 해요
-  if(name==='push' && !introSeen()){ location.hash = '#/intro'; return; }                    // 처음 한 번은 사용법 안내(건너뛰기 가능)
-  document.body.classList.toggle('nochat', name==='gate' || name==='auth' || name==='intro');
+  if(!taste.ans.who && name!=='who' && name!=='gate' && name!=='auth'){ location.hash = '#/who'; return; }   // 처음엔 누구랑 오는지부터 골라요
+  if(name==='push' && !introSeen()){ location.hash = '#/intro'; return; }                   // 처음 한 번은 사용법 안내(건너뛰기 가능)
+  document.body.classList.toggle('nochat', name==='gate' || name==='auth' || name==='intro' || name==='who');
   const fn = views[name] || push;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   if(!views[name] && name!==''){ const lo=$('#s-place'); lo.classList.add('on'); lo.innerHTML=lostHtml('앗, 그런 화면은 없어','주소가 잘못된 것 같아. 홈에서 다시 시작해 보자'); return; }
@@ -1356,6 +1358,21 @@ const TASTE_Q = [
   { k:'view', q:'어떤 풍경을 보고 싶나요?', say:'보고 싶은 풍경을 골라 봐!', opts:[['🌊','바다 전망'],['🌾','억새'],['🌲','숲길'],['🌇','노을·일출']] }
 ];
 const taste = { step:0, ans:{} };
+/* 처음에 '누구랑 와?'를 먼저 골라요. 골라 두면 홈·체험 순서와 취향 질문에 그대로 써요 */
+const WHO_OPTS = [['💑','연인·부부','둘이서 감성 있게'],['🧑‍🤝‍🧑','친구','같이 놀고 사진 남기고'],['👶','아이와 가족','아이 눈높이에 맞춰'],['🚶','혼자','내 속도로 천천히']];
+const whoSaved = () => { try{ return localStorage.getItem('nalguji-who') || ''; }catch(e){ return ''; } };
+{ const w = whoSaved(); if(w && WHO_OPTS.some(o=>o[1]===w)) taste.ans.who = w; }
+function whoView(el){
+  const cur = taste.ans.who || '';
+  el.innerHTML = `<div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:26px 22px">
+    <div style="width:96px;margin:0 auto" aria-hidden="true">${mongi('sun')}</div>
+    <h2 style="margin:4px 0 0">누구랑 제주에 와?</h2>
+    <p class="tiny" style="margin:0">골라 두면 어울리는 곳부터 보여 줄게. 언제든 홈에서 바꿀 수 있어.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">${WHO_OPTS.map(([i,k,d])=>`<button class="btn ${cur===k?'main':''}" type="button" data-who="${k}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:112px;font-size:17px;gap:3px;padding:8px 6px;border-radius:22px"><span style="display:block;font-size:34px;line-height:1">${i}</span><b style="display:block">${k}</b><small style="display:block;font-weight:500;font-size:12px">${d}</small></button>`).join('')}</div>
+    ${cur ? '<button class="btn sm ghost" type="button" id="whoback" style="margin:6px auto 0">← 홈으로</button>' : ''}</div>`;
+  el.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { const k = b.dataset.who; taste.ans.who = k; try{ localStorage.setItem('nalguji-who', k); }catch(e){} go('home'); });
+  const bk = el.querySelector('#whoback'); if(bk) bk.onclick = () => go('home');
+}
 function tasteView(el){
   const i = taste.step, Q = TASTE_Q[i], last = i===TASTE_Q.length-1, cur = taste.ans[Q.k];
   el.innerHTML = `${bar('취향 알려 주기')}
@@ -2018,6 +2035,7 @@ function home(el){
   el.innerHTML = `${bar('오늘의 날궂이')}
   <div class="body">
     ${wxStrip(msg)}
+    <div class="rowh"><b>${(WHO_OPTS.find(w=>w[1]===taste.ans.who)||['👥'])[0]} ${esc(taste.ans.who||'')}${taste.ans.who==='혼자'?' 여행':'와 함께'}</b><button data-go="who">바꾸기 ›</button></div>
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
     <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.length}곳 ›</button></span></div>
@@ -2315,7 +2333,7 @@ function expView(el, arg){
   else if(arg && arg.startsWith('c:')){ expCat = arg.slice(2); expNeed = '전체'; expShow = 4; id = null; }
   else if(arg){ expNeed = '전체'; const hx = EXPS.find(x=>x.id===arg); if(hx){ expCat = expCatOf(hx); expShow = Math.max(4, EXPS.filter(x=>expCatOf(x)===expCat).findIndex(x=>x.id===arg)+1); } }   // 체험 하나를 눌러 들어오면 그 카드가 있는 묶음으로
   const score = x => (x.욕구||[])[0]===expNeed ? 2 : (x.욕구||[]).includes(expNeed) ? 1 : 0;
-  const full = (expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p))).filter(x => expCat==='전체' || expCatOf(x)===expCat), list = full.slice(0, expShow);
+  const full = (expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p))).filter(x => expCat==='전체' || expCatOf(x)===expCat).map((x,i)=>({x,i,m:(x.누구와||[]).includes(WHO_TAG[taste.ans.who])?0:1})).sort((a,b)=>a.m-b.m||a.i-b.i).map(o=>o.x), list = full.slice(0, expShow);   // 고른 동행에 어울리는 곳을 먼저
   const nd = NEEDS.find(n=>n.k===expNeed);
   const q = x => ({ q:x.검색어||x.이름 });
   el.innerHTML = `${bar('비 오는 날 실내 체험','home')}
