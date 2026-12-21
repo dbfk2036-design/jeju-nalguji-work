@@ -1,0 +1,52 @@
+/* 발표용 5장의 움직임. 자바스크립트가 body.motion 을 켜야만 적용돼요(안 켜지면 글이 그냥 보여요). */
+body.motion .rise { opacity: 0; transform: translateY(28px); animation: none; }
+body.motion section.go .rise { opacity: 1; transform: none; animation: rise 700ms ease-out backwards; animation-delay: calc(var(--i, 0) * 160ms + 250ms); }
+
+/* 1장: 몽이가 통통 내려와요 */
+body.motion section[data-s="1"] .mg { opacity: 0; }
+body.motion section[data-s="1"].go .mg { opacity: 1; animation: drop 1000ms cubic-bezier(.3,1.5,.5,1) 100ms backwards; }
+@keyframes drop { from { opacity: 0; transform: translateY(-160px) scale(.8); } to { opacity: 1; transform: none; } }
+
+/* 2장: 문장 상자가 옆에서 밀려 들어와요 */
+body.motion section[data-s="2"].go .quote { animation-name: slideL; }
+@keyframes slideL { from { opacity: 0; transform: translateX(-90px); } to { opacity: 1; transform: none; } }
+
+/* 3장: 지금 말하는 카드만 커져요 */
+section[data-s="3"] .card { position: relative; transition: transform 500ms ease, opacity 500ms ease, border-color 300ms; }
+section[data-s="3"] .cards.hi .card { opacity: .45; }
+section[data-s="3"] .cards.hi .card.cur { opacity: 1; }
+section[data-s="3"] .card.cur { transform: scale(1.05); border-color: var(--tangerine-dark); }
+section[data-s="3"] .card .pop { position: absolute; right: 18px; top: -58px; width: 110px; height: auto; opacity: 0; pointer-events: none; }
+section[data-s="3"] .card.cur .pop { animation: popin 700ms cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes popin { from { opacity: 0; transform: translateY(40px) scale(.4); } to { opacity: 1; transform: none; } }
+
+/* 4장: 앱 화면을 하나씩 크게 */
+section[data-s="4"] .it { position: relative; transform-origin: 50% 0; transition: transform 800ms cubic-bezier(.2,.8,.2,1), opacity 600ms ease; }
+section[data-s="4"] .eyebrow, section[data-s="4"] h2, section[data-s="4"] .sub, section[data-s="4"] .lnk { transition: opacity 500ms ease; }
+section[data-s="4"].z .eyebrow, section[data-s="4"].z h2, section[data-s="4"].z .sub, section[data-s="4"].z .lnk { opacity: 0; }
+section[data-s="4"] .it.sel { z-index: 5; }
+body.motion section[data-s="4"] .it.dim, section[data-s="4"] .it.dim { opacity: .1; }
+body.motion section[data-s="4"].go .it.dim { opacity: .1; }
+section[data-s="4"] .ring { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 5px solid var(--tangerine-dark); border-radius: 50%; opacity: 0; pointer-events: none; z-index: 6; }
+section[data-s="4"] .it.tap .ring { animation: tap 1400ms ease-out 900ms 2 both; }
+@keyframes tap { 0% { opacity: 0; transform: scale(1.8); } 25% { opacity: 1; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* 5장: 몽이가 살랑살랑 */
+.sway { animation: sway 3200ms ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+/* 빗줄기가 천천히 내려요 */
+body.motion section.go svg.rain { animation: rainfall 5s linear infinite; }
+@keyframes rainfall { 0% { transform: translateY(-90px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(70px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  section[data-s="4"] .it, section[data-s="3"] .card { transition: none; }
+  .sway { animation: none; }
+}
+@media print {
+  body.motion .rise, body.motion section.go .rise { opacity: 1 !important; transform: none !important; animation: none !important; }
+  body.motion section[data-s="1"] .mg { opacity: 1 !important; }
+  section[data-s="4"] .it { transform: none !important; opacity: 1 !important; }
+  section[data-s="3"] .card .pop { display: none; }
+  body.motion section.go svg.rain { animation: none; }
+}
