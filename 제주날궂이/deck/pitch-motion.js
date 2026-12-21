@@ -64,7 +64,7 @@
     });
     var sh = all(s4, '.shot'); sh.forEach(function (e, j) { e.classList.toggle('on', j === Math.max(k, 1) - 1); });
   }
-  function goStage(n) { stage = n; setStep(n === 5 ? 0 : n); }
+  function goStage(n) { stage = n; setStep(n === 6 ? 0 : n); }
 
 
   // ── 숫자 올라가기(2장) ──
@@ -103,7 +103,7 @@
     null,
     [[q(s5, 'h1')], [q(s5, '.sub')], [q(s5, '.contact')]]
   ];
-  var COUNT = [3, 7, 4, 5, 3], step = [0, 0, 0, 0, 0], dir = 'fwd';
+  var COUNT = [3, 7, 4, 6, 3], step = [0, 0, 0, 0, 0], dir = 'fwd';
   STEPS.forEach(function (sl) {
     if (!sl) return;
     sl.forEach(function (g, k) { g.forEach(function (e) { if (e) { e.classList.add('stp'); e.setAttribute('data-step', k + 1); } }); });
@@ -141,7 +141,7 @@
     if (s === s4) {
       goStage(0);
       if (!reduce) {
-        for (var i = 1; i <= 5; i++) (function (n) { later(function () { goStage(n); }, 3000 + (n - 1) * 5000); })(i);
+        for (var i = 1; i <= 6; i++) (function (n) { later(function () { goStage(n); }, 3000 + (n - 1) * 5000); })(i);
       }
     }
   }
