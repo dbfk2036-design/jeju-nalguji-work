@@ -2395,7 +2395,7 @@ function expView(el, arg){
     <p class="tiny" style="margin:6px 2px">${full.length}곳 중 ${list.length}곳을 보여 줘요${fitN<full.length ? ` · 조건에 딱 맞는 곳은 ${fitN}곳이라 비슷한 곳도 함께 보여 줘요` : ''}</p>
     ${list.map(x=>`<div class="card exp" id="x-${esc(x.id)}">
       ${photoBox(x.사진, x.아이콘, x.이름)}
-      ${mark(x) ? `<span class="tag">${mark(x)}</span>` : ''}<span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${(x.욕구||[]).slice(0,1).map(k=>`<span class="tag l">${NEED_ICON[k]||''} ${k}</span>`).join('')}
+      ${mark(x) ? `<span class="tag">${mark(x)}</span>` : ''}<span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${x.id==='food_mkt_oil'?'<span class="tag">🌂 야외 · 2·7일만</span>':/^food_mkt_(olle|dongmun)$/.test(x.id)?'<span class="tag m">☂ 지붕 있음 · 매일</span>':''}${(x.욕구||[]).slice(0,1).map(k=>`<span class="tag l">${NEED_ICON[k]||''} ${k}</span>`).join('')}
       <h3>${esc(x.이름)}</h3>
       <p class="one" style="-webkit-line-clamp:unset">${esc(x.한줄)}</p>
       <div class="meta"><span>⏱ 약 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span></div>
