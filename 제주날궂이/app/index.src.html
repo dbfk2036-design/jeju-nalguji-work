@@ -2304,6 +2304,7 @@ function expView(el, arg){
     <div class="chips" role="group" aria-label="오늘의 마음"><button class="chip ${expNeed==='전체'?'on':''}" data-need="전체" aria-pressed="${expNeed==='전체'}">전체</button>${NEEDS.map(n=>`<button class="chip ${expNeed===n.k?'on':''}" data-need="${n.k}" aria-pressed="${expNeed===n.k}">${n.i} ${n.k}</button>`).join('')}</div>
     ${list.map(x=>`<div class="card exp" id="x-${esc(x.id)}">
       ${photoBox(x.사진, x.아이콘, x.이름)}
+      ${x.실제장소 && !x.사진 ? `<a class="mlink ratelink" style="display:block;text-align:center;margin:6px 0 10px;font-weight:800" href="${LINKS.네이버}${encodeURIComponent(x.검색어||x.이름)}" target="_blank" rel="noopener">📷 진짜 사진·메뉴·후기 보기 (네이버지도)</a>` : ''}
       <span class="tag ${x.실제장소?'real':'type'}">${x.실제장소?'📍 실제 장소':'🔎 이런 곳 찾기'}</span>${(x.욕구||[]).map((k,j)=>`<span class="tag${j?'':' l'}">${NEED_ICON[k]||''} ${k}${j?'':' (핵심)'}</span>`).join('')}
       <h3>${esc(x.이름)}</h3>
       <p class="one" style="-webkit-line-clamp:unset">${esc(x.한줄)}</p>
@@ -2318,7 +2319,7 @@ function expView(el, arg){
       <div class="meta"><span>⏱ 대략 ${esc(x.대략_분)}분</span><span>📍 ${esc(x.지역)}</span><span>👥 ${esc((x.누구와||[]).join('·'))}</span><span>💳 가격은 곳마다 달라</span></div>
       ${x.예?`<p>💡 ${esc(x.예)}</p>`:''}
       ${x.확인?`<p>⚠ ${esc(x.확인)}</p>`:''}
-      ${x.실제장소?`<a class="mlink ratelink" href="${LINKS.네이버}${encodeURIComponent(x.검색어||x.이름)}" target="_blank" rel="noopener">⭐ 네이버에서 별점·후기 바로 보기</a>`:''}
+      ${x.실제장소?`<a class="mlink ratelink" href="${LINKS.네이버}${encodeURIComponent(x.검색어||x.이름)}" target="_blank" rel="noopener">⭐ 네이버에서 별점·사진·후기 바로 보기</a>`:''}
       <div class="mlinks sm">${mapLinks(q(x))}</div>
     </div>`).join('') || `<div class="empty">${mongi('rain')}<p><b>여기에 맞는 체험이 아직 없어.</b></p></div>`}
     <p class="tiny">${esc(EXP_META.비고||'')}</p>
