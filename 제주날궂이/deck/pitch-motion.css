@@ -39,6 +39,15 @@ section[data-s="4"] .it.tap .ring { animation: tap 1400ms ease-out 900ms 2 both;
 body.motion section.go svg.rain { animation: rainfall 5s linear infinite; }
 @keyframes rainfall { 0% { transform: translateY(-90px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(70px); opacity: 0; } }
 
+/* 발표 모드: → 키를 누를 때마다 번호 순서대로 하나씩 나타나요 */
+section::after { content: attr(data-pg); }
+body.present.motion .deck section .rise { opacity: 1; transform: none; animation: none; }
+body.present .stp { transition: opacity 600ms ease, transform 600ms ease, border-color 300ms; }
+body.present .deck section .stp:not(.shown) { opacity: 0; transform: translateY(28px); pointer-events: none; }
+body.present .deck section[data-s="2"] .quote:not(.shown) { transform: translateX(-90px); }
+body.present .deck section[data-s="1"] .mg.shown { animation: drop 1000ms cubic-bezier(.3,1.5,.5,1) both; opacity: 1; }
+body.present .deck section[data-s="1"].go .mg.shown { animation: drop 1000ms cubic-bezier(.3,1.5,.5,1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   section[data-s="4"] .it, section[data-s="3"] .card { transition: none; }
   .sway { animation: none; }

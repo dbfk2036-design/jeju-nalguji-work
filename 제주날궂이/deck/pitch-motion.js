@@ -66,15 +66,6 @@
   }
   function goStage(n) { stage = n; setStep(n === 5 ? 0 : n); }
 
-  document.addEventListener('keydown', function (e) {
-    if (!document.body.classList.contains('present')) return;
-    var on = document.querySelector('.frame.on');
-    if (!on || on.firstElementChild !== s4) return;
-    var fwd = ['ArrowRight', ' ', 'PageDown'].indexOf(e.key) >= 0;
-    var back = ['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0;
-    if (fwd && stage < 5) { e.preventDefault(); e.stopPropagation(); clear(); goStage(stage + 1); }
-    else if (back && stage > 0) { e.preventDefault(); e.stopPropagation(); clear(); goStage(stage - 1); }
-  }, true);
 
   // ── 숫자 올라가기(2장) ──
   var nEl = q(s2, '.stat .n'), nFinal = nEl ? nEl.textContent : '';
@@ -103,15 +94,50 @@
     later(function () { box3.classList.remove('hi'); }, t + cards.length * 1500);
   }
 
+  // ── 발표 모드: → 키를 누를 때마다 번호 순서대로 하나씩 ──
+  var cards3 = all(s3, '.card'), box3 = q(s3, '.cards');
+  var STEPS = [
+    [[mg], [q(s1, '.ttl')], [q(s1, '.sub'), q(s1, '.txt')]],
+    [[q(s2, '.sub')], [q(s2, '.stat')], [q(s2, '.quote')]],
+    cards3.map(function (c) { return [c]; }),
+    null,
+    [[q(s5, 'h1')], [q(s5, '.sub')], [q(s5, '.contact')]]
+  ];
+  var COUNT = [3, 3, 4, 5, 3], step = [0, 0, 0, 0, 0], dir = 'fwd';
+  STEPS.forEach(function (sl) {
+    if (!sl) return;
+    sl.forEach(function (g, k) { g.forEach(function (e) { if (e) { e.classList.add('stp'); e.setAttribute('data-step', k + 1); } }); });
+  });
+  function apply(i, n, instant) {
+    var prev = step[i]; step[i] = n;
+    if (STEPS[i]) STEPS[i].forEach(function (g, k) { g.forEach(function (e) { if (e) e.classList.toggle('shown', k < n); }); });
+    if (i === 1 && nEl) { if (n >= 2 && prev < 2 && !instant) countUp(); else if (n >= 2) nEl.textContent = nFinal; else nEl.textContent = nFinal; }
+    if (i === 2) { cards3.forEach(function (c, j) { c.classList.toggle('cur', j === n - 1); }); if (box3) box3.classList.toggle('hi', n > 0); }
+    if (i === 3) goStage(n);
+  }
+  document.addEventListener('keydown', function (e) {
+    var fwd = ['ArrowRight', ' ', 'PageDown'].indexOf(e.key) >= 0;
+    var back = ['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0;
+    dir = back ? 'back' : 'fwd';
+    if (!document.body.classList.contains('present')) return;
+    var on = document.querySelector('.frame.on');
+    if (!on) return;
+    var i = secs.indexOf(on.firstElementChild);
+    if (i < 0) return;
+    if (fwd && step[i] < COUNT[i]) { e.preventDefault(); e.stopPropagation(); clear(); apply(i, step[i] + 1); }
+    else if (back && step[i] > 0) { e.preventDefault(); e.stopPropagation(); clear(); apply(i, step[i] - 1); }
+  }, true);
+
   // ── 장이 보이면 시작, 사라지면 처음으로 ──
   function enter(s) {
     if (s.classList.contains('go')) return;
     s.classList.add('go');
+    if (document.body.classList.contains('present')) { var si = secs.indexOf(s); apply(si, dir === 'back' ? COUNT[si] : 0, true); return; }
     if (s === s2) countUp();
     if (s === s3) cardTour();
     if (s === s4) {
       goStage(0);
-      if (!reduce && !document.body.classList.contains('present')) {
+      if (!reduce) {
         for (var i = 1; i <= 5; i++) (function (n) { later(function () { goStage(n); }, 2500 + (n - 1) * 3200); })(i);
       }
     }
@@ -129,19 +155,32 @@
     if (!document.body.classList.contains('present')) return;
     ms.forEach(function (m) {
       var f = m.target, s = f.firstElementChild;
-      if (f.classList.contains('on')) enter(s); else leave(s);
+      if (f.classList.contains('on')) { leave(s); enter(s); } else leave(s);
     });
   });
   frames.forEach(function (f) { mo.observe(f, { attributes: true, attributeFilter: ['class'] }); });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
+  var io = null;
+  function watch() {
+    if (!('IntersectionObserver' in window)) { secs.forEach(enter); return; }
+    if (io) io.disconnect();
+    io = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
+        if (document.body.classList.contains('present')) return;
         if (en.isIntersecting && en.intersectionRatio >= 0.5) enter(en.target);
         else if (en.intersectionRatio < 0.1) leave(en.target);
       });
     }, { threshold: [0, 0.1, 0.5, 0.75] });
     secs.forEach(function (s) { io.observe(s); });
-  } else {
-    secs.forEach(enter);
   }
+  watch();
+  // 발표 모드를 끝내면 스크롤 보기 상태로 되돌려요
+  new MutationObserver(function () {
+    if (document.body.classList.contains('present')) return;
+    secs.forEach(function (s) { s.classList.remove('go'); });
+    if (nEl) nEl.textContent = nFinal;
+    cards3.forEach(function (c) { c.classList.remove('cur'); }); if (box3) box3.classList.remove('hi');
+    goStage(0); step = [0, 0, 0, 0, 0];
+    watch();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  secs.forEach(function (s, i) { s.setAttribute('data-pg', ('0' + (i + 1)).slice(-2)); });
 })();
