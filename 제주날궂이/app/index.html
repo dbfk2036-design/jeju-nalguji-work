@@ -175,6 +175,9 @@
   .mlinks{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
   .mlink{border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;box-shadow:0 3px 0 var(--ink)}
   .ratelink{background:var(--mint);margin-top:10px;font-size:13.5px}
+  button.mlink{font-family:inherit;cursor:pointer}
+  .mapprev{margin-top:8px}
+  .mapprev iframe{width:100%;height:260px;border:3px solid var(--ink);border-radius:16px;background:#eef}
   .mlinks.sm .mlink{font-size:12px;padding:4px 10px;min-height:30px;box-shadow:0 2px 0 var(--ink)}
   /* ── 점검 반영: 누르기 쉬운 크기 · 읽기 쉬운 글자 ── */
   :focus-visible{outline:4px solid var(--lav-d);outline-offset:2px}
@@ -2043,7 +2046,17 @@ document.addEventListener('keydown', e => { if(e.key==='Escape' && $('#guideshee
 /* ───── 추천 데이터: places.json(비 오는 날 폭포·동굴·숲·계곡) + oreums.json(비 그친 뒤 오름) ───── */
 let ITEMS = [];
 let LINKS = { 카카오:'https://map.kakao.com/link/search/', 네이버:'https://map.naver.com/p/search/' };
-const mapLinks = (o, cls='mlink') => `<a class="${cls}" href="${LINKS.카카오}${encodeURIComponent(o.q)}" target="_blank" rel="noopener">🟡 카카오맵</a><a class="${cls}" href="${LINKS.네이버}${encodeURIComponent(o.q)}" target="_blank" rel="noopener">🟢 네이버지도</a>`;
+const mapLinks = (o, cls='mlink') => `<a class="${cls}" href="${LINKS.카카오}${encodeURIComponent(o.q)}" target="_blank" rel="noopener">🟡 카카오맵</a><a class="${cls}" href="${LINKS.네이버}${encodeURIComponent(o.q)}" target="_blank" rel="noopener">🟢 네이버지도</a><button type="button" class="${cls}" data-mapprev="${esc(o.q)}">👀 여기서 미리보기</button>`;
+/* '여기서 미리보기': 누를 때만 구글 지도 화면을 카드 안에 열어요 (이때 가게 이름만 구글에 전달돼요). 닫으면 사라져요 */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mapprev]'); if(!b) return;
+  const box = b.closest('.mlinks') || b.parentElement, old = box.nextElementSibling;
+  if(old && old.classList.contains('mapprev')){ old.remove(); b.textContent = '👀 여기서 미리보기'; return; }
+  const q = /제주/.test(b.dataset.mapprev) ? b.dataset.mapprev : '제주 ' + b.dataset.mapprev;
+  const w = document.createElement('div'); w.className = 'mapprev';
+  w.innerHTML = `<iframe title="지도 미리보기" loading="lazy" referrerpolicy="no-referrer" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&hl=ko&output=embed"></iframe><p class="tiny">구글 지도 화면이에요. 사진·후기는 지도 안의 가게 카드나 위 네이버지도 버튼에서 봐요. 닫으려면 버튼을 다시 눌러.</p>`;
+  box.after(w); b.textContent = '✕ 미리보기 닫기';
+});
 /* places.json의 자연 장소(취향 태그가 있는 곳)를 오름과 같은 모양으로 바꿔요. 태그는 추정값이에요 */
 function natureFromPlaces(ps){
   return ps.filter(p=>p.취향).map(p=>({ 이름:p.이름, 종류:p.종류, 위치:p.위치, 지역:p.취향.지역, 난이도:p.취향.난이도,
