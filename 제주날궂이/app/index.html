@@ -1360,7 +1360,8 @@ const TASTE_Q = [
 const taste = { step:0, ans:{} };
 /* 처음에 '누구랑 와?'를 먼저 골라요. 골라 두면 홈·체험 순서와 취향 질문에 그대로 써요 */
 const WHO_OPTS = [['💑','연인·부부','둘이서 감성 있게'],['🧑‍🤝‍🧑','친구','같이 놀고 사진 남기고'],['👶','아이와 가족','아이 눈높이에 맞춰'],['🚶','혼자','내 속도로 천천히']];
-const whoSaved = () => { try{ return localStorage.getItem('nalguji-who') || ''; }catch(e){ return ''; } };
+const whoOk = x => { const t = WHO_TAG[taste.ans.who]; return !t || !(x.누구와||[]).length || x.누구와.includes(t); };   // 고른 동행에 안 맞는 곳은 제외
+const whoSaved =() => { try{ return localStorage.getItem('nalguji-who') || ''; }catch(e){ return ''; } };
 try{ localStorage.removeItem('nalguji-who'); }catch(e){}   // 앱을 열 때마다 처음에 다시 물어봐요 (저장하지 않음)
 function whoView(el){
   const cur = taste.ans.who || '';
@@ -2038,8 +2039,8 @@ function home(el){
     <div class="rowh"><b>${(WHO_OPTS.find(w=>w[1]===taste.ans.who)||['👥'])[0]} ${esc(taste.ans.who||'')}${taste.ans.who==='혼자'?' 여행':'와 함께'}</b><button data-go="who">바꾸기 ›</button></div>
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
-    <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.length}곳 ›</button></span></div>
-    <div class="chips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
+    <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.filter(whoOk).length}곳 ›</button></span></div>
+    <div class="chips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k && whoOk(x)).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
     <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="map">지도 ›</button></span></div>
     ${gpsStatusHtml()}
     <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기">
@@ -2333,7 +2334,7 @@ function expView(el, arg){
   else if(arg && arg.startsWith('c:')){ expCat = arg.slice(2); expNeed = '전체'; expShow = 4; id = null; }
   else if(arg){ expNeed = '전체'; const hx = EXPS.find(x=>x.id===arg); if(hx){ expCat = expCatOf(hx); expShow = Math.max(4, EXPS.filter(x=>expCatOf(x)===expCat).findIndex(x=>x.id===arg)+1); } }   // 체험 하나를 눌러 들어오면 그 카드가 있는 묶음으로
   const score = x => (x.욕구||[])[0]===expNeed ? 2 : (x.욕구||[]).includes(expNeed) ? 1 : 0;
-  const full = (expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p))).filter(x => expCat==='전체' || expCatOf(x)===expCat).map((x,i)=>({x,i,m:(x.누구와||[]).includes(WHO_TAG[taste.ans.who])?0:1})).sort((a,b)=>a.m-b.m||a.i-b.i).map(o=>o.x), list = full.slice(0, expShow);   // 고른 동행에 어울리는 곳을 먼저
+  const full = (expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p))).filter(x => expCat==='전체' || expCatOf(x)===expCat).filter(whoOk), list = full.slice(0, expShow);   // 고른 동행·마음과 상관없는 곳은 빼요
   const nd = NEEDS.find(n=>n.k===expNeed);
   const q = x => ({ q:x.검색어||x.이름 });
   el.innerHTML = `${bar('비 오는 날 실내 체험','home')}
