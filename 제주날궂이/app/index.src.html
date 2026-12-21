@@ -643,7 +643,7 @@ const ZH = {
   /* 체험 */ '비 오는 날 실내 체험':'雨天室内体验', '오늘은 어떤 마음이야? 마음에 맞는 할 거리를 골라 줄게':'今天想要什么心情？我来挑适合的活动',
   '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야':'标有“氛围照片”的照片，并不是那个地方，只是展示氛围的照片', '전체':'全部', '느낌 사진':'氛围照片',
   '😌 휴식':'😌 休息', '🎉 재미':'🎉 乐趣', '🤝 관계':'🤝 相处', '🧗 도전':'🧗 挑战', '📖 자기성장':'📖 自我成长', '📸 공유':'📸 分享', '🔎 이런 곳 찾기':'🔎 找这样的地方',
-  '✋ 직접 하는 것':'✋ 亲手做的事', '🧗 난이도':'🧗 难度', '💓 감정이 생기는 장면':'💓 触动情感的场景', '🎁 가져가는 것':'🎁 带走的东西', '👀 끌리는 점 → 💛 남는 것':'👀 吸引点 → 💛 留下的东西', '💳 가격은 곳마다 달라':'💳 价格因地点而异',
+  '✋ 직접 하는 것':'✋ 亲手做的事', '🧗 난이도':'🧗 难度', '🎬 하이라이트 장면':'🎬 高光场景', '🎁 가져가는 것':'🎁 带走的东西', '👀 끌리는 점 → 💛 남는 것':'👀 吸引点 → 💛 留下的东西', '💳 가격은 곳마다 달라':'💳 价格因地点而异',
   /* 취향 결과 */ '오늘의 추천':'今日推荐', '더 보기 ›':'查看更多 ›', '실내 체험 ›':'室内体验 ›', '비 올 때':'下雨时', '비 올 땐':'下雨时', '누르면 AI가 3곳과 걷는 순서를 골라 줘':'点一下，AI会挑出3个地方和游览顺序', '패스 없이 1번 써 볼 수 있어':'没有通行证也可以试用1次',
   '🤖 AI 맞춤 코스 (연습용)':'🤖 AI定制路线（练习用）', 'AI에게 물어보기':'问问AI', '규칙 추천':'规则推荐', '자세히 보기':'查看详情', '이 추천 어때?':'这个推荐怎么样？', '👍 좋아요':'👍 不错', '👎 별로예요':'👎 不太好', '다시 고르기':'重新选择',
   '점수는 마음·동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙) · 👍👎 의견으로 점수가 조금씩 바뀌어':'分数是心情·同行者·状态·时间·风景每符合一项就加分的结果（演示用规则）· 👍👎意见会让分数略有变化',
@@ -763,7 +763,7 @@ const EN = {
   '비 오는 날 실내 체험':'Indoor activities for rainy days', '오늘은 어떤 마음이야? 마음에 맞는 할 거리를 골라 줄게':'How are you feeling? I’ll pick something that fits',
   '사진에 "느낌 사진"이 붙은 건 그곳이 아니라 분위기만 보여 주는 사진이야':'Photos marked “mood photo” don’t show that place, just the atmosphere', '전체':'All', '느낌 사진':'Mood photo',
   '😌 휴식':'😌 Rest', '🎉 재미':'🎉 Fun', '🤝 관계':'🤝 Bonding', '🧗 도전':'🧗 Challenge', '📖 자기성장':'📖 Growth', '📸 공유':'📸 Sharing', '🔎 이런 곳 찾기':'🔎 Find a place like this',
-  '✋ 직접 하는 것':'✋ What you do', '🧗 난이도':'🧗 Difficulty', '💓 감정이 생기는 장면':'💓 The moment it clicks', '🎁 가져가는 것':'🎁 What you take home', '👀 끌리는 점 → 💛 남는 것':'👀 The pull → 💛 What stays', '💳 가격은 곳마다 달라':'💳 Prices vary by place',
+  '✋ 직접 하는 것':'✋ What you do', '🧗 난이도':'🧗 Difficulty', '🎬 하이라이트 장면':'🎬 The highlight', '🎁 가져가는 것':'🎁 What you take home', '👀 끌리는 점 → 💛 남는 것':'👀 The pull → 💛 What stays', '💳 가격은 곳마다 달라':'💳 Prices vary by place',
   '오늘의 추천':'Today’s picks', '더 보기 ›':'See more ›', '실내 체험 ›':'Indoor activities ›', '비 올 때':'When it rains', '누르면 AI가 3곳과 걷는 순서를 골라 줘':'Tap and AI picks 3 places and a walking order', '패스 없이 1번 써 볼 수 있어':'Try it once without a pass',
   '🤖 AI 맞춤 코스 (연습용)':'🤖 AI custom route (practice)', 'AI에게 물어보기':'Ask the AI', '규칙 추천':'Rule-based picks', '자세히 보기':'See details', '이 추천 어때?':'How’s this pick?', '👍 좋아요':'👍 Good', '👎 별로예요':'👎 Not great', '다시 고르기':'Pick again',
   '점수는 마음·동행·컨디션·시간·풍경이 맞을 때마다 더한 값이야 (시연용 규칙) · 👍👎 의견으로 점수가 조금씩 바뀌어':'Score adds up each time mood, companions, condition, time and view match (demo rules) · 👍👎 feedback nudges scores',
@@ -2243,7 +2243,7 @@ function expView(el, arg){
       <dl class="xflow" aria-label="체험 설계 체크포인트">
         <div><dt>✋ 직접 하는 것</dt><dd>${esc(x.활동)}</dd></div>
         ${x.난이도?`<div><dt>🧗 난이도</dt><dd>${esc(x.난이도)}</dd></div>`:''}
-        ${x.장면?`<div><dt>💓 감정이 생기는 장면</dt><dd>${esc(x.장면)} <small>(${esc(x.감정)})</small></dd></div>`:`<div><dt>💓 느끼는 것</dt><dd>${esc(x.감정)}</dd></div>`}
+        ${x.장면?`<div><dt>🎬 하이라이트 장면</dt><dd>${esc(x.장면)} <small>(${esc(x.감정)})</small></dd></div>`:`<div><dt>💓 느끼는 것</dt><dd>${esc(x.감정)}</dd></div>`}
         ${x.결과물?`<div><dt>🎁 가져가는 것</dt><dd>${esc(x.결과물)}</dd></div>`:''}
         <div class="wide"><dt>👀 끌리는 점 → 💛 남는 것</dt><dd>${esc(x.끌림)} → <b>${esc(x.남는것)}</b></dd></div>
       </dl>
