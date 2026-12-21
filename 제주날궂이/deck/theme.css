@@ -241,3 +241,4 @@ section.accent .contact, section.accent .contact b { color: var(--ink); }
 section.accent h1 { color: var(--ink); }
 section.light .circle:not(.no) { border-color: var(--tangerine-dark); }
 section.light .circle:not(.no) p { color: var(--ink); }
+section.light .quote { background: #E3F5F0; color: var(--ink); border-left-color: var(--tangerine-dark); }
