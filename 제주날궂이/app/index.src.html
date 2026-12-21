@@ -970,14 +970,15 @@ function chatPlaces(q){
   return '';
 }
 /* 실내 체험(experiences.json: 책방·공방·카페·전시·클래스 …)도 몽이가 이름·종류로 답해요 */
-const EXP_ALIAS = { book:/책방|서점/, media:/미디어\s*아트/, pottery:/도자기|그릇|물레/, climb:/클라이밍/, board:/보드\s*게임/, escape:/방탈출/, cooking:/쿠킹|베이킹/, perfume:/향수|캔들/, cafe:/카페/, spa:/찜질|스파/,
+const EXP_ALIAS = { cafe_beril:/베릴/, cafe_delmundo:/델문도/, cafe_moalboal:/모알보알/, cafe_lowa:/월정리\s*로와|로와\s*카페|카페\s*로와/, book:/책방|서점/, media:/미디어\s*아트/, pottery:/도자기|그릇|물레/, climb:/클라이밍/, board:/보드\s*게임/, escape:/방탈출/, cooking:/쿠킹|베이킹/, perfume:/향수|캔들/, cafe:/카페/, spa:/찜질|스파/,
   nexon:/넥슨/, aqua:/아쿠아|수족관/, arte:/아르떼/, bunker:/빛의\s*벙커|벙커/, bonte:/본태/, osulloc:/오설록|티\s*뮤지엄/, teddy:/테디베어/ };
 function chatExps(q){
   if(!EXPS.length) return '';
   let hit = EXPS.filter(x => EXP_ALIAS[x.id] && EXP_ALIAS[x.id].test(q));
   if(hit.some(x=>x.id!=='cafe') && !/창가|비\s*구경/.test(q)) hit = hit.filter(x=>x.id!=='cafe');   // '보드게임 카페'를 물으면 창가 카페는 빼요
+  if(hit.length===1 && hit[0].id==='cafe' && !/창가|비\s*구경/.test(q)) hit = EXPS.filter(x => x.id==='cafe' || /^cafe_/.test(x.id)).slice(0,5);   // 그냥 '카페'라고 물으면 종류와 알려진 곳을 같이
   if(!hit.length) return '';
-  return hit.slice(0,3).map(x => {
+  return hit.slice(0,5).map(x => {
     const ic = x.아이콘 ? x.아이콘+' ' : '', gen = x.실제장소 ? '' : ' (특정 가게가 아니라 체험 종류야. 지도 앱에서 근처 가게를 찾아 후기를 보고 골라 줘' + (x.검색어 ? `. 검색어: “${x.검색어}”` : '') + ')';
     if(/요금|가격|입장료|비용|운영|영업|예약|주차|웨이팅/.test(q)) return `${ic}${x.이름}의 그 내용은 ${CHAT_NONE}${x.확인 ? ' '+x.확인 : ''}${gen}`;
     const p = [];
@@ -1053,7 +1054,15 @@ const ccParse = q => { const r = {}; if(/비\s*(오는|올|와|내리|내려)|�
 const ccNum = s => { const m = String(s==null?'':s).match(/\d+/g); return m ? Math.max(...m.map(Number)) : 0; };
 const ccFlag = (o, re) => (o.확인필요||[]).some(s => re.test(s));
 const CC_LV = { 쉬움:1, 보통:2, 어려움:3 };
+/* 실내 체험(책방·공방·카페·전시 …)을 코스 후보 모양으로 바꿔요. 비 오는 날 코스에서 자연 장소와 함께 골라요 */
+function indoorItems(){
+  const reg = s => /한림|애월|협재|서쪽/.test(s) ? '서' : /조천|함덕|구좌|김녕|월정|성산|동쪽/.test(s) ? '동' : /서귀포|남쪽/.test(s) ? '남' : /제주시/.test(s) ? '북' : '곳곳';
+  return EXPS.map(x => ({ 이름:x.이름, 종류:'실내', 지역:reg(x.지역||''), 난이도:({도전:'보통'})[String(x.난이도||'').split(/[\s—-]/)[0]] || String(x.난이도||'').split(/[\s—-]/)[0] || '쉬움',
+    왕복_분:String(x.대략_분||60), 어울리는_동행:x.누구와||[], 분위기:String(x.감정||'').split(/\s*·\s*/).filter(Boolean), 비오는날_가능:'가능',
+    한줄소개:x.한줄||'', 위치:x.지역||'', 확인필요:[x.실제장소 ? '방문 전 확인' : '특정 가게가 아니라 체험 종류야'] }));
+}
 function ccPick(c){
+  const BASE = c.rain ? NATURE.concat(indoorItems()) : NATURE;
   const walk = c.how!=='렌터카';                                              // 버스·뚜벅이는 한 쪽에서 적게
   const T30 = c.time==='30분 이내';
   const cap = { '30분 이내':30, '2~3시간':90, '반나절':180, '하루':300 }[c.time];
@@ -1063,14 +1072,14 @@ function ccPick(c){
   const safe = o => c.who==='가족' ? o.난이도!=='어려움' : true;
   const rainOK = o => !c.rain || o.비오는날_가능==="가능";                      // 비 오는 날은 "가능"인 오름만 (불가·조건부는 고르지 않아)
   const likes = o => (o.어울리는_동행||[]).includes(c.who);
-  let pool = NATURE.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o) && likes(o)), relaxed = false, timeUnsure = false, rainNone = false;
-  if(!pool.length){ pool = NATURE.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o)); relaxed = true; }
-  if(!pool.length && c.rain){ pool = NATURE.filter(o => fit(o) && sureTime(o) && safe(o) && o.비오는날_가능==="조건부"); relaxed = true; rainNone = true; }
-  if(!pool.length && T30){ pool = NATURE.filter(o => fit(o) && safe(o)); relaxed = true; timeUnsure = true; }
+  let pool = BASE.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o) && likes(o)), relaxed = false, timeUnsure = false, rainNone = false;
+  if(!pool.length){ pool = BASE.filter(o => fit(o) && sureTime(o) && safe(o) && rainOK(o)); relaxed = true; }
+  if(!pool.length && c.rain){ pool = BASE.filter(o => fit(o) && sureTime(o) && safe(o) && o.비오는날_가능==="조건부"); relaxed = true; rainNone = true; }
+  if(!pool.length && T30){ pool = BASE.filter(o => fit(o) && safe(o)); relaxed = true; timeUnsure = true; }
   const groups = {}; pool.forEach(o => (groups[o.지역] = groups[o.지역] || []).push(o));
   let best = [], bestScore = -1;
   Object.values(groups).forEach(g => {
-    const sc = o => 3 + (3-(CC_LV[o.난이도]||2))*0.5 - (ccFlag(o,/난이도|시간|왕복/) ? 0.4 : 0);
+    const sc = o => 3 + (3-(CC_LV[o.난이도]||2))*0.5 - (ccFlag(o,/난이도|시간|왕복/) ? 0.4 : 0) - (ccFlag(o,/체험 종류/) ? 0.2 : 0);   // 같은 점수면 이름이 있는 곳을 먼저
     g.sort((a,b) => sc(b)-sc(a));
     const pick = []; let used = 0;
     for(const o of g){ if(pick.length>=maxN) break; const t = ccNum(o.왕복_분); if(used+t>cap) continue; pick.push(o); used += t; }
@@ -1134,12 +1143,12 @@ async function ccAI(c){
   const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), cf.courseTimeoutMs||12000);
   try{
     const question = JSON.stringify({ 모드:'코스', 대화:{ 이동수단:c.how, 가능한_시간:c.time, 동행:c.who, ...(c.rain ? { 날씨:'비 오는 날' } : {}) },
-      오름: NATURE.map(o=>({ 이름:o.이름, 종류:o.종류, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요 })) });
+      오름: (c.rain ? NATURE.concat(indoorItems()) : NATURE).map(o=>({ 이름:o.이름, 종류:o.종류, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요 })) });
     const res = await fetch(cf.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ system:sys, question }), signal:ctrl.signal });
     if(!res.ok) throw 0;
     const t = await res.text(), a = t.indexOf('{'), b = t.lastIndexOf('}');
     const d = JSON.parse(t.slice(a, b+1));
-    const list = (d.코스||[]).map(x => ({ o:NATURE.find(o=>o.이름===x.이름), why:String(x.이유||'') })).filter(x=>x.o);   // 자료에 없는 이름은 버려
+    const list = (d.코스||[]).map(x => ({ o:NATURE.concat(indoorItems()).find(o=>o.이름===x.이름), why:String(x.이유||'') })).filter(x=>x.o);   // 자료에 없는 이름은 버려
     if(d.종류==='없음' && !list.length) return { none:true, text:String(d.답||'') };
     if(!list.length) throw 0;
     return { stops:list.map(x=>x.o), reasons:Object.fromEntries(list.map(x=>[x.o.이름, x.why])), text:String(d.답||'') };
@@ -2147,7 +2156,8 @@ const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176
               '물영아리오름':[264,140], '협재해수욕장':[56,108], '이호테우해변':[150,42], '함덕해수욕장':[250,42], '김녕해수욕장':[272,46], '월정리해변':[302,64], '국립제주박물관':[190,46], '제주도립미술관':[172,86], '왈종미술관':[204,184],
               /* 실내 체험(실제 장소): 읍·면·동만 보고 어림잡은 자리 */
               '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':[152,64], '아쿠아플라넷 제주':[322,148],
-              '아르떼뮤지엄 제주':[108,70], '빛의 벙커':[306,126], '본태박물관':[100,146], '오설록 티 뮤지엄':[84,138], '테디베어박물관':[112,166] };
+              '아르떼뮤지엄 제주':[108,70], '빛의 벙커':[306,126], '본태박물관':[100,146], '오설록 티 뮤지엄':[84,138], '테디베어박물관':[112,166],
+              '베릴 (협재 카페)':[66,100], '델문도 (함덕 카페)':[258,50], '모알보알 (김녕 카페)':[280,54], '로와 (월정리 카페)':[310,72] };
 /* 핀 색과 모양: 비 오는 날 장소 = 주황 동그라미, 실내 체험 = 보라 네모, 오름 = 회색 세모 (색을 못 봐도 모양으로 구분) */
 const PIN_COL = o => o.group==='after' ? '#9AA7A3' : o.group==='exp' ? '#9B87F5' : '#E8913A';
 function pinDot(o, x, y){
