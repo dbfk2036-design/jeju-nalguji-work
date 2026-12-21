@@ -33,13 +33,22 @@
   var mg5 = q(s5, 'svg[aria-label="몽이"]'); if (mg5) mg5.classList.add('sway');
 
   // 4장: 앱 화면 4개
-  var items = all(s4, '.rise');
-  var box = items.length ? items[0].parentNode : null;
-  if (box) box.style.position = 'relative';
-  items.forEach(function (it) { it.classList.add('it'); var r = document.createElement('div'); r.className = 'ring'; it.appendChild(r); });
-  var link = null; all(s4, 'p.txt').forEach(function (p) { if (!p.closest('.it')) link = p; });
-  if (link) link.classList.add('lnk');
-  var taps = [[.30, .50], [.28, .40], [.50, .86], [.62, .90]];
+  var items = all(s4, '.step');
+  var frameEl = q(s4, 'iframe');
+  var APP = function () { try { return frameEl.contentWindow; } catch (e) { return null; } };
+  function clickText(w, t) {
+    try { var b = [].slice.call(w.document.querySelectorAll('button')).filter(function (x) { return x.textContent.indexOf(t) >= 0; })[0]; if (b) { b.click(); return true; } } catch (e) {}
+    return false;
+  }
+  function driveApp(k) {
+    var w = APP(); if (!w) return;
+    try {
+      if (k <= 1) { clickText(w, '로그인 없이'); setTimeout(function () { w.location.hash = '#/who'; }, 400); }
+      else if (k === 2) { clickText(w, '연인'); setTimeout(function () { w.location.hash = '#/home'; }, 500); }
+      else if (k === 3) { w.location.hash = '#/place/' + encodeURIComponent('협재굴·쌍용굴 (한림공원)').replace(/%20/g, '%20'); }
+      else if (k === 4) { w.location.hash = '#/home'; setTimeout(function () { clickText(w, '몽이'); }, 600); setTimeout(function () { try { var i = w.document.getElementById('chatin'); i.value = '배고파'; i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }, 1800); setTimeout(function () { try { w.document.getElementById('chatsend').click(); } catch (e) {} }, 2800); }
+    } catch (e) {}
+  }
 
   if (!reduce) document.body.classList.add('motion');
 
@@ -49,20 +58,11 @@
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function pos(el) { var x = 0, y = 0; while (el && el !== s4) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x: x, y: y }; }
   function setStep(k) {
-    s4.classList.toggle('z', k > 0);
     items.forEach(function (it, j) {
-      it.classList.remove('sel', 'dim', 'tap'); it.style.transform = '';
-      if (k > 0) {
-        if (j === k - 1) {
-          var p = pos(it), W = it.offsetWidth, S = 1.5;
-          it.style.transform = 'translate(' + (960 - (p.x + W / 2)) + 'px,' + (110 - p.y) + 'px) scale(' + S + ')';
-          it.classList.add('sel');
-          var img = it.querySelector('img'), ring = it.querySelector('.ring');
-          if (img && ring) { ring.style.left = (img.offsetLeft + img.offsetWidth * taps[j][0]) + 'px'; ring.style.top = (img.offsetTop + img.offsetHeight * taps[j][1]) + 'px'; }
-          void it.offsetWidth; it.classList.add('tap');
-        } else it.classList.add('dim');
-      }
+      it.classList.toggle('sel', k > 0 && j === k - 1);
+      it.classList.toggle('dim', k > 0 && j !== k - 1);
     });
+    if (k > 0) driveApp(k);
   }
   function goStage(n) { stage = n; setStep(n === 5 ? 0 : n); }
 
@@ -141,7 +141,7 @@
     if (s === s4) {
       goStage(0);
       if (!reduce) {
-        for (var i = 1; i <= 5; i++) (function (n) { later(function () { goStage(n); }, 2500 + (n - 1) * 3200); })(i);
+        for (var i = 1; i <= 5; i++) (function (n) { later(function () { goStage(n); }, 3000 + (n - 1) * 5000); })(i);
       }
     }
   }

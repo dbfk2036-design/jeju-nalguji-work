@@ -59,3 +59,8 @@ body.present .deck section[data-s="1"].go .mg.shown { animation: drop 1000ms cub
   :is(section[data-s="2"],section[data-s="3"]) .card .pop { display: none; }
   body.motion section.go svg.rain { animation: none; }
 }
+
+/* 4장: 실제 앱 시연 */
+section[data-s="4"] .step{transition:opacity 400ms,background 400ms,border-color 400ms;}
+section[data-s="4"] .step.dim{opacity:.35;}
+section[data-s="4"] .step.sel{background:#FFE6CC !important;border-color:var(--tangerine-dark) !important;}
