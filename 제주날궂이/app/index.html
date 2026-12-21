@@ -1125,7 +1125,7 @@ function ccReason(o, c){
   if(!ccFlag(o,/동행|난이도/) && (o.어울리는_동행||[]).includes(c.who)) p.push(c.who==='혼자' ? '혼자 가기 좋아' : `${c.who}${c.who==='친구'?'와':'과'} 가기 좋아`);
   return p.join(' · ') || '자료에 있는 곳이야';
 }
-const ccAsk = (fields, first, step) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + (step?`(${step}/3) `:'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
+const ccAsk = (fields, first, step) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + (step?(CHAT.cond.who && WHO_TAG[taste.ans.who]===CHAT.cond.who && !CHAT.whoAsked ? `(${step-1}/2) ` : `(${step}/3) `):'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
 function ccLine(c){ return `${c.how==="렌터카"?"🚗":"🚶"} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}${c.rain?" · ☔ 비 오는 날":""}`; }
 function chatCourse(q){
   if(/이\s*코스로\s*정하/.test(q) && CHAT.last){
@@ -1148,7 +1148,7 @@ function chatCourse(q){
     if(ms.length){ const a = ccAsk([ms[0]], false, 3-ms.length+1); a.text = '그 말은 잘 못 알아들었어. 버튼에서 골라 줘! ' + a.text; return a; }
     return null;
   }
-  const fresh = !CHAT.flow; if(fresh) CHAT.cond = {};
+  const fresh = !CHAT.flow; if(fresh){ CHAT.cond = {}; const sw = WHO_TAG[taste.ans.who]; if(sw) CHAT.cond.who = sw; }   // 처음에 고른 동행을 미리 채워요
   CHAT.flow = true; Object.assign(CHAT.cond, p);
   const miss = ['how','time','who'].filter(k => !CHAT.cond[k]);
   if(miss.length) return ccAsk([miss[0]], fresh, 3-miss.length+1);          // 버튼으로 한 가지씩 차례대로 (1/3 → 2/3 → 3/3)
