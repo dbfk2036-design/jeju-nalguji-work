@@ -2,7 +2,7 @@
 
 demo-1-who.png     1단계 누구랑 왔어?
 demo-2-mind.png    2단계 오늘의 마음
-demo-3-want.png    3단계 뭐 하고 싶어? (체험·클래스 버튼을 누른 화면)
+demo-3-want.png    3단계 뭐 하고 싶어? (종류 버튼과 추천 장소 카드, 협재굴·쌍용굴)
 demo-4-place.png   4단계 장소 보고 담기
 demo-5-mongi.png   5단계 몽이에게 말하기
 
