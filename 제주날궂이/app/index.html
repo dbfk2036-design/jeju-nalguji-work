@@ -2019,16 +2019,15 @@ function home(el){
     ${say('비 와도 괜찮아, 오늘 코스는 내가 짰어!')}
     <div class="rowh"><b>오늘은 어떤 마음이야?</b><button data-go="taste">취향까지 알려 주기 ›</button></div>
     <div class="needs" role="group" aria-label="오늘 채우고 싶은 마음">${NEEDS.map(n=>`<button data-go="exp" data-arg="n:${n.k}" title="${esc(n.say)}"><i class="mi">${NEED_ART[n.k]}</i>${n.k}</button>`).join('')}</div>
-    <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="exp">실내 체험 ${EXPS.length}개 ›</button><button data-go="map">지도 ›</button></span></div>
-    <p class="tiny" style="margin:-4px 0 6px">🕳️ 동굴·숲·박물관 같은 곳과 🏠 실내 체험을 섞어 놨어</p>
+    <div class="rowh"><b>뭐 하고 싶어?</b><span><button data-go="exp">전체 ${EXPS.length}곳 ›</button></span></div>
+    <div class="chips" role="group" aria-label="종류로 고르기">${EXP_CATS.filter(c=>c[0]!=='전체').map(([k,l])=>`<button class="chip" data-go="exp" data-arg="c:${k}">${l} <small>${EXPS.filter(x=>expCatOf(x)===k).length}</small></button>`).join('')}<button class="chip" data-go="map">🗺 지도로 보기</button></div>
+    <div class="rowh"><b>비 와서 더 좋은 곳</b><span><button data-go="map">지도 ›</button></span></div>
     ${gpsStatusHtml()}
     <div class="swipe" aria-label="비 와서 더 좋은 곳과 실내 체험, 옆으로 넘겨 보기">
       ${mixRainTiles(recommend().filter(o=>PHOTOS[o.name]).slice(0,6), EXPS.slice(0,6), x=>`🏠 실내 체험 · 대략 ${x.대략_분}분`)}
     </div>
     <p class="tiny" style="margin:2px 0 14px">사진: 위키미디어 공용의 자유 이용 사진 · 작가와 저작권은 눌러서 들어가면 나와</p>
     <div class="pins">
-      <div class="pin a big" data-go="map" role="button" tabindex="0"><i>🗺️</i><b>비 오는 날 지도 보기</b>안 젖고 놀 곳 한눈에</div>
-      <div class="pin m" data-go="taste" role="button" tabindex="0" style="margin-top:14px"><i>🧭</i><b>취향 알려 주기</b>질문 6개로 나한테 맞는 곳 찾기</div>
       <div class="pins3">
         <div class="pin l" data-go="plan" role="button" tabindex="0"><i>🗓️</i><b>일정 바꾸기</b>다시 짜기</div>
         <div class="pin p" data-go="settings" role="button" tabindex="0"><i>🔔</i><b>비 알림</b>딱 한 번만</div>
@@ -2312,7 +2311,8 @@ const EXP_CATS = [['전체','🗂 전체'],['먹을곳','🍜 먹을 곳'],['카
 const expCatOf = x => /^food_/.test(x.id) ? '먹을곳' : /^cafe/.test(x.id) ? '카페' : /^book/.test(x.id) ? '책방' : ['media','nexon','aqua','arte','bunker','bonte','osulloc','teddy'].includes(x.id) ? '전시' : '체험';
 function expView(el, arg){
   let id = arg;
-  if(arg && arg.startsWith('n:')){ expNeed = arg.slice(2); id = null; }
+  if(arg && arg.startsWith('n:')){ expNeed = arg.slice(2); expCat = '전체'; expShow = 4; id = null; }
+  else if(arg && arg.startsWith('c:')){ expCat = arg.slice(2); expNeed = '전체'; expShow = 4; id = null; }
   else if(arg){ expNeed = '전체'; const hx = EXPS.find(x=>x.id===arg); if(hx){ expCat = expCatOf(hx); expShow = Math.max(4, EXPS.filter(x=>expCatOf(x)===expCat).findIndex(x=>x.id===arg)+1); } }   // 체험 하나를 눌러 들어오면 그 카드가 있는 묶음으로
   const score = x => (x.욕구||[])[0]===expNeed ? 2 : (x.욕구||[]).includes(expNeed) ? 1 : 0;
   const full = (expNeed==='전체' ? EXPS : EXPS.filter(score).sort((p,q)=>score(q)-score(p))).filter(x => expCat==='전체' || expCatOf(x)===expCat), list = full.slice(0, expShow);
