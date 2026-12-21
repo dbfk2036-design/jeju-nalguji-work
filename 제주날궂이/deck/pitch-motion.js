@@ -62,7 +62,7 @@
       it.classList.toggle('sel', k > 0 && j === k - 1);
       it.classList.toggle('dim', k > 0 && j !== k - 1);
     });
-    if (k > 0) driveApp(k);
+    var sh = all(s4, '.shot'); sh.forEach(function (e, j) { e.classList.toggle('on', j === Math.max(k, 1) - 1); });
   }
   function goStage(n) { stage = n; setStep(n === 5 ? 0 : n); }
 
