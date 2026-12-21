@@ -237,3 +237,7 @@ section.cover {
 /* 동행별 추천 글: 미션 줄 */
 .card .txt.mis { color: var(--mist); background: rgba(255,217,184,.14); border: 2px dashed var(--tangerine); border-radius: 14px; padding: 10px 16px; margin-top: 14px; }
 section.light .card .txt.mis { color: var(--ink); }
+section.accent .contact, section.accent .contact b { color: var(--ink); }
+section.accent h1 { color: var(--ink); }
+section.light .circle:not(.no) { border-color: var(--tangerine-dark); }
+section.light .circle:not(.no) p { color: var(--ink); }
