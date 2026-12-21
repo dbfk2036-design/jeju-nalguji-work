@@ -290,8 +290,10 @@
   .fbnote{border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:8px 12px;margin:6px 0 10px;font-size:13.5px;display:grid;gap:6px}
   .fbnote .row{display:flex;gap:8px;flex-wrap:wrap}
   .aibox{border:3px dashed var(--ink);border-radius:16px;padding:10px 12px;margin:8px 0 12px;background:var(--lav);display:grid;gap:6px;font-size:14px}.aibox.ok{border-style:solid;background:var(--mint)}.aibox .btn{justify-self:start}
-  .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
-  .pins3 .pin{padding:10px 4px;font-size:13px}.pins3 .pin b{font-size:15px}.pins3 .pin i{font-size:24px}
+  .pins3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
+  .pins3 .pin{padding:8px 4px;font-size:0}.pins3 .pin b{font-size:14px;display:inline}.pins3 .pin i{font-size:18px;display:inline;margin-right:4px}
+  .pins3 .pin.passpin{padding:6px 8px;font-size:11.5px}.pins3 .pin.passpin b{display:block;font-size:14px}.pins3 .pin.passpin i{display:inline}
+  .gpsrow .tiny{display:none}
   /* 몽이(챗봇) 대화창 */
   body.nochat .chatfab, body.nochat .chatpanel{display:none!important}
   .chatfab{overflow:hidden;position:absolute;right:14px;bottom:14px;z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
