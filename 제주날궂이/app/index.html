@@ -965,11 +965,34 @@ function chatPlaces(q){
     }).join('\n');
   }
   if(/체험|실내|공방|책방|만들기|클래스/.test(q) && EXPS.length) return `비 오는 날 실내 체험으로 저장된 건 ${EXPS.map(x=>x.이름).join(', ')}이야.`;
-  if(/비\s*오는\s*날|우천|비\s*와|실내/.test(q) && !/오름/.test(q) && PLACES_RAW.length) return `비 오는 날 갈 만한 곳으로 저장된 장소는 ${PLACES_RAW.map(p=>p.이름).join(', ')}이야.`;
+  if(/비\s*오는\s*날|우천|비\s*와|실내/.test(q) && !/오름/.test(q) && PLACES_RAW.length) return `비 오는 날 갈 만한 곳으로 저장된 장소는 ${PLACES_RAW.map(p=>p.이름).join(', ')}이야. 실내 체험(책방·공방·카페 같은 종류 포함)은 ${EXPS.map(x=>x.이름).join(', ')}도 있어.`;
   if(/장소|명소|관광|어디\s*가|갈\s*만한/.test(q) && !/오름/.test(q) && PLACES_RAW.length) return `저장된 장소는 ${PLACES_RAW.length}곳이야: ${PLACES_RAW.map(p=>p.이름).join(', ')}.`;
   return '';
 }
+/* 실내 체험(experiences.json: 책방·공방·카페·전시·클래스 …)도 몽이가 이름·종류로 답해요 */
+const EXP_ALIAS = { book:/책방|서점/, media:/미디어\s*아트/, pottery:/도자기|그릇|물레/, climb:/클라이밍/, board:/보드\s*게임/, escape:/방탈출/, cooking:/쿠킹|베이킹/, perfume:/향수|캔들/, cafe:/카페/, spa:/찜질|스파/,
+  nexon:/넥슨/, aqua:/아쿠아|수족관/, arte:/아르떼/, bunker:/빛의\s*벙커|벙커/, bonte:/본태/, osulloc:/오설록|티\s*뮤지엄/, teddy:/테디베어/ };
+function chatExps(q){
+  if(!EXPS.length) return '';
+  let hit = EXPS.filter(x => EXP_ALIAS[x.id] && EXP_ALIAS[x.id].test(q));
+  if(hit.some(x=>x.id!=='cafe') && !/창가|비\s*구경/.test(q)) hit = hit.filter(x=>x.id!=='cafe');   // '보드게임 카페'를 물으면 창가 카페는 빼요
+  if(!hit.length) return '';
+  return hit.slice(0,3).map(x => {
+    const ic = x.아이콘 ? x.아이콘+' ' : '', gen = x.실제장소 ? '' : ' (특정 가게가 아니라 체험 종류야. 지도 앱에서 근처 가게를 찾아 후기를 보고 골라 줘' + (x.검색어 ? `. 검색어: “${x.검색어}”` : '') + ')';
+    if(/요금|가격|입장료|비용|운영|영업|예약|주차|웨이팅/.test(q)) return `${ic}${x.이름}의 그 내용은 ${CHAT_NONE}${x.확인 ? ' '+x.확인 : ''}${gen}`;
+    const p = [];
+    if(/시간|몇\s*분|걸리|얼마나/.test(q)) p.push(`대략 ${x.대략_분}분쯤 걸려.`);
+    if(/난이도|쉬운|쉽|어렵|힘들|초보/.test(q)) p.push(`난이도는 ${x.난이도}.`);
+    if(/장면|하이라이트|포인트/.test(q)) p.push(`하이라이트 장면: ${x.장면}.`);
+    if(/뭐\s*해|활동|어떻게\s*놀/.test(q)) p.push(`해 보는 것: ${x.활동}.`);
+    if(/누구|동행|아이|가족|커플|혼자|친구/.test(q)) p.push(`어울리는 동행: ${(x.누구와||[]).join(', ')}.`);
+    if(/어디|지역|위치/.test(q)) p.push(`위치: ${x.지역}.`);
+    if(p.length) return `${ic}${x.이름}: ${p.join(' ')}${gen}`;
+    return `${ic}${x.이름}: ${x.한줄} 해 보는 것: ${x.활동}. 하이라이트 장면: ${x.장면}. 대략 ${x.대략_분}분 · ${x.지역}.${x.확인 ? ' '+x.확인 : ''}${gen}`;
+  }).join('\n');
+}
 function chatLocalAnswer(q){
+  { const ex = chatExps(q); if(ex) return ex; }
   const nq = String(q).replace(/\s+/g,'');
   const nm = o => o.이름.replace(/\s+/g,'');
   const keys = o => o.이름.split(/[·(（\s]/).filter(k => k.length>=2 && !/^(서귀포|제주|한림공원)$/.test(k)).concat(((o.이름.match(/^(.{2,})(해수욕장|해변|폭포)$/)||[])[1]) || []);   // '협재굴·쌍용굴 (한림공원)' → 협재굴, 쌍용굴 / '협재해수욕장' → 협재
