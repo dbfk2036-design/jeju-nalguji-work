@@ -12,12 +12,12 @@ body.motion section[data-s="2"].go .quote { animation-name: slideL; }
 @keyframes slideL { from { opacity: 0; transform: translateX(-90px); } to { opacity: 1; transform: none; } }
 
 /* 3장: 지금 말하는 카드만 커져요 */
-section[data-s="3"] .card { position: relative; transition: transform 500ms ease, opacity 500ms ease, border-color 300ms; }
-section[data-s="3"] .cards.hi .card { opacity: .45; }
-section[data-s="3"] .cards.hi .card.cur { opacity: 1; }
-section[data-s="3"] .card.cur { transform: scale(1.05); border-color: var(--tangerine-dark); }
-section[data-s="3"] .card .pop { position: absolute; right: 18px; top: -58px; width: 110px; height: auto; opacity: 0; pointer-events: none; }
-section[data-s="3"] .card.cur .pop { animation: popin 700ms cubic-bezier(.3,1.7,.5,1) both; }
+:is(section[data-s="2"],section[data-s="3"]) .card { position: relative; transition: transform 500ms ease, opacity 500ms ease, border-color 300ms; }
+:is(section[data-s="2"],section[data-s="3"]) .cards.hi .card { opacity: .45; }
+:is(section[data-s="2"],section[data-s="3"]) .cards.hi .card.cur { opacity: 1; }
+:is(section[data-s="2"],section[data-s="3"]) .card.cur { transform: scale(1.05); border-color: var(--tangerine-dark); }
+:is(section[data-s="2"],section[data-s="3"]) .card .pop { position: absolute; right: 18px; top: -58px; width: 110px; height: auto; opacity: 0; pointer-events: none; }
+:is(section[data-s="2"],section[data-s="3"]) .card.cur .pop { animation: popin 700ms cubic-bezier(.3,1.7,.5,1) both; }
 @keyframes popin { from { opacity: 0; transform: translateY(40px) scale(.4); } to { opacity: 1; transform: none; } }
 
 /* 4장: 앱 화면을 하나씩 크게 */
@@ -49,13 +49,13 @@ body.present .deck section[data-s="1"] .mg.shown { animation: drop 1000ms cubic-
 body.present .deck section[data-s="1"].go .mg.shown { animation: drop 1000ms cubic-bezier(.3,1.5,.5,1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  section[data-s="4"] .it, section[data-s="3"] .card { transition: none; }
+  section[data-s="4"] .it, :is(section[data-s="2"],section[data-s="3"]) .card { transition: none; }
   .sway { animation: none; }
 }
 @media print {
   body.motion .rise, body.motion section.go .rise { opacity: 1 !important; transform: none !important; animation: none !important; }
   body.motion section[data-s="1"] .mg { opacity: 1 !important; }
   section[data-s="4"] .it { transform: none !important; opacity: 1 !important; }
-  section[data-s="3"] .card .pop { display: none; }
+  :is(section[data-s="2"],section[data-s="3"]) .card .pop { display: none; }
   body.motion section.go svg.rain { animation: none; }
 }

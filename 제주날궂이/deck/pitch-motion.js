@@ -20,10 +20,10 @@
   }
   rise(q(s1, '.sub'), 5); rise(q(s1, '.txt'), 7);
   rise(q(s2, '.sub'), 0);
-  var quote = q(s2, '.quote'); if (quote) quote.style.setProperty('--i', 9);
+  all(s2, '.card').forEach(function (c, j) { c.style.setProperty('--i', 6 + j); });
   rise(q(s3, '.sub'), 0);
   all(s3, '.card').forEach(function (c, j) { c.style.setProperty('--i', 2 + j * 2); });
-  var c4 = all(s3, '.card')[3];
+  var c4 = all(s2, '.card')[3];
   if (c4 && mg) {
     var pop = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     pop.setAttribute('viewBox', '0 0 96 82'); pop.setAttribute('class', 'pop'); pop.setAttribute('aria-hidden', 'true');
@@ -84,10 +84,9 @@
   }
 
   // ── 3장 카드 차례로 강조 ──
-  function cardTour() {
-    var cards = all(s3, '.card'), box3 = q(s3, '.cards');
+  function cardTour(sec, t) {
+    var cards = all(sec, '.card'), box3 = q(sec, '.cards');
     if (!box3 || reduce) return;
-    var t = 3000;
     cards.forEach(function (c, j) {
       later(function () { box3.classList.add('hi'); cards.forEach(function (x) { x.classList.remove('cur'); }); c.classList.add('cur'); }, t + j * 1500);
     });
@@ -96,14 +95,15 @@
 
   // ── 발표 모드: → 키를 누를 때마다 번호 순서대로 하나씩 ──
   var cards3 = all(s3, '.card'), box3 = q(s3, '.cards');
+  var cards2 = all(s2, '.card'), box2 = q(s2, '.cards');
   var STEPS = [
     [[mg], [q(s1, '.ttl')], [q(s1, '.sub'), q(s1, '.txt')]],
-    [[q(s2, '.sub')], [q(s2, '.stat')], [q(s2, '.quote')]],
+    [[q(s2, '.sub')], [q(s2, '.stat')], [q(s2, '.quote')]].concat(cards2.map(function (c) { return [c]; })),
     cards3.map(function (c) { return [c]; }),
     null,
     [[q(s5, 'h1')], [q(s5, '.sub')], [q(s5, '.contact')]]
   ];
-  var COUNT = [3, 3, 4, 5, 3], step = [0, 0, 0, 0, 0], dir = 'fwd';
+  var COUNT = [3, 7, 4, 5, 3], step = [0, 0, 0, 0, 0], dir = 'fwd';
   STEPS.forEach(function (sl) {
     if (!sl) return;
     sl.forEach(function (g, k) { g.forEach(function (e) { if (e) { e.classList.add('stp'); e.setAttribute('data-step', k + 1); } }); });
@@ -111,7 +111,10 @@
   function apply(i, n, instant) {
     var prev = step[i]; step[i] = n;
     if (STEPS[i]) STEPS[i].forEach(function (g, k) { g.forEach(function (e) { if (e) e.classList.toggle('shown', k < n); }); });
-    if (i === 1 && nEl) { if (n >= 2 && prev < 2 && !instant) countUp(); else if (n >= 2) nEl.textContent = nFinal; else nEl.textContent = nFinal; }
+    if (i === 1 && nEl) {
+      if (n >= 2 && prev < 2 && !instant) countUp(); else nEl.textContent = nFinal;
+      cards2.forEach(function (c, j) { c.classList.toggle('cur', n >= 4 && j === n - 4); }); if (box2) box2.classList.toggle('hi', n >= 4);
+    }
     if (i === 2) { cards3.forEach(function (c, j) { c.classList.toggle('cur', j === n - 1); }); if (box3) box3.classList.toggle('hi', n > 0); }
     if (i === 3) goStage(n);
   }
@@ -133,8 +136,8 @@
     if (s.classList.contains('go')) return;
     s.classList.add('go');
     if (document.body.classList.contains('present')) { var si = secs.indexOf(s); apply(si, dir === 'back' ? COUNT[si] : 0, true); return; }
-    if (s === s2) countUp();
-    if (s === s3) cardTour();
+    if (s === s2) { countUp(); cardTour(s2, 4200); }
+    if (s === s3) cardTour(s3, 3000);
     if (s === s4) {
       goStage(0);
       if (!reduce) {
@@ -146,7 +149,7 @@
     if (!s.classList.contains('go')) return;
     s.classList.remove('go');
     if (s === s2 && nEl) nEl.textContent = nFinal;
-    if (s === s3) { clear(); var b = q(s3, '.cards'); if (b) b.classList.remove('hi'); all(s3, '.card').forEach(function (c) { c.classList.remove('cur'); }); }
+    if (s === s2 || s === s3) { clear(); var b = q(s, '.cards'); if (b) b.classList.remove('hi'); all(s, '.card').forEach(function (c) { c.classList.remove('cur'); }); }
     if (s === s4) { clear(); goStage(0); }
   }
   // 발표 모드: 화면에 나온(on) 장은 바로 시작해요
@@ -178,7 +181,7 @@
     if (document.body.classList.contains('present')) return;
     secs.forEach(function (s) { s.classList.remove('go'); });
     if (nEl) nEl.textContent = nFinal;
-    cards3.forEach(function (c) { c.classList.remove('cur'); }); if (box3) box3.classList.remove('hi');
+    cards3.concat(cards2).forEach(function (c) { c.classList.remove('cur'); }); if (box3) box3.classList.remove('hi'); if (box2) box2.classList.remove('hi');
     goStage(0); step = [0, 0, 0, 0, 0];
     watch();
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
