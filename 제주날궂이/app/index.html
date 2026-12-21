@@ -173,6 +173,10 @@
   .lock.go li b{display:inline;margin:0 4px 0 0}
   .lock small{display:block;margin-top:6px;font-size:11.5px;color:var(--soft)}
   .mlinks{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .clips{margin:12px 0 4px}.clip{flex:0 0 112px;scroll-snap-align:start;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:0 0 8px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);overflow:hidden}
+  .clip .clipv{display:flex;align-items:center;justify-content:center;height:128px;background:var(--lav);font-size:38px;position:relative;border-bottom:3px solid var(--ink)}
+  .clip .clipv em{position:absolute;right:6px;bottom:6px;font-size:11px;font-weight:800;line-height:1;background:var(--ink);color:#fff;border-radius:8px;padding:3px 6px;font-style:normal}
+  .clip b{display:block;font-size:12.5px;line-height:1.3;margin:6px 8px 2px}.clip small{display:block;font-size:11px;margin:0 8px;color:#5b676b}
   .mlink{border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;box-shadow:0 3px 0 var(--ink)}
   .ratelink{background:var(--mint);margin-top:10px;font-size:13.5px}
   button.mlink{font-family:inherit;cursor:pointer}
@@ -2298,6 +2302,14 @@ function expMapCard(o, n){
     <button class="btn sm main" data-go="exp" data-arg="${esc(x.id)}" style="width:100%">체험 자세히 볼래</button></div>`;
 }
 /* ───── ③ 장소 상세 ───── */
+/* 후기 클립 줄 (시안): 실제 영상·실제 사람이 아니라 모양만 보여 주는 '예시'예요. 누르면 안내만 나와요 */
+const CLIP_SAMPLES = [['☔','비 오는 날 갔어요','0:18','비 오는 날'],['🧑‍🤝‍🧑','친구랑 갔다 왔어요','0:25','친구'],['💑','둘이 가기 좋았어요','0:22','연인·부부'],['👶','아이랑 가 봤어요','0:20','아이와 가족'],['🚶','혼자 조용히 다녀왔어요','0:15','혼자']];
+function clipRow(name){
+  const mine = taste.ans && taste.ans.who, list = CLIP_SAMPLES.slice().sort((a,b)=>(b[3]===mine)-(a[3]===mine)).slice(0,4);
+  return `<div class="clips" aria-label="후기 클립 예시"><div class="rowh"><b>🎬 후기 클립 <small class="tag">예시</small></b><button data-toast="(시연) 실제 서비스에서는 여기서 내가 찍은 짧은 영상을 올릴 수 있어. 올린 영상은 확인한 뒤 공개해">＋ 내 클립 올리기</button></div>
+    <div class="swipe">${list.map(([i,t,d,tag])=>`<button class="clip" type="button" data-toast="(시연) 가상의 예시 클립이야. 실제 서비스에서는 사람들이 직접 찍은 영상이 재생돼" aria-label="예시 클립: ${esc(t)}"><span class="clipv">${i}<em>▶ ${d}</em></span><b>${esc(t)}</b><small>${esc(tag)} · 예시</small></button>`).join('')}</div>
+    <p class="tiny">가상의 예시야. ${esc(name)}의 실제 후기 영상이 아니야.</p></div>`;
+}
 function place(el, name){
   const o = findItem(name);
   if(!o){ el.innerHTML = lostHtml('그 장소는 못 찾았어','이름이 바뀌었거나 없는 곳이야. 지도에서 다시 골라 볼래?','지도로 가기','map'); return; }
@@ -2324,6 +2336,7 @@ function place(el, name){
       ${o.how.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
       <div class="mlinks">${mapLinks(o)}</div>
       <small>지도 앱에서 "길찾기"를 누르면 지금 위치에서 가는 길이 나와</small></details>    <details class="lock fold soft"><summary>ℹ️ 자료 안내</summary><p class="tiny" style="margin:0 0 8px">${esc(META.비고)}</p></details>
+    ${clipRow(o.name)}
     ${partnerSlot({ screen:'place', region:regionOf(o.name), wet:o.group==='rain', kind:o.kind })}
   </div>
   <div class="foot">
@@ -2381,6 +2394,7 @@ function expView(el, arg){
       ${x.확인?`<p>⚠ ${esc(x.확인)}</p>`:''}
       ${x.실제장소?`<a class="mlink ratelink" href="${LINKS.네이버}${encodeURIComponent(x.검색어||x.이름)}" target="_blank" rel="noopener">⭐ 네이버에서 별점·사진·후기 바로 보기</a>`:''}
       <div class="mlinks sm">${mapLinks(q(x))}</div>
+      ${clipRow(x.이름)}
     </div>`).join('') || `<div class="empty">${mongi('rain')}<p><b>여기에 맞는 체험이 아직 없어.</b></p></div>`}
     ${full.length>list.length ? `<button class="btn main" id="expmore" style="width:100%;margin:10px 0">＋ 더 보기 (${full.length-list.length}곳 남았어)</button>` : ''}
     <p class="tiny">${esc(EXP_META.비고||'')}</p>
