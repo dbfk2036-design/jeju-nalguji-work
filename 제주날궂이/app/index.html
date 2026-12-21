@@ -2139,6 +2139,9 @@ function buildItems(P, O){
   ITEMS = rain.concat(after);
 }
 const findItem = n => ITEMS.find(x => x.name === n);
+/* 사진이 없을 때 큰 자리에 넣는 그림: 이모지가 작고 흐려서 바다만 직접 그렸어요 */
+const BEACH_SVG = '<svg viewBox="0 0 96 80" aria-hidden="true" style="width:96px;height:80px"><circle cx="72" cy="18" r="9" fill="#FFD36B" stroke="#1C2226" stroke-width="3"/><path d="M4 44 Q16 36 28 44 T52 44 T76 44 T92 44 V62 H4Z" fill="#7FC8E8" stroke="#1C2226" stroke-width="3" stroke-linejoin="round"/><path d="M4 56 Q16 49 28 56 T52 56 T76 56 T92 56" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M2 62 H94 V74 Q94 77 91 77 H5 Q2 77 2 74Z" fill="#F4D9A0" stroke="#1C2226" stroke-width="3" stroke-linejoin="round"/></svg>';
+const KIND_BIG = { '바다': BEACH_SVG };
 const KIND_ICON = { '박물관':'🏛️', '미술관':'🖼️', '동굴':'🕳️', '숲':'🌳', '폭포':'💦', '계곡':'🌊', '바다':'🏖️', '오름':'⛰️', '실내':'🏠' };
 /* 지도에 올리는 실내 체험: experiences.json에서 '실제 장소'이고 약도 위치(POS)가 있는 것만. '이런 곳 찾기'는 특정 가게가 아니라 빼요 */
 const mapExps = () => EXPS.filter(x=>x.실제장소 && POS[x.이름]).map(x=>({ name:x.이름, kind:'실내', loc:x.지역, point:x.한줄, group:'exp', id:x.id,
@@ -2298,7 +2301,7 @@ const shortPark = t => { const x = String(t||'').split(/ · |\(|\. /)[0].trim();
 function card(o, n){
   const inPlan = state.plan.includes(o.name);
   return `<div class="card ${state.sel===o.name?'sel':''}" data-card="${esc(o.name)}">
-    ${photoBox(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name)}
+    ${photoBox(PHOTOS[o.name], KIND_BIG[o.kind]||KIND_ICON[o.kind]||'🌧️', o.name)}
     <span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span>${o.group==='after'?'<span class="tag">비 그친 뒤</span>':'<span class="tag">비 오는 날 OK</span>'}
     <h3>${n?`<span class="no">${n}</span>`:''}${esc(o.name)}</h3><p>${esc(o.loc)}</p>
     <p class="one">${esc(firstSent(o.point))}</p>
@@ -2332,7 +2335,7 @@ function place(el, name){
   const inPlan = state.plan.includes(o.name);
   el.innerHTML = `${bar((KIND_ICON[o.kind]||'')+' '+esc(o.name), prevRoute==='plan' ? 'plan' : prevRoute==='result' ? 'result' : 'map')}
   <div class="body">
-    ${photoBox(PHOTOS[o.name], KIND_ICON[o.kind]||'🌧️', o.name, 'hero')}
+    ${photoBox(PHOTOS[o.name], KIND_BIG[o.kind]||KIND_ICON[o.kind]||'🌧️', o.name, 'hero')}
     <p style="margin:0 0 6px"><span class="tag ${o.group==='after'?'l':'m'}">${KIND_ICON[o.kind]||''} ${esc(o.kind)}</span><span class="tag l">${esc(o.loc)}</span></p>
     ${say(o.group==='after'?'비는 그치고 갈 곳이야':'비 오는 날엔 여기가 더 좋아!', firstSent(o.point), o.group==='after'?'sun':'happy')}
     <div class="meta" style="margin:-4px 0 10px"><span>🚗 ${FROM()} 약 ${o.home}분</span><span>⏱ 약 ${o.mins}분</span>${kidTag(o)}</div>
