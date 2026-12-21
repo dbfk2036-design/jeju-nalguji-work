@@ -991,11 +991,12 @@ function chatPlaces(q){
 }
 /* 실내 체험(experiences.json: 책방·공방·카페·전시·클래스 …)도 몽이가 이름·종류로 답해요 */
 const EXP_ALIAS = { cafe_beril:/베릴/, cafe_delmundo:/델문도/, cafe_moalboal:/모알보알/, cafe_lowa:/월정리\s*로와|로와\s*카페|카페\s*로와/, food_kimhs:/김희선/, class_gyul:/귤밭|댕댕이/, class_haengwon:/행원|제주이야기/, class_toto:/토토/, class_choco:/수데|초콜릿/, class_rattan:/라탄|무드등/, class_wood:/우드카빙|목공|키링/, class_haenyeo:/해녀|태왁/, food_sambo:/삼보식당|삼보/, food_cheonghae:/청해원/, food_hamdeok:/함덕골목/, food_yetnal:/옛날국수/, food_theaewol:/더애월/, food_geumdot:/금돗/, food_badasul:/바다술상/, food_mackerel:/고등어쌈밥/, food_sinseol:/신설오름/, food_woojin:/우진해장국|우진/, food_dambaek:/담백|솥밥/, food_hallim:/한림칼국수|보말/, food_dongmun:/청년미남/, food_samchon:/삼춘|전복김밥/, cafe_jongdal:/종달리\s*746|종달리746|케이크/, book_somsim:/소심한/, food_noodle:/고기국수|몸국|국물|국수/, food_sea:/성게|해물|갈치|뚝배기|해산물/, food_pork:/흑돼지|고기\s*구이|삼겹/, food_market:/시장|길거리/, food_dessert:/디저트|베이커리|귤\s*빵/, book:/책방|서점/, media:/미디어\s*아트/, pottery:/도자기|그릇|물레/, climb:/클라이밍/, board:/보드\s*게임/, escape:/방탈출/, cooking:/쿠킹|베이킹/, perfume:/향수|캔들/, cafe:/카페/, spa:/찜질|스파/,
+  food_mkt_olle:/올레\s*시장|매일\s*올레/, food_mkt_dongmun:/동문\s*(재래)?\s*시장|동문\s*야시장/, food_mkt_oil:/오일\s*(장|시장)|민속\s*오일|5일\s*장|오일장/,
   spa_aragonite:/아라고나이트|고온천/, spa_oreve:/오레브|호근\s*온천/, spa_sanbang:/산방산\s*(탄산)?\s*온천|사계\s*온천/, spa:/찜질|스파|온천|핫\s*스프링/,
   nexon:/넥슨/, aqua:/아쿠아|수족관/, arte:/아르떼/, bunker:/빛의\s*벙커|벙커/, bonte:/본태/, osulloc:/오설록|티\s*뮤지엄/, teddy:/테디베어/ };
 function chatExps(q){
   if(!EXPS.length) return '';
-  if(/맛집|먹을|먹거리|식당|밥집|점심|저녁|뭐\s*먹|음식/.test(q) && !EXPS.some(x => EXP_ALIAS[x.id] && EXP_ALIAS[x.id].test(q))){
+  if(/맛집|먹을|먹거리|식당|밥집|점심|저녁|뭐\s*먹|음식|배고|배\s*고|출출|시장하|허기|밥\s*(먹|뭐|추천)|끼니|야식|간식|먹고\s*싶|배\s*채/.test(q) && !EXPS.some(x => EXP_ALIAS[x.id] && EXP_ALIAS[x.id].test(q))){
     const f = EXPS.filter(x => /^food_/.test(x.id)), real = f.filter(x=>x.실제장소), kind = f.filter(x=>!x.실제장소);
     if(f.length) return `비 오는 날 어울리는 제주 음식 종류는 ${kind.map(x=>x.이름).join(', ')}이야.` + (real.length ? ` 웹 검색으로 대략 확인한 가게는 ${real.map(x=>x.이름).join(', ')}이야(공식 자료와 대조 안 함).` : '') + ' 영업 시간·휴무·가격은 저장된 정보에 없으니 방문 전 지도 앱에서 확인해 줘. 궁금한 이름을 물어봐!';
   }
@@ -1007,7 +1008,7 @@ function chatExps(q){
   if(hit.some(x=>x.id!=='cafe') && !/창가|비\s*구경/.test(q)) hit = hit.filter(x=>x.id!=='cafe');   // '보드게임 카페'를 물으면 창가 카페는 빼요
   if(hit.length===1 && hit[0].id==='cafe' && !/창가|비\s*구경/.test(q)) hit = EXPS.filter(x => x.id==='cafe' || /^cafe_/.test(x.id)).slice(0,5);   // 그냥 '카페'라고 물으면 종류와 알려진 곳을 같이
   const GEN = ['spa','book','cafe','food_noodle','food_sea','food_pork','food_market','food_dessert'];
-  const RELATED = { spa:['spa_oreve','spa_sanbang','spa_aragonite'], perfume:['class_gyul','class_haengwon'], cooking:['class_toto','class_choco'], book:['book_somsim'], food_noodle:['food_kimhs','food_sinseol','food_woojin','food_hamdeok','food_yetnal'], food_sea:['food_hallim','food_dambaek','food_sambo','food_cheonghae','food_badasul','food_mackerel'], food_market:['food_dongmun','food_samchon'], food_pork:['food_theaewol','food_geumdot'], food_dessert:['cafe_jongdal'] };
+  const RELATED = { spa:['spa_oreve','spa_sanbang','spa_aragonite'], perfume:['class_gyul','class_haengwon'], cooking:['class_toto','class_choco'], book:['book_somsim'], food_noodle:['food_kimhs','food_sinseol','food_woojin','food_hamdeok','food_yetnal'], food_sea:['food_hallim','food_dambaek','food_sambo','food_cheonghae','food_badasul','food_mackerel'], food_market:['food_mkt_olle','food_mkt_dongmun','food_mkt_oil','food_dongmun','food_samchon'], food_pork:['food_theaewol','food_geumdot'], food_dessert:['cafe_jongdal'] };
   if(hit.some(x => x.실제장소 && /^(food|cafe|book|spa)_/.test(x.id))) hit = hit.filter(x => !GEN.includes(x.id));     // 가게 이름으로 물으면 그 가게만
   else { const more = hit.flatMap(x => RELATED[x.id]||[]); hit = hit.concat(EXPS.filter(x => more.includes(x.id) && !hit.includes(x))); }   // 종류로 물으면 알려진 가게도 같이
   if(!hit.length) return '';
@@ -2226,7 +2227,7 @@ const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176
               /* 실내 체험(실제 장소): 읍·면·동만 보고 어림잡은 자리 */
               '넥슨뮤지엄 (옛 넥슨컴퓨터박물관)':[152,64], '아쿠아플라넷 제주':[322,148],
               '아르떼뮤지엄 제주':[108,70], '빛의 벙커':[306,126], '본태박물관':[100,146], '오설록 티 뮤지엄':[84,138], '테디베어박물관':[112,166],
-              '베릴 (협재 카페)':[66,100], '오레브 핫 스프링 & 스파 (서귀포 온천)':[160,170], '산방산탄산온천 (사계)':[104,160], '아라고나이트 고온천 (안덕)':[118,154], '델문도 (함덕 카페)':[258,50], '모알보알 (김녕 카페)':[280,54], '로와 (월정리 카페)':[310,72],
+              '베릴 (협재 카페)':[66,100], '오레브 핫 스프링 & 스파 (서귀포 온천)':[160,170], '산방산탄산온천 (사계)':[104,160], '아라고나이트 고온천 (안덕)':[118,154], '서귀포매일올레시장':[184,178], '제주 동문시장 (동문재래시장)':[170,52], '제주 민속오일시장 (2·7로 끝나는 날만 열려요)':[160,60], '델문도 (함덕 카페)':[258,50], '모알보알 (김녕 카페)':[280,54], '로와 (월정리 카페)':[310,72],
               '김희선제주몸국':[160,56], '신설오름 (몸국·고기국수)':[172,60], '우진해장국':[166,54], '담백 (월정리 본점)':[304,68], '한림칼국수':[62,92], '청년미남들 (동문시장)':[176,52], '제주삼춘네 전복김밥 본점 (동문시장)':[180,56], '종달리746 (케이크·커피)':[322,86], '소심한책방 (종달리)':[320,92],
               '삼보식당 (서귀포)':[186,174], '제주로운 청해원 (성산일출봉점)':[314,116], '함덕골목':[254,48], '옛날국수집 (애월)':[108,66], '더애월 본점':[114,62], '금돗 (성산 흑돼지)':[310,130], '바다술상 (한림 해안도로)':[56,98], '바다속고등어쌈밥 (애월)':[100,62],
               '귤밭에댕댕이 공방 (애월)':[102,78], '제주이야기 행원점 (향수 만들기)':[286,50], '토토아뜰리에 (애월 쿠킹 클래스)':[116,76], '수데 초콜릿 만들기 (한림)':[62,96] };
