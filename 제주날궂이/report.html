@@ -281,7 +281,7 @@ $('insights').innerHTML = INS.map((x, i) => `<div class="in"><div class="no">${i
 (function () {
   var toast = $('toast'), t;
   function say(html) { toast.innerHTML = html; toast.hidden = false; clearTimeout(t); t = setTimeout(function () { toast.hidden = true; }, 14000); }
-  var PUBLIC = 'https://dbfk2036-design.github.io/oreum-story/제주날궂이/report.html';
+  var PUBLIC = 'https://dbfk2036-design.github.io/jeju-nalguji-work/제주날궂이/report.html';
   var here = /^https?:/.test(location.href) ? location.href.split('#')[0] : PUBLIC;
   var copyBtn = function () { return ' <button type="button" class="cp" data-u="' + PUBLIC + '">주소 복사</button>'; };
   $('newwin').href = here;
