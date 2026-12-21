@@ -64,7 +64,7 @@ body.present .deck section[data-s="1"].go .mg.shown { animation: drop 1000ms cub
 section[data-s="4"] .step{transition:opacity 400ms,background 400ms,border-color 400ms;}
 section[data-s="4"] .step.dim{opacity:.35;}
 section[data-s="4"] .step.sel{background:#FFE6CC !important;border-color:var(--tangerine-dark) !important;}
-section[data-s="4"] .shots{position:relative;width:280px;height:610px;flex:none;border:4px solid #1C2226;border-radius:32px;background:#FFFDF8;overflow:hidden;}
+section[data-s="4"] .shots{position:absolute;right:128px;top:128px;width:376px;height:816px;flex:none;border:4px solid #1C2226;border-radius:32px;background:#FFFDF8;overflow:hidden;}
 section[data-s="4"] .shot{position:absolute;inset:0;opacity:0;transition:opacity 400ms;}
 section[data-s="4"] .shot.on{opacity:1;}
 section[data-s="4"] .shot img{width:100%;height:100%;object-fit:cover;object-position:top;}
@@ -73,3 +73,7 @@ section[data-s="4"] .shot .mark{position:absolute;width:70px;height:70px;margin:
 @keyframes markpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.6}}section[data-s="4"] .step p{line-height:1.25;}
 section[data-s="4"] .step{padding-top:8px !important;padding-bottom:8px !important;}
 section[data-s="4"] .shot:not(.on) .mark{display:none;}
+section[data-s="4"]{position:relative;}
+section[data-s="4"] .step, section[data-s="4"] .step ~ p{max-width:1180px;}
+section[data-s="4"] .shots{display:block;margin-top:0;}
+section[data-s="4"] .shot{display:block;width:auto;gap:0;}
