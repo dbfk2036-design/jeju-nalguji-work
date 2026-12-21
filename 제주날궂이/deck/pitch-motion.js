@@ -101,7 +101,7 @@
     [[q(s2, '.sub')], [q(s2, '.stat')], [q(s2, '.quote')]].concat(cards2.map(function (c) { return [c]; })),
     cards3.map(function (c) { return [c]; }),
     null,
-    [[q(s5, 'h1')], [q(s5, '.sub')], [q(s5, '.contact')]]
+    [[q(s5, 'h1')], [q(s5, '.sub')], [q(s5, '.contact'), q(s5, '.qr')]]
   ];
   var COUNT = [3, 7, 4, 6, 3], step = [0, 0, 0, 0, 0], dir = 'fwd';
   STEPS.forEach(function (sl) {
