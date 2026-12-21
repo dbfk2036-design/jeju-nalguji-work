@@ -2351,8 +2351,8 @@ function place(el, name){
 
 /* ───── 비 오는 날 실내 체험 (experiences.json) ───── */
 let expNeed = '전체', expCat = '전체', expShow = 4;
-const EXP_CATS = [['전체','🗂 전체'],['먹을곳','🍜 먹을 곳'],['카페','☕ 카페'],['전시','🖼 전시·박물관'],['체험','🎨 체험·클래스'],['책방','📖 책방']];
-const expCatOf = x => /^food_/.test(x.id) ? '먹을곳' : /^cafe/.test(x.id) ? '카페' : /^book/.test(x.id) ? '책방' : ['media','nexon','aqua','arte','bunker','bonte','osulloc','teddy'].includes(x.id) ? '전시' : '체험';
+const EXP_CATS = [['전체','🗂 전체'],['먹을곳','🍜 먹을 곳'],['카페','☕ 카페'],['전시','🖼 전시·박물관'],['체험','🎨 체험·클래스'],['책방','📖 책방'],['찜질','♨️ 온천·찜질']];
+const expCatOf = x => /^spa/.test(x.id) ? '찜질' : /^food_/.test(x.id) ? '먹을곳' : /^cafe/.test(x.id) ? '카페' : /^book/.test(x.id) ? '책방' : ['media','nexon','aqua','arte','bunker','bonte','osulloc','teddy'].includes(x.id) ? '전시' : '체험';
 function expView(el, arg){
   let id = arg;
   if(arg && arg.startsWith('n:')){ expNeed = arg.slice(2); expCat = '전체'; expShow = 4; id = null; }
