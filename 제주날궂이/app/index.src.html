@@ -312,16 +312,16 @@
   .gpsrow .tiny{display:none}
   /* 몽이(챗봇) 대화창 */
   body.nochat .chatfab, body.nochat .chatpanel{display:none!important}
-  .chatfab{overflow:hidden;position:absolute;right:12px;bottom:84px;z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+  .chatfab{overflow:hidden;position:absolute;right:12px;bottom:calc(var(--foot,72px) + 14px);z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
   .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
   .chatfab svg{width:46px;height:auto;display:block}
   span.ei{border:0!important;padding:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:inline-block!important;width:1.2em!important;height:1.2em!important;min-width:1.2em;flex:none;vertical-align:-.25em;line-height:1;font-size:inherit}
   span.ei svg{display:block!important;width:1.2em!important;height:1.2em!important;max-width:none}
-  .chatfab.open svg{display:none}
-  .chatfab.open::after{content:"✕";font-size:22px;font-weight:700}
+  .chatfab.open{display:none}   /* 열려 있을 땐 대화창 위쪽 ✕로 닫아요 ('보내기'를 가리지 않게) */
+  body:not(.nochat) .screen>.body{padding-bottom:88px}   /* 맨 아래 내용이 몽이 버튼에 가리지 않게 */
   .chatfab[hidden],.chatpanel[hidden]{display:none}
-  .chatpanel{position:absolute;right:12px;bottom:82px;z-index:29;width:min(344px,calc(100% - 24px));height:min(560px,calc(100% - 100px));background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(28,34,38,.25);display:flex;flex-direction:column;overflow:hidden}
+  .chatpanel{position:absolute;right:12px;bottom:calc(var(--foot,72px) + 12px);z-index:29;width:min(344px,calc(100% - 24px));height:min(560px,calc(100% - var(--foot,72px) - 28px));background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(28,34,38,.25);display:flex;flex-direction:column;overflow:hidden}
   .chatpanel .top{padding:10px 10px 6px 16px;border-bottom:3px solid var(--ink)}
   .chatpanel .iconbtn{width:36px;height:36px;font-size:15px}
   .chatpanel .foot{padding:8px 10px 10px}
@@ -1315,11 +1315,23 @@ function chatOpen(on){
   if(on){
     if(!CHAT.log.length) CHAT.log.push({ who:'bot', text:CHAT_HELLO });
     chatModeSync(); chatPaint(); const i = $("#chatin"); if(i) i.focus();
+  } else if(p.contains(document.activeElement) || document.activeElement===document.body) f.focus({ preventScroll:true });
+}
+/* 몽이 버튼은 화면마다 다른 아래 버튼 줄(.foot)의 실제 높이를 재서 그 위에 떠요 (고정 숫자로 두면 '담기' 버튼을 가렸어요) */
+function fabInit(){
+  const ph = $('#chatfab').parentElement, ro = new ResizeObserver(place); let cur = null;
+  function place(){
+    const ft = ph.querySelector(':scope > .screen.on > .foot');
+    if(ft !== cur){ if(cur) ro.unobserve(cur); cur = ft; if(ft) ro.observe(ft); }
+    ph.style.setProperty('--foot', (ft ? ft.offsetHeight : 0) + 'px');
   }
+  const mo = new MutationObserver(place);
+  ph.querySelectorAll(':scope > .screen').forEach(s => mo.observe(s, { childList:true, attributes:true, attributeFilter:['class'] }));
+  place();
 }
 function chatInit(){
   const fb = $('#chatfab'); if(fb) fb.innerHTML = mongi('sun');   // 챗봇 버튼 = 몽이
-  const p = $('#chatpanel'); if(!p || p.dataset.ready) return; p.dataset.ready = '1';
+  const p = $('#chatpanel'); if(!p || p.dataset.ready) return; p.dataset.ready = '1'; fabInit();
   p.innerHTML = `<div class="top"><h2>몽이</h2><button class="iconbtn" type="button" data-chatclose aria-label="닫기">✕</button></div>
   <div class="chmode" role="group" aria-label="대화 방식"><button type="button" data-chmode="bot">챗봇</button><button type="button" data-chmode="agent">Agent</button><small id="chmdesc"></small></div>
   <div class="body chatlog" id="chatlog" role="log" aria-live="polite" aria-label="몽이 대화"></div>
