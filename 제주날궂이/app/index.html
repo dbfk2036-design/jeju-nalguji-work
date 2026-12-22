@@ -335,6 +335,9 @@
   .msg.me .bub{border-bottom-right-radius:4px;background:var(--apricot)}
   .msg .bub.think{color:var(--soft);animation:chatpulse 1.2s ease-in-out infinite}
   .msg .bcol{display:flex;flex-direction:column;gap:6px;max-width:82%} .msg .bcol .bub{max-width:100%}
+  .msg.hasmap{align-items:flex-start}.msg.hasmap .bcol{flex:1;max-width:none;min-width:0}
+  .areamap{display:block;width:calc(100% + 44px);margin-left:-44px;height:auto}.areamap [data-chatq]{cursor:pointer}.areamap [data-chatq]:hover{filter:brightness(.94)}.areamap [data-chatq]:focus-visible{outline:none;stroke-width:7;stroke-dasharray:none}
+  .chatpanel.mapping .chatchips{display:none}
   .copts{display:flex;flex-wrap:wrap;gap:6px} .copts button,.cbtns .btn{cursor:pointer}
   .copts button{border:2.5px solid var(--ink);border-radius:999px;background:#fff;font:800 13.5px/1.2 inherit;padding:6px 12px;color:var(--ink)}
   .cbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
@@ -1090,17 +1093,43 @@ function chatLocalAnswer(q){
   return /오름|악$|봉|산|폭포|동굴|숲|바다|해변|계곡/.test(q) ? CHAT_NONE : '제주 여행(자연·오름·실내 체험)에 대한 질문에만 답할 수 있어.';
 }
 /* ───── 코스 제안 (카드) : 이동수단·시간·동행을 되묻고, 모이면 oreums.json 안에서만 골라 카드로 보여 줘요 ───── */
-const CC_OPTS = { how:['렌터카','버스','뚜벅이'], time:['2~3시간','반나절','하루'], who:['가족','커플','혼자','친구'] };
-const CC_ASK = { how:'뭐 타고 다녀?', time:'시간은 얼마나 돼?', who:'누구랑 가?' };
+const CC_OPTS = { area:['서쪽','동쪽','서귀포','제주시','어디든 좋아'], how:['렌터카','버스','뚜벅이'], time:['2~3시간','반나절','하루'], who:['가족','커플','혼자','친구'] };
+const CC_ASK = { area:'오늘은 어느 쪽으로 가? 지도에서 눌러 줘!', how:'뭐 타고 다녀?', time:'시간은 얼마나 돼?', who:'누구랑 가?' };
 const CC_RE = {
+  area:[['서',/서쪽|서부|애월|한림|협재|한경|대정|안덕|산방산|중문/],['동',/동쪽|동부|함덕|조천|구좌|김녕|월정|세화|성산|표선/],['남',/서귀포|남쪽|남부/],['북',/제주시|북쪽|북부|공항|시내/],['곳곳',/어디든|아무\s*데나|상관\s*없/]],
   how:[['렌터카',/렌터|렌트|자차|운전|차로|차량|차\s*(있|가져)/],['버스',/버스|대중교통/],['뚜벅이',/뚜벅|도보|걸어|택시|차\s*없|(이동|교통)\s*수단\s*(이|은|는)?\s*(없|못)|이동\s*못/]],
   time:[['2~3시간',/2\s*~?\s*3\s*시간|두\s*세\s*시간|2시간|3시간|두\s*시간|세\s*시간|1시간|짧게|잠깐/],['30분 이내',/(?:^|\D)(?:[1-2]?\d|30)\s*분|삼십\s*분|십오\s*분|반\s*시간/],['반나절',/반나절|4시간|네\s*시간/],['하루',/하루|종일/]],
   who:[['가족',/가족|아이|아기|부모|엄마|아빠/],['커플',/커플|연인|부부|남친|여친|남자친구|여자친구/],['혼자',/혼자|혼행/],['친구',/친구/]] };
 CHAT.cond = {}; CHAT.flow = false; CHAT.last = null;
-const ccParse = q => { const r = {}; if(/비\s*(오는|올|와|내리|내려)|우천|빗속/.test(q)) r.rain = true; for(const k in CC_RE){ for(const [v,re] of CC_RE[k]) if(re.test(q)){ r[k]=v; break; } } return r; };
+const ccParse = q => { const r = {}; if(/그친|그치|맑은|갠\s*날/.test(q)) r.rain = false; else if(/비\s*(오는|올|와|내리|내려)|우천|빗속/.test(q)) r.rain = true; for(const k in CC_RE){ if(k==='area' && !/코스|일정|짜/.test(q) && /일출봉|해수욕장|해변|시장|뮤지엄|주차|몇|얼마|언제|왜|뭐|\?/.test(q)) continue; for(const [v,re] of CC_RE[k]) if(re.test(q)){ r[k]=v; break; } } return r; };
 const ccNum = s => { const m = String(s==null?'':s).match(/\d+/g); return m ? Math.max(...m.map(Number)) : 0; };
 const ccFlag = (o, re) => (o.확인필요||[]).some(s => re.test(s));
 const CC_LV = { 쉬움:1, 보통:2, 어려움:3 };
+/* 코스용 지역 4곳: 하루에 한쪽만 돌아야 동선이 맞아요. 약도 위 자리(POS)로 나눠요. 중문은 서쪽에 넣어요 */
+const AREA_NAME = { 서:'서쪽', 동:'동쪽', 남:'서귀포', 북:'제주시' };
+function areaOf(o){
+  const q = POS[o.이름]; if(!q) return AREA_NAME[o.지역] ? o.지역 : '곳곳';
+  const [a,b] = q; return a<=130 ? '서' : (b>=160 || (b>=130 && a<226)) ? '남' : a>=226 ? '동' : '북';
+}
+/* 공항에서 가까운 곳부터, 다음은 거기서 가장 가까운 곳 순서로 이어요 (자리를 모르는 체험은 맨 뒤) */
+function areaRoute(list){
+  const rest = list.filter(o=>POS[o.이름]), out = []; let cur = [156,44];
+  while(rest.length){ const d = o => Math.hypot(POS[o.이름][0]-cur[0], POS[o.이름][1]-cur[1]); rest.sort((a,b)=>d(a)-d(b)); const n = rest.shift(); out.push(n); cur = POS[n.이름]; }
+  return out.concat(list.filter(o=>!POS[o.이름]));
+}
+/* 지역 고르는 지도. 키보드로도 고를 수 있어요 */
+function areaMap(){
+  const Z = [['서쪽','#DDD5FF','M0 0H130V230H0Z',[82,130],[['애월',88,76],['협재',46,104],['산방산',58,160],['중문',86,182]]],
+    ['제주시','#FFD9B8','M130 0H226V130H130Z',[180,94],[['공항',140,54],['동문시장',158,70]]],
+    ['동쪽','#C4EBE2','M226 0H380V160H226Z',[284,112],[['함덕',238,58],['월정리',282,80],['성산',314,134],['표선',250,146]]],
+    ['서귀포','#FFD6E2','M130 130H226V160H380V230H130Z',[180,160],[['올레시장',146,184],['쇠소깍',236,180]]]];
+  const land = 'M30 118 C30 70 80 38 150 30 C210 22 280 28 330 56 C366 78 372 120 350 150 C326 190 262 208 190 208 C110 208 46 180 30 118 Z';
+  return `<svg class="areamap" viewBox="20 14 352 204" role="group" aria-label="제주 지도에서 지역 고르기"><defs><clipPath id="jejuclip"><path d="${land}"/></clipPath></defs><g clip-path="url(#jejuclip)">`
+    + Z.map(([n,c,d,,t]) => `<path data-chatq="${n}" role="button" tabindex="0" aria-label="${n}: ${t.map(k=>k[0]).join(', ')}" d="${d}" fill="${c}" stroke="#1C2226" stroke-width="2" stroke-dasharray="5 4"/>`).join('')
+    + `</g><path d="${land}" fill="none" stroke="#1C2226" stroke-width="3.5" stroke-linejoin="round" pointer-events="none"/><g pointer-events="none">`
+    + Z.map(([n,,,[a,b],t]) => `<text x="${a}" y="${b}" text-anchor="middle" font-size="21" font-weight="800" fill="#1C2226">${n}</text>`
+      + t.map(([k,u,v]) => `<circle cx="${u}" cy="${v-5}" r="3" fill="#994F13"/><text x="${u+6}" y="${v}" font-size="15" font-weight="600" fill="#1C2226">${k}</text>`).join('')).join('') + '</g></svg>';
+}
 /* 실내 체험(책방·공방·카페·전시 …)을 코스 후보 모양으로 바꿔요. 비 오는 날 코스에서 자연 장소와 함께 골라요 */
 function indoorItems(){
   const reg = s => /한림|애월|협재|서쪽/.test(s) ? '서' : /조천|함덕|구좌|김녕|월정|성산|동쪽/.test(s) ? '동' : /서귀포|남쪽/.test(s) ? '남' : /제주시/.test(s) ? '북' : '곳곳';
@@ -1109,7 +1138,8 @@ function indoorItems(){
     한줄소개:x.한줄||'', 위치:x.지역||'', 확인필요:[x.실제장소 ? '방문 전 확인' : '특정 가게가 아니라 체험 종류야'] }));
 }
 function ccPick(c){
-  const BASE = c.rain ? NATURE.concat(indoorItems()) : NATURE;
+  const picked = c.area && c.area!=='곳곳';                                    // 지도에서 고른 지역 안에서만 (정해진 자리가 없는 체험은 모자랄 때만 채움)
+  const ALL = c.rain ? NATURE.concat(indoorItems()) : NATURE, BASE = picked ? ALL.filter(o => areaOf(o)===c.area) : ALL;
   const walk = c.how!=='렌터카';                                              // 버스·뚜벅이는 한 쪽에서 적게
   const T30 = c.time==='30분 이내';
   const cap = { '30분 이내':30, '2~3시간':90, '반나절':180, '하루':300 }[c.time];
@@ -1125,7 +1155,8 @@ function ccPick(c){
   if(!pool.length && T30){ pool = BASE.filter(o => fit(o) && safe(o)); relaxed = true; timeUnsure = true; }
   let looseTime = false;
   if(!pool.length){ pool = BASE.filter(o => safe(o) && rainOK(o)).sort((a,b)=>ccNum(a.왕복_분)-ccNum(b.왕복_분)).slice(0, 12); relaxed = true; looseTime = true; }   // 마지막: 시간 조건을 풀고 가까운 대안
-  const groups = {}; pool.forEach(o => (groups[o.지역] = groups[o.지역] || []).push(o));
+  const groups = {}; pool.forEach(o => { const k = areaOf(o); (groups[k] = groups[k] || []).push(o); });
+  if(Object.keys(groups).length>1) delete groups.곳곳;                          // 한 지역으로 묶어야 동선이 맞아요
   let best = [], bestScore = -1;
   Object.values(groups).forEach(g => {
     const sc = o => 3 + (3-(CC_LV[o.난이도]||2))*0.5 - (ccFlag(o,/난이도|시간|왕복/) ? 0.4 : 0) - (ccFlag(o,/체험 종류/) ? 0.2 : 0);   // 같은 점수면 이름이 있는 곳을 먼저
@@ -1137,12 +1168,12 @@ function ccPick(c){
   });
   let filled = false;                                                         // 딱 맞는 곳이 모자라면 같은 지역의 비슷한 곳으로 채워요
   if(best.length && best.length < maxN){
-    const used0 = best.reduce((s,o)=>s+ccNum(o.왕복_분),0), reg = best[0].지역;
-    const extra = BASE.filter(o => !best.includes(o) && (o.지역===reg || o.지역==='곳곳') && safe(o) && rainOK(o) && fit(o)).sort((a,b)=>(likes(b)?1:0)-(likes(a)?1:0) || (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2));
+    const used0 = best.reduce((s,o)=>s+ccNum(o.왕복_분),0), reg = areaOf(best[0]);
+    const extra = ALL.filter(o => !best.includes(o) && (areaOf(o)===reg || areaOf(o)==='곳곳') && safe(o) && rainOK(o) && fit(o)).sort((a,b)=>(areaOf(b)===reg?1:0)-(areaOf(a)===reg?1:0) || (likes(b)?1:0)-(likes(a)?1:0) || (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2));
     let used = used0;
     for(const o of extra){ if(best.length>=maxN) break; const t = ccNum(o.왕복_분); if(used+t>cap) continue; best.push(o); used += t; filled = true; }
   }
-  best.sort((a,b) => (CC_LV[a.난이도]||2)-(CC_LV[b.난이도]||2) || ccNum(a.왕복_분)-ccNum(b.왕복_분));   // 가벼운 곳부터
+  best = areaRoute(best);                                                     // 도는 순서대로
   return { stops:best, relaxed, timeUnsure, rainNone, filled, looseTime };
 }
 /* 저장된 정보에 없는 오름·다른 지역을 말하면 코스를 짜기 전에 먼저 알려요 */
@@ -1162,18 +1193,18 @@ function ccReason(o, c){
   if(!ccFlag(o,/동행|난이도/) && (o.어울리는_동행||[]).includes(c.who)) p.push(c.who==='혼자' ? '혼자 가기 좋아' : `${c.who}${c.who==='친구'?'와':'과'} 가기 좋아`);
   return p.join(' · ') || '자료에 있는 곳이야';
 }
-const ccAsk = (fields, first, step) => ({ who:'bot', text:(first?'코스 짜 줄게! ':'') + (step?(CHAT.cond.who && WHO_TAG[taste.ans.who]===CHAT.cond.who && !CHAT.whoAsked ? `(${step-1}/2) ` : `(${step}/3) `):'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
-function ccLine(c){ return `${c.how==="렌터카"?"🚗":"🚶"} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}${c.rain?" · ☔ 비 오는 날":""}`; }
+const ccAsk = (fields, first, step) => ({ who:'bot', map:fields.includes('area'), text:(first?'코스 짜 줄게! ':'') + (step?(CHAT.cond.who && WHO_TAG[taste.ans.who]===CHAT.cond.who && !CHAT.whoAsked ? `(${step-1}/3) ` : `(${step}/4) `):'') + fields.map(f=>CC_ASK[f]).join(' '), opts:[...new Set(fields.flatMap(f=>CC_OPTS[f]))] });
+function ccLine(c){ return `${AREA_NAME[c.area]?`📍 ${AREA_NAME[c.area]} · `:''}${c.how==="렌터카"?"🚗":"🚶"} ${c.how} · ⏱ ${c.time} · 👥 ${c.who}${c.rain?" · ☔ 비 오는 날":""}`; }
 function chatCourse(q){
   if(/이\s*코스로\s*정하/.test(q) && CHAT.last){
     const m = CHAT.last; CHAT.flow = false;
     return { who:'bot', text:`좋아, 이 코스로 정했어! ${m.stops.map((o,i)=>`${i+1}. ${o.이름}`).join(' → ')} 순서로 다녀와 🙂` + (m.c.how==='렌터카' ? '' : ' 가는 길은 지도 앱에서 확인해!') };
   }
-  if(/조건\s*바꾸|(이동수단|시간|동행)\s*바꾸|바꿀래|바꿔/.test(q)){
+  if(/조건\s*바꾸|(지역|이동수단|시간|동행)\s*바꾸|바꿀래|바꿔/.test(q)){
     CHAT.flow = true;
-    const f = /이동|수단|렌터|버스|뚜벅/.test(q) ? 'how' : /시간/.test(q) ? 'time' : /동행|누구|사람/.test(q) ? 'who' : null;
+    const f = /지역|쪽/.test(q) ? 'area' : /이동|수단|렌터|버스|뚜벅/.test(q) ? 'how' : /시간/.test(q) ? 'time' : /동행|누구|사람/.test(q) ? 'who' : null;
     if(f){ delete CHAT.cond[f]; return ccAsk([f]); }
-    return { who:'bot', text:'뭘 바꿀까?', opts:['이동수단 바꾸기','시간 바꾸기','동행 바꾸기'] };
+    return { who:'bot', text:'뭘 바꿀까?', opts:['지역 바꾸기','이동수단 바꾸기','시간 바꾸기','동행 바꾸기'] };
   }
   const intent = /코스|일정|루트|동선|짜\s*줘|짜\s*주|짜줘|계획|어디\s*가/.test(q);
   const p = ccParse(q);
@@ -1181,14 +1212,14 @@ function chatCourse(q){
   if(intent){ const u = ccUnknown(q); if(u) return { who:'bot', text:`‘${u}’은(는) 저장된 정보에는 없어. 저장된 자연 ${NATURE.length}곳 안에서 코스를 짜 줄까?`, opts:['저장된 자연으로 코스 짜기'] }; }
   if(CHAT.flow && !intent && !Object.keys(p).length){
     if(/오름|봉|악|산|몇|어디|얼마|언제|왜|뭐|\?/.test(q)) return null;      // 코스와 상관없는 질문은 보통 답으로
-    const ms = ['how','time','who'].filter(k => !CHAT.cond[k]);
-    if(ms.length){ const a = ccAsk([ms[0]], false, 3-ms.length+1); a.text = '그 말은 잘 못 알아들었어. 버튼에서 골라 줘! ' + a.text; return a; }
+    const ms = ['area','how','time','who'].filter(k => !CHAT.cond[k]);
+    if(ms.length){ const a = ccAsk([ms[0]], false, 4-ms.length+1); a.text = '그 말은 잘 못 알아들었어. 버튼에서 골라 줘! ' + a.text; return a; }
     return null;
   }
-  const fresh = !CHAT.flow; if(fresh){ CHAT.cond = {}; const sw = WHO_TAG[taste.ans.who]; if(sw) CHAT.cond.who = sw; }   // 처음에 고른 동행을 미리 채워요
+  const fresh = !CHAT.flow; if(fresh){ CHAT.cond = {}; const sw = WHO_TAG[taste.ans.who]; if(sw) CHAT.cond.who = sw; CHAT.cond.rain = !(WX.live && !(WX.code>=51 && WX.code<=99)); }   /* 비는 홈 화면의 날씨를 따라요 */   // 처음에 고른 동행을 미리 채워요
   CHAT.flow = true; Object.assign(CHAT.cond, p);
-  const miss = ['how','time','who'].filter(k => !CHAT.cond[k]);
-  if(miss.length) return ccAsk([miss[0]], fresh, 3-miss.length+1);          // 버튼으로 한 가지씩 차례대로 (1/3 → 2/3 → 3/3)
+  const miss = ['area','how','time','who'].filter(k => !CHAT.cond[k]);
+  if(miss.length) return ccAsk([miss[0]], fresh, 4-miss.length+1);          // 버튼으로 한 가지씩 차례대로 (지역은 지도에서)
   return { needAI:true, c:{ ...CHAT.cond } };                                // 조건이 모였어 → AI 답이 있으면 AI, 없으면 규칙
 }
 /* AI 연결이 있으면(proxy) 그 답을, 없거나 못 받으면 규칙 추천을 보여 줘요. 어느 쪽인지 카드 위 표시와 안내 문구로 알려요 */
@@ -1198,8 +1229,8 @@ async function ccAI(c){
   const sys = await fetch(cf.courseSystemPromptUrl||'prompts/system-prompt.md', { cache:'no-store' }).then(r=>{ if(!r.ok) throw 0; return r.text(); });
   const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), cf.courseTimeoutMs||12000);
   try{
-    const question = JSON.stringify({ 모드:'코스', 대화:{ 이동수단:c.how, 가능한_시간:c.time, 동행:c.who, ...(c.rain ? { 날씨:'비 오는 날' } : {}) },
-      오름: (c.rain ? NATURE.concat(indoorItems()) : NATURE).map(o=>({ 이름:o.이름, 종류:o.종류, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요 })) });
+    const question = JSON.stringify({ 모드:'코스', 대화:{ ...(AREA_NAME[c.area] ? { 지역:AREA_NAME[c.area] } : {}), 이동수단:c.how, 가능한_시간:c.time, 동행:c.who, ...(c.rain ? { 날씨:'비 오는 날' } : {}) },
+      오름: (c.rain ? NATURE.concat(indoorItems()) : NATURE).filter(o => !AREA_NAME[c.area] || areaOf(o)===c.area).map(o=>({ 이름:o.이름, 종류:o.종류, 지역:o.지역, 위치:o.위치, 난이도:o.난이도, 왕복_분:o.왕복_분, 어울리는_동행:o.어울리는_동행, 분위기:o.분위기, 한줄소개:o.한줄소개, 비오는날_가능:o.비오는날_가능, 확인필요:o.확인필요 })) });
     const res = await fetch(cf.endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ system:sys, question }), signal:ctrl.signal });
     if(!res.ok) throw 0;
     const t = await res.text(), a = t.indexOf('{'), b = t.lastIndexOf('}');
@@ -1212,6 +1243,7 @@ async function ccAI(c){
 }
 /* AI가 고른 코스가 앱의 규칙(가족엔 '어려움' 제외, 비 오는 날은 '가능'만, 시간·이동수단 한도)에 어긋나면 받아 주지 않고 규칙으로 다시 골라요 */
 function ccBad(stops, c){
+  if(AREA_NAME[c.area] && stops.some(o => areaOf(o)!==c.area)) return `${AREA_NAME[c.area]}이(가) 아닌 곳이 들어 있어`;
   if(c.rain && stops.some(o => o.비오는날_가능!=='가능')) return '비 오는 날은 ‘가능’인 곳만 골라야 해';
   if(c.who==='가족' && stops.some(o => o.난이도==='어려움')) return '가족에게 ‘어려움’ 곳이 들어 있어';
   const lim = { '30분 이내':30, '2~3시간':60, '반나절':120 }[c.time];
@@ -1232,11 +1264,11 @@ async function ccFinish(c){
     });
   }
   const noAI = rejected ? `AI가 고른 코스가 규칙에 맞지 않아서(${rejected}) 저장된 자연 정보로 다시 골랐어.` : aiTried ? 'AI가 답하지 못해서 저장된 자연 정보(places.json·oreums.json)로 규칙에 따라 골랐어.' :'지금은 AI 연결이 없어서 저장된 자연 정보(places.json·oreums.json)로 규칙에 따라 골랐어.';
-  if(ai && ai.none) return { who:'bot', text:(ai.text||'조건에 맞는 곳은 저장된 정보에는 없어.'), opts:['시간 바꾸기','동행 바꾸기'] };
+  if(ai && ai.none) return { who:'bot', text:(ai.text||'조건에 맞는 곳은 저장된 정보에는 없어.'), opts:['지역 바꾸기','시간 바꾸기','동행 바꾸기'] };
   let stops, reasons = {}, src, text = "", relaxed = false, timeUnsure = false, rainNone = false, filled = false, looseTime = false;
   if(ai){ stops = ai.stops; reasons = ai.reasons; src = 'ai'; text = ai.text; }
   else { const r = ccPick(c); stops = r.stops; relaxed = r.relaxed; timeUnsure = r.timeUnsure; rainNone = r.rainNone; filled = r.filled; looseTime = r.looseTime; src = "rule"; }
-  if(!stops.length) return { who:'bot', text:`${c.time==='30분 이내' ? '30분 안에 다녀올 수 있는 곳은' : '조건에 맞는 곳은'} 저장된 정보에는 없어. 시간이나 동행을 바꿔 볼래?`, opts:['시간 바꾸기','동행 바꾸기'] };
+  if(!stops.length) return { who:'bot', text:`${c.time==='30분 이내' ? '30분 안에 다녀올 수 있는 곳은' : '조건에 맞는 곳은'} 저장된 정보에는 없어. 시간이나 동행을 바꿔 볼래?`, opts:['지역 바꾸기','시간 바꾸기','동행 바꾸기'] };
   const notes = [ src==='ai' ? 'AI가 저장된 자연 정보(places.json·oreums.json) 안에서 골랐어.' : noAI ];
   if(relaxed && !rainNone) notes.push(`조건에 딱 맞는 곳은 저장된 정보에는 없어. ${c.time==='30분 이내' ? '시간·' : ''}${c.who} 조건이 조금 다르지만 가장 가까운 대안을 골랐어.`);
   if(filled) notes.push('조건에 딱 맞는 곳이 적어서, 같은 지역의 비슷한 곳을 함께 넣었어.');
@@ -1274,13 +1306,15 @@ const chatBub = (m, last) => m.who==='me'
   ? `<div class="msg me"><div class="bub">${esc(m.text)}</div></div>`
   : m.kind==='course'
   ? `<div class="msg bot">${mongi('sun','av')}<div class="cbox"><div class="chead"><div class="csum">${ccLine(m.c)}</div><span class="csrc ${m.src}">${m.src==="ai"?"AI 응답":"규칙 추천"}</span></div>${m.text?`<p class="cint">${esc(m.text)}</p>`:''}${m.stops.map((o,i)=>ccCard(o,i,m.c,(m.reasons||{})[o.이름])).join("")}${m.notes?`<div class="cnote">${m.notes.map(esc).join("<br>")}</div>`:""}${last?`<div class="cbtns"><button class="btn main sm" type="button" data-chatq="이 코스로 정하기">이 코스로 정하기</button><button class="btn sm" type="button" data-chatq="조건 바꾸기">조건 바꾸기</button></div>`:''}</div></div>`
-  : `<div class="msg bot">${mongi('sun','av')}<div class="bcol"><div class="bub${m.thinking?' think':''}">${m.thinking ? '생각하는 중…' : esc(m.text).replace(/\n/g,'<br>')}</div>${last && m.opts ? `<div class="copts">${m.opts.map(t=>`<button type="button" data-chatq="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div></div>`;
+  : `<div class="msg bot${last && m.map ? ' hasmap' : ''}">${mongi('sun','av')}<div class="bcol"><div class="bub${m.thinking?' think':''}">${m.thinking ? '생각하는 중…' : esc(m.text).replace(/\n/g,'<br>')}</div>${last && m.map ? areaMap() : ''}${last && m.opts ? `<div class="copts">${(m.map ? ['어디든 좋아'] : m.opts).map(t=>`<button type="button" data-chatq="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}</div></div>`;
 function chatPaint(){
   const log = $('#chatlog'); if(!log) return;
   log.innerHTML = CHAT.log.map((m,i) => chatBub(m, i===CHAT.log.length-1)).join('');
   const lm = CHAT.log[CHAT.log.length-1], le = log.lastElementChild;
   if(lm && lm.kind==="course" && le) log.scrollTop += le.getBoundingClientRect().top - log.getBoundingClientRect().top - 6;   // 코스는 맨 위(조건 요약)부터 보이게
   else log.scrollTop = log.scrollHeight;
+  $('#chatpanel').classList.toggle('mapping', !!(lm && lm.map));               // 지도를 보여 줄 땐 아래 질문 버튼을 접어 자리를 줘요
+  if(lm && lm.map) log.scrollTop = log.scrollHeight;
   const b = $('#chatsend'); if(b) b.disabled = CHAT.busy;
 }
 async function chatSend(text){
@@ -1356,6 +1390,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if(e.key==='Escape') chatOpen(false); });
 document.addEventListener('submit', e => { if(e.target.id==='chatform'){ e.preventDefault(); chatSend(); } });
+document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.areamap [data-chatq]'); if(c && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); chatSend(c.dataset.chatq); } });
 document.addEventListener('click', e => { const c = e.target.closest('[data-chatq]'); if(c) chatSend(c.dataset.chatq); });
 
 /* ───── 알림 ───── */
@@ -2245,10 +2280,10 @@ function legMin(a,b){
 }
 
 /* 약도(위치는 읍·면·동만 보고 어림잡은 모양) */
-const POS = { '만장굴':[246,58], '비자림':[290,76], '천지연폭포':[176,176], '정방폭포':[202,180], '엉또폭포':[132,172],
+const POS = { '만장굴':[278,60], '비자림':[290,76], '천지연폭포':[176,176], '정방폭포':[202,180], '엉또폭포':[132,172],
               '사려니숲길':[236,120], '절물자연휴양림':[204,60], '천제연폭포':[102,172], '협재굴·쌍용굴 (한림공원)':[70,100], '한라수목원':[168,54],
               '산방굴사':[82,154], '소정방폭포':[224,176], '제주곶자왈도립공원':[56,130], '쇠소깍':[264,170], '서귀포 치유의 숲':[150,152],
-              '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[226,92],
+              '성산일출봉':[332,128], '새별오름':[104,112], '다랑쉬오름':[268,96], '용눈이오름':[308,100], '따라비오름':[250,150], '아부오름':[254,96],
               '금오름':[86,106], '어승생악':[160,102], '아끈다랑쉬오름':[278,88], '거문오름':[250,76], '백약이오름':[282,118], '서우봉':[236,50], '지미봉':[318,84],
               '군산오름':[96,160], '도두봉':[168,40], '송악산':[70,168], '영주산':[262,130], '비양봉':[58,92], '사라봉':[196,40], '큰노꼬메오름':[130,92],
               '물영아리오름':[264,140], '협재해수욕장':[56,108], '이호테우해변':[150,42], '함덕해수욕장':[250,42], '김녕해수욕장':[272,46], '월정리해변':[302,64], '국립제주박물관':[190,46], '제주도립미술관':[172,86], '왈종미술관':[204,184],
