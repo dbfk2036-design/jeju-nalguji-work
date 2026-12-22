@@ -3,6 +3,7 @@
     { "source": "/pitch", "destination": "/pitch/index.html", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/pitch/", "destination": "https://dbfk2036-design.github.io/jeju-nalguji-work/%EC%A0%9C%EC%A3%BC%EB%82%A0%EA%B6%82%EC%9D%B4/%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C/index.html" },
     { "source": "/pitch/:path*", "destination": "https://dbfk2036-design.github.io/jeju-nalguji-work/%EC%A0%9C%EC%A3%BC%EB%82%A0%EA%B6%82%EC%9D%B4/%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C/:path*" },
     { "source": "/app/:path*", "destination": "/:path*" }
   ],
