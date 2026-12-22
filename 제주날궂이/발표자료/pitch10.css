@@ -1,0 +1,125 @@
+/* 발표용 10장 전용 스타일. theme.css, viewer.css 다음에 불러와요. (캔버스 1920×1080, 여백 128) */
+.eyebrow { font-size: 28px; letter-spacing: 1px; }
+section h2 { font-size: 76px; }
+section .lead { font-size: 36px; line-height: 1.45; margin: 16px 0 0; color: var(--soft-dark); }
+section b { font-weight: 700; }
+.fine { font-size: 26px; line-height: 1.45; margin: 0; color: var(--soft-dark); }
+.fake { align-self: flex-start; font-size: 28px; font-weight: 700; line-height: 1.3; margin: 0; padding: 10px 24px; border-radius: 999px; border: 3px dashed var(--tangerine-dark); color: var(--tangerine-dark); }
+
+/* 발표 모드: → 키를 누르면 data-step 순서대로 나타나요. 스크롤 보기와 인쇄에서는 처음부터 모두 보여요 */
+body.present [data-step] { transition: opacity 450ms ease, transform 450ms ease; }
+body.present [data-step]:not(.shown) { opacity: 0; transform: translateY(20px); }
+
+/* 발표 모드에서는 다른 장이 숨어 자동 번호가 틀려서, 번호를 직접 넣어요 */
+section::after { content: attr(data-pg); }
+
+/* 1 표지 */
+.cv-row { display: flex; align-items: center; gap: 72px; margin-top: 150px; }
+.cv-row svg { width: 400px; height: auto; flex: none; }
+.cv-row h1 { font-size: 168px; margin: 0; line-height: 1.1; }
+.cv-sub { font-size: 56px; font-weight: 700; line-height: 1.4; margin: 24px 0 0; }
+.cv-by { font-size: 36px; margin: auto 0 0; }
+
+/* 2 문제: 열흘 */
+.days { display: flex; gap: 20px; margin-top: 56px; }
+.day { flex: 1; height: 210px; border-radius: 24px; background: #FFF1E4; display: flex; align-items: center; justify-content: center; }
+.day svg { width: 92px; height: 92px; }
+.day.wet { background: #2F7F72; }
+.day.part { background: linear-gradient(90deg, #2F7F72 0 30%, #FFF1E4 30%); }
+.pb { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 64px; align-items: start; }
+.pb .n { font-family: var(--serif); font-weight: 700; font-size: 100px; line-height: 1.1; margin: 0 0 16px; color: #22665B; white-space: nowrap; }
+.pb .say { font-family: var(--serif); font-size: 52px; font-weight: 700; line-height: 1.45; margin: 0; }
+
+/* 3 설문 막대 */
+.sv { display: grid; grid-template-columns: 960px 1fr; gap: 80px; margin-top: 44px; }
+.bars { display: grid; grid-template-columns: 372px 1fr; row-gap: 20px; column-gap: 24px; align-items: center; }
+.bars .bl { font-size: 30px; line-height: 1.25; text-align: right; }
+.bars .bt { display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 700; }
+.bars .bt i { display: block; height: 52px; border-radius: 0 10px 10px 0; background: #D5CCBC; }
+.bars .top { font-weight: 700; }
+.bars .top i { background: var(--tangerine-dark); }
+.bars .bt.top { color: var(--tangerine-dark); font-size: 44px; }
+.picks h3 { font-size: 40px; margin-bottom: 20px; }
+.pick { padding: 22px 0; border-top: 2px solid #D5CCBC; }
+.pick p { margin: 0; font-size: 28px; line-height: 1.45; color: var(--soft-dark); }
+.pick p.h { font-size: 36px; font-weight: 700; color: var(--ink); }
+
+/* 4 해결 흐름 */
+.path { display: flex; align-items: stretch; gap: 24px; margin-top: 56px; }
+.path .q { flex: 1; border-radius: 28px; padding: 40px; background: #FFF1E4; }
+.path .q:nth-of-type(2) { background: #E3F5F0; }
+.path .q:nth-of-type(3) { background: #ECE7FF; }
+.path .q h3 { font-size: 48px; font-family: var(--serif); }
+.path .q p { font-size: 31px; line-height: 1.5; margin: 16px 0 0; }
+.path .arrow { background: var(--tangerine-dark); }
+.mong { display: flex; align-items: center; gap: 48px; margin-top: 44px; }
+.mong svg { width: 230px; height: auto; flex: none; }
+.mong .bub { flex: 1; border: 4px solid var(--ink); border-radius: 36px; padding: 32px 44px; background: #fff; }
+.mong .bub h3 { font-size: 42px; }
+.mong .bub p { font-size: 32px; line-height: 1.5; margin: 8px 0 0; }
+
+/* 5 시연 */
+.dm { position: static !important; margin-top: 20px; }
+.dm ol { list-style: none; margin: 0; padding: 0; width: 1130px; display: flex; flex-direction: column; gap: 8px; }
+.dm li { border-radius: 22px; padding: 11px 30px; cursor: pointer; opacity: .65; }
+.dm li.sel { opacity: 1; background: #FFE6CC; }
+.dm li h3 { font-size: 36px; line-height: 1.25; }
+.dm li p { font-size: 28px; line-height: 1.35; margin: 2px 0 0; }
+.phone { position: absolute !important; right: 128px; top: 112px; width: 392px; height: 848px; border: 5px solid var(--ink); border-radius: 40px; overflow: hidden; background: var(--mist); box-sizing: border-box; }
+.phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.phone .sc { position: absolute; inset: 0; opacity: 0; }
+.phone .sc.on { opacity: 1; }
+.tapmark { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border: 7px solid var(--tangerine-dark); border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,217,184,.75); animation: tapmark 1.4s ease-in-out infinite; }
+@keyframes tapmark { 50% { transform: scale(1.18); } }
+
+/* 6 화면 설계 */
+.phone.left { left: 128px; right: auto; }
+.ds { margin-left: 500px; }
+.why { display: grid; grid-template-columns: 64px 1fr; column-gap: 28px; row-gap: 44px; margin-top: 52px; }
+.pin { width: 60px; height: 60px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.why h3 { font-size: 38px; line-height: 1.3; }
+.why p { font-size: 29px; line-height: 1.45; margin: 4px 0 0; color: var(--soft-dark); }
+.pin.at { position: absolute !important; z-index: 3; border: 4px solid #fff; box-sizing: border-box; margin: -30px 0 0 -30px; }
+
+/* 7 추천 규칙 */
+.fil { display: grid; grid-template-columns: 500px 1fr; gap: 72px; margin-top: 44px; align-items: start; }
+.dots { display: grid; grid-template-columns: repeat(10, 40px); gap: 10px; margin: 20px 0 18px; }
+.dots i { width: 40px; height: 40px; border-radius: 50%; background: #C9BFAE; }
+.dots i.c { background: transparent; border: 5px solid var(--tangerine-dark); box-sizing: border-box; }
+.fil h3 { font-size: 38px; }
+.fil .d { font-size: 29px; line-height: 1.5; margin: 6px 0 0; color: var(--soft-dark); }
+.score { display: flex; gap: 6px; margin-top: 20px; }
+.score div { height: 132px; border-radius: 14px; padding: 18px 20px; box-sizing: border-box; font-size: 30px; font-weight: 700; line-height: 1.3; }
+.score small { display: block; font-size: 28px; font-weight: 400; }
+.out { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+.out > div { border-radius: 28px; padding: 32px 40px; }
+.out h3 { font-size: 36px; }
+.out p { font-size: 32px; line-height: 1.45; margin: 8px 0 0; }
+
+/* 8 구조 */
+.arch { width: 1664px; height: 372px; margin-top: 28px; display: block; }
+.arch text { font-family: var(--sans); fill: var(--ink); }
+.st { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; margin-top: 28px; }
+.st h3 { font-size: 34px; padding-bottom: 10px; border-bottom: 3px solid var(--ink); }
+.st p { font-size: 28px; line-height: 1.45; margin: 12px 0 0; }
+
+/* 9 다음 */
+.nx { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 44px; }
+.nx th { text-align: left; font-size: 28px; color: var(--soft-dark); padding: 0 32px 14px 0; }
+.nx td { border-top: 2px solid #D5CCBC; padding: 24px 32px 24px 0; font-size: 32px; line-height: 1.4; vertical-align: top; }
+.nx td:first-child { font-family: var(--serif); font-size: 42px; font-weight: 700; white-space: nowrap; width: 300px; color: var(--tangerine-dark); }
+.nx td:last-child { width: 560px; }
+.rev { display: flex; align-items: center; gap: 36px; margin-top: 36px; background: #E3F5F0; border-radius: 28px; padding: 30px 40px; }
+.rev h3 { font-size: 36px; white-space: nowrap; }
+.rev p { font-size: 30px; line-height: 1.45; margin: 0; }
+
+/* 10 마무리 */
+.end { display: flex; flex-direction: column; height: 100%; width: 1130px; }
+.end h1 { font-size: 124px; margin-top: 72px; }
+.end .lead { font-size: 40px; color: var(--ink); margin-top: 36px; }
+.end .who { font-size: 36px; line-height: 1.6; margin: auto 0 0; }
+.qrc { position: absolute !important; right: 128px; top: 250px; width: 480px; background: #fff; border-radius: 36px; padding: 28px 28px 24px; box-sizing: border-box; text-align: center; }
+.qrc svg { width: 424px; height: 424px; display: block; }
+.qrc p { margin: 14px 0 0; font-size: 36px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .tapmark { animation: none; } body.present [data-step] { transition: none; } }
