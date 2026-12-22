@@ -1,0 +1,244 @@
+/* =========================================================
+   현무암 테마 (Basalt) — 「날궂이 제주」 덱에서 뽑은 발표 디자인
+   슬라이드 1장 = <section> 1개, 캔버스 1920×1080, 여백 128px
+   글자는 아래 852px(=1080-128-100) 안에 들어가게 유지
+   ========================================================= */
+
+/* ---- 1. 색 (여기만 바꾸면 전체 색이 바뀝니다) ---- */
+:root {
+  /* 2026-12-17 새 분위기: 비 오는 밤바다(청록·남색) + 노란 우비. 변수 이름은 옛 테마 그대로 둠
+     (tangerine = 노란 강조색, basalt = 짙은 남색 바탕) */
+  --basalt: #1C2226;     /* 어두운 배경 */
+  --basalt2: #2C373C;    /* 어두운 카드 */
+  --mist: #FFFDF8;       /* 밝은 배경 / 어두운 면의 글자 */
+  --mist2: #EFE8DA;      /* 밝은 카드 테두리 */
+  --paper: #FFFFFF;      /* 밝은 카드 */
+  --tangerine: #FFD9B8;  /* 강조색(노란 우비) */
+  --tangerine-dark: #9A5214; /* 밝은 배경 위 강조 글자 */
+  --sea: #C4EBE2;        /* 보조색 */
+  --ink: #1C2226;        /* 밝은 면의 글자 */
+  --soft-dark: #4A555A;  /* 밝은 면의 보조 글자 */
+  --soft-light: #CFC6B6; /* 어두운 면의 보조 글자 */
+  --serif: 'Gowun Batang', Georgia, serif;
+  --sans: 'Noto Sans KR', Arial, sans-serif;
+}
+
+/* ---- 2. 슬라이드 바탕 3종: 기본(어둡게) / .light / .accent ---- */
+section {
+  position: relative;
+  width: 1920px; height: 1080px;
+  padding: 128px;
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: var(--basalt); color: var(--mist);
+  font-family: var(--sans);
+}
+section.light { background: var(--mist); color: var(--ink); }
+section.accent { background: var(--tangerine); color: var(--ink); }
+section > * { position: relative; }
+section { word-break: keep-all; overflow-wrap: break-word; }  /* 한글은 단어 단위로 줄바꿈 */  /* 장식 SVG 위로 글자 올리기 */
+
+/* ---- 3. 글자 ---- */
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 4px; color: var(--tangerine); margin: 0; }
+section.light .eyebrow { color: var(--tangerine-dark); }
+section.accent .eyebrow { color: var(--ink); }
+
+h1 { font-family: var(--serif); font-size: 120px; font-weight: 700; line-height: 1.18; margin: 24px 0 0; }
+h2 { font-family: var(--serif); font-size: 72px; font-weight: 700; line-height: 1.2; margin: 16px 0 0; }
+h3 { font-family: var(--sans); font-size: 32px; font-weight: 700; line-height: 1.35; margin: 0; }
+
+.sub { font-size: 32px; line-height: 1.5; color: var(--soft-light); margin: 24px 0 0; }
+section.light .sub { color: var(--soft-dark); }
+section.accent .sub { color: var(--ink); }
+
+.txt { font-size: 28px; line-height: 1.55; color: var(--soft-light); margin: 12px 0 0; }
+section.light .txt { color: var(--soft-dark); }
+
+.num { font-size: 24px; font-weight: 700; letter-spacing: 2px; color: var(--tangerine); margin: 0 0 16px; }
+section.light .num { color: var(--tangerine-dark); }
+
+.note { font-size: 26px; color: var(--soft-light); margin: 32px 0 0; }
+section.light .note { color: var(--soft-dark); }
+
+.bottom { margin-top: auto; } /* 요소를 슬라이드 아래쪽으로 밀기 */
+
+/* ---- 4. 카드 (2~4개 가로 배치) ---- */
+.cards { display: flex; gap: 32px; margin-top: 80px; }
+.card { flex: 1; background: var(--basalt2); border-radius: 20px; padding: 44px 40px; box-sizing: border-box; }
+section.light .card { background: var(--paper); border: 2px solid var(--mist2); }
+.card.hl { border: 3px solid var(--tangerine); }
+section.light .card.hl { border: 3px solid var(--tangerine); }
+
+/* ---- 5. 큰 숫자 (통계 근거) ---- */
+.stats { display: flex; gap: 56px; margin-top: 64px; }
+.stat { flex: 1; border-top: 4px solid var(--sea); padding-top: 28px; }
+.stat .n { font-family: var(--serif); font-size: 120px; font-weight: 700; line-height: 1.1; color: var(--tangerine); margin: 0; }
+.stat .l { font-size: 30px; line-height: 1.45; color: var(--mist); margin: 16px 0 0; }
+.stat .s { font-size: 24px; line-height: 1.5; color: var(--soft-light); margin: 12px 0 0; }
+section.light .stat .n { color: var(--tangerine-dark); }
+section.light .stat .l { color: var(--ink); }
+section.light .stat .s { color: var(--soft-dark); }
+
+/* ---- 6. 인용 ---- */
+.quote { font-family: var(--serif); font-size: 44px; line-height: 1.3; color: var(--mist); background: var(--basalt2); border-left: 8px solid var(--sea); padding: 28px 40px; margin: 0; }
+.quotes { display: flex; flex-direction: column; gap: 28px; margin-top: 72px; }
+
+/* ---- 7. 컨셉 (accent 슬라이드용 큰 제목 + 알약) ---- */
+.big { font-family: var(--serif); font-size: 200px; font-weight: 700; line-height: 1.1; margin: 16px 0 0; }
+.def { font-size: 30px; line-height: 1.5; margin: 24px 0 0; }
+.pills { display: flex; gap: 24px; margin-top: 64px; flex-wrap: wrap; }
+.pill { font-size: 32px; font-weight: 700; background: var(--basalt); color: var(--mist); padding: 20px 36px; border-radius: 48px; margin: 0; }
+
+/* ---- 8. 단계 흐름 (카드 → 화살표 → 카드) + 띠 ---- */
+.flow { display: flex; align-items: stretch; gap: 16px; margin-top: 72px; }
+.flow .card { flex: 1; }
+.arrow { align-self: center; flex: none; width: 48px; height: 28px; background: var(--tangerine);
+  clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+.band { margin-top: 32px; background: var(--basalt); color: var(--mist); border-radius: 20px; padding: 36px 44px; display: flex; align-items: center; gap: 32px; }
+section:not(.light):not(.accent) .band { background: var(--basalt2); }
+.band .tag { font-size: 24px; font-weight: 700; background: var(--tangerine); color: var(--ink); padding: 10px 22px; border-radius: 32px; margin: 0; white-space: nowrap; }
+.band .msg { font-size: 30px; line-height: 1.5; margin: 0; }
+
+/* ---- 9. 표 ---- */
+.tbl { margin-top: 56px; width: 100%; font-size: 28px; border-collapse: collapse; color: var(--mist); }
+.tbl th { text-align: left; font-weight: 700; color: var(--soft-light); padding: 0 16px 16px 0; }
+.tbl td { padding: 18px 16px 18px 0; border-top: 2px solid var(--basalt2); vertical-align: top; line-height: 1.45; }
+section.light .tbl { color: var(--ink); }
+section.light .tbl th { color: var(--soft-dark); }
+section.light .tbl td { border-top-color: var(--mist2); }
+
+/* ---- 10. 두 단 + 목록 ---- */
+.cols { display: flex; gap: 64px; margin-top: 72px; }
+.col { flex: 1; }
+.col h3 { margin-bottom: 24px; }
+.list { font-size: 28px; line-height: 1.6; color: var(--soft-light); margin: 0; padding-left: 36px; }
+.list li { margin-bottom: 12px; }
+section.light .list { color: var(--soft-dark); }
+
+/* ---- 11. 로드맵 (단계 + 시기) ---- */
+.road { display: flex; gap: 32px; margin-top: 48px; }
+.step { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.when { align-self: flex-start; font-size: 24px; font-weight: 700; background: var(--basalt); color: var(--mist); padding: 10px 20px; border-radius: 12px; margin: 0; white-space: nowrap; }
+section:not(.light):not(.accent) .when { background: var(--tangerine); color: var(--ink); }
+.what { font-size: 28px; line-height: 1.5; color: var(--soft-dark); margin: 0; }
+section:not(.light):not(.accent) .what { color: var(--soft-light); }
+
+/* ---- 12. 원형 배지 (도장·아이콘 자리) ---- */
+.badges { display: flex; gap: 40px; margin-top: 72px; justify-content: space-between; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.circle { width: 250px; height: 250px; border-radius: 50%; border: 6px dashed var(--sea); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.circle p { font-family: var(--serif); font-size: 56px; font-weight: 700; margin: 0; }
+.badge .cap { font-size: 26px; color: var(--soft-light); margin: 0; text-align: center; }
+section.light .badge .cap { color: var(--soft-dark); }
+
+/* ---- 13. 장식: 오른쪽 빗줄기 ---- */
+.rain { position: absolute; right: 0; top: 0; width: 900px; height: 1080px; }
+
+/* ---- 14. 등장 효과 (style="--i:1" 로 순서) ---- */
+.rise { animation: rise 700ms ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.fadein { animation: fadein 1200ms ease-out both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* 발표 노트는 화면에 안 보이게 */
+section aside { display: none; }
+
+/* =========================================================
+   날궂이 제주 전용 추가 스타일 (로고 타일, 굿즈 그리드 등)
+   ========================================================= */
+.circle.no { border: 6px solid #6A7479; }
+.circle.no p { color: #9AA3A7; font-size: 40px; }
+.need { font-size: 26px; font-weight: 700; color: var(--tangerine-dark); margin: 20px 0 0; }
+
+/* 로고 타일 */
+.tiles { display: flex; gap: 24px; margin-top: 72px; }
+.tile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 300px; border-radius: 20px; box-sizing: border-box; padding: 24px; }
+.mark { font-family: var(--serif); font-size: 64px; font-weight: 700; margin: 0; }
+.t-rain { background: #2F7F72; color: var(--mist); }
+.t-wind { background: #C4EBE2; color: var(--ink); }
+.t-fog { background: #DDD5FF; color: var(--ink); }
+.t-snow { background: #FFDCE6; color: var(--ink); }
+.t-clear { background: #2C373C; color: var(--soft-light); }
+.m-wind { transform: skewX(-20deg); }
+.m-fog { filter: blur(4px); opacity: 0.75; }
+.m-snow { letter-spacing: 16px; font-weight: 400; }
+.m-clear { font-family: var(--sans); font-weight: 400; }
+.drip { width: 120px; height: 60px; margin-top: 12px; }
+.labels { display: flex; gap: 24px; margin-top: 24px; }
+.label { flex: 1; font-size: 26px; line-height: 1.5; color: var(--soft-light); margin: 0; text-align: center; }
+.label b { color: var(--mist); }
+
+/* 굿즈 그리드 */
+.ggrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 48px; }
+.gcard { background: var(--basalt2); border-radius: 20px; padding: 32px 36px; box-sizing: border-box; }
+.ghead { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.gtag { font-size: 24px; font-weight: 700; padding: 6px 16px; border-radius: 24px; background: var(--sea); color: var(--ink); margin: 0; white-space: nowrap; }
+.gtag.limited { background: var(--tangerine); }
+.gtag.collab { background: #C4EBE2; }
+
+/* 앱 화면 캡처 (휴대폰 화면 390×844 비율) */
+.phone-shot { display: block; border-radius: 28px; border: 3px solid var(--soft-light); box-sizing: border-box; }
+section.light .phone-shot { border-color: var(--soft-dark); }
+.appwrap { display: flex; gap: 64px; margin-top: 40px; align-items: flex-start; }
+.appwrap .pair { display: flex; gap: 28px; flex: none; }
+.appwrap .side { flex: 1; }
+.shots { display: flex; justify-content: space-between; margin-top: 40px; }
+.shot { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 260px; }
+.shot .cap { font-size: 28px; font-weight: 700; margin: 0; text-align: center; line-height: 1.3; }
+.shot .cap small { display: block; font-size: 22px; font-weight: 400; color: var(--soft-light); }
+.homerows { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.hrow { display: flex; align-items: center; gap: 36px; }
+.circle.sm { width: 100px; height: 100px; border-width: 5px; flex: none; }
+.circle.sm p { font-size: 28px; }
+.hrow .txt { margin-top: 4px; }
+.tbl.tight td { padding: 8px 16px 8px 0; }
+section.light .shot .cap small { color: var(--soft-dark); }
+
+/* 쪽 번호와 꼬리말 (표지·마무리는 class="nofoot"로 숨김) */
+main.deck { counter-reset: pg; }
+main.deck section { counter-increment: pg; }
+section::before { content: "날궂이 제주 · 김유라 · 서비스 기획 포트폴리오"; position: absolute; left: 128px; bottom: 52px; font-size: 22px; letter-spacing: 1px; color: var(--soft-light); opacity: 0.8; }
+section::after { content: counter(pg, decimal-leading-zero); position: absolute; right: 128px; bottom: 52px; font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--tangerine); }
+section.light::before { color: var(--soft-dark); }
+section.light::after { color: var(--tangerine-dark); }
+section.nofoot::before, section.nofoot::after { display: none; }
+
+/* ---- 표지: 비 오는 날 노란 우비 분위기 (2026-12-17) ---- */
+section.cover {
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 85% 8%, rgba(255,217,184,.16), transparent 60%),
+    linear-gradient(160deg, #2F7F72 0%, var(--basalt) 62%);
+}
+.cover .ghost { position: absolute; right: -40px; top: -120px; margin: 0; font-family: var(--serif); font-weight: 700; font-size: 1250px; line-height: 1; color: var(--mist); opacity: .07; user-select: none; }
+.cover .rainlines { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: .5;
+  background: repeating-linear-gradient(104deg, transparent 0 118px, rgba(207,198,182,.30) 118px 120px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+.cover .umbrella { position: absolute; right: 170px; top: 150px; width: 360px; height: 180px; background: var(--tangerine); border-radius: 360px 360px 0 0; box-shadow: 0 0 0 14px rgba(255,217,184,.15); }
+.cover .umbrella::after { content: ""; position: absolute; left: 50%; top: 100%; width: 12px; height: 170px; margin-left: -6px; background: var(--tangerine); border-radius: 0 0 12px 12px; }
+.cover .eyebrow { align-self: flex-start; padding: 12px 30px; border-radius: 999px; background: var(--tangerine); color: var(--basalt); font-size: 30px; letter-spacing: .02em; font-weight: 700; }
+.cover h1 { font-size: 132px; line-height: 1.16; }
+.cover h1 em { font-style: normal; color: var(--tangerine); }
+.cover .contact b { color: var(--tangerine); }
+
+/* 프로젝트 개요: 왼쪽 사실 목록 + 오른쪽 결정 카드 */
+.ov { display: flex; gap: 64px; margin-top: 56px; }
+.facts { flex: 0 0 600px; margin: 0; display: grid; grid-template-columns: 120px 1fr; row-gap: 22px; column-gap: 24px; font-size: 26px; line-height: 1.5; }
+.facts dt { font-weight: 700; color: var(--tangerine-dark); }
+.facts dd { margin: 0; color: var(--ink); }
+.decide { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.decide > h3 { margin-bottom: 4px; }
+.decide .card { padding: 26px 36px; }
+.decide .card .txt { margin-top: 6px; }
+.contact { font-size: 30px; line-height: 1.6; color: var(--soft-light); margin: 40px 0 0; }
+.contact b { color: var(--mist); }
+
+/* 동행별 추천 글: 미션 줄 */
+.card .txt.mis { color: var(--mist); background: rgba(255,217,184,.14); border: 2px dashed var(--tangerine); border-radius: 14px; padding: 10px 16px; margin-top: 14px; }
+section.light .card .txt.mis { color: var(--ink); }
+section.accent .contact, section.accent .contact b { color: var(--ink); }
+section.accent h1 { color: var(--ink); }
+section.light .circle:not(.no) { border-color: var(--tangerine-dark); }
+section.light .circle:not(.no) p { color: var(--ink); }
+section.light .quote { background: #E3F5F0; color: var(--ink); border-left-color: var(--tangerine-dark); }
