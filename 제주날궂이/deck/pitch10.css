@@ -118,8 +118,13 @@ section::after { content: attr(data-pg); }
 .end h1 { font-size: 124px; margin-top: 72px; }
 .end .lead { font-size: 40px; color: var(--ink); margin-top: 36px; }
 .end .who { font-size: 36px; line-height: 1.6; margin: auto 0 0; }
-.qrc { position: absolute !important; right: 128px; top: 250px; width: 480px; background: #fff; border-radius: 36px; padding: 28px 28px 24px; box-sizing: border-box; text-align: center; }
-.qrc svg { width: 424px; height: 424px; display: block; }
-.qrc p { margin: 14px 0 0; font-size: 36px; font-weight: 700; }
+.end.two { width: 830px; }
+.end.two h1 { font-size: 96px; margin-top: 96px; }
+.end.two .lead { font-size: 36px; }
+.qrs { position: absolute !important; right: 128px; top: 262px; display: flex; gap: 28px; }
+.qrc { width: 386px; background: #fff; border-radius: 36px; padding: 26px 26px 28px; box-sizing: border-box; text-align: center; color: var(--ink); text-decoration: none; }
+.qrc svg { width: 334px; height: 334px; display: block; }
+.qrc p { margin: 16px 0 0; font-size: 38px; line-height: 1.3; font-weight: 700; }
+.qrc span { display: block; font-size: 27px; line-height: 1.4; color: var(--soft-dark); }
 
 @media (prefers-reduced-motion: reduce) { .tapmark { animation: none; } body.present [data-step] { transition: none; } }

@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/apk", "destination": "https://github.com/dbfk2036-design/jeju-nalguji-work/releases/latest/download/nalguji-jeju.apk", "permanent": false },
     { "source": "/pitch", "destination": "/pitch/index.html", "permanent": false }
   ],
   "rewrites": [
