@@ -1,22 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 아이콘: 현무암 바탕 위에 비구름과 빗방울, 귤색 오름 -->
+<!-- 아이콘: 귤 모자를 쓴 비구름 몽이 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 오름 -->
-    <path
-        android:fillColor="#F28C28"
-        android:pathData="M22,90 C34,66 74,66 86,90 Z" />
-    <!-- 비구름 -->
-    <path
-        android:fillColor="#E8EEF2"
-        android:pathData="M34,52 A8,8 0 0 1 37,37 A12,12 0 0 1 60,34 A10,10 0 0 1 73,44 A8,8 0 0 1 71,52 Z" />
-    <!-- 빗방울 -->
-    <path
-        android:strokeColor="#7FB8E6"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round"
-        android:pathData="M42,58 L39,67 M54,58 L51,67 M66,58 L63,67" />
+    <group android:scaleX="0.53" android:scaleY="0.53" android:translateX="21.93" android:translateY="24.85">
+        <path
+            android:fillColor="#E2DBFF"
+            android:strokeColor="#1C2226"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M31,101 C16,101 9,90 10,79 C11,69 19,62 29,62 C29,45 42,35 58,35 C73,35 84,44 87,57 C101,56 111,66 111,79 C111,92 102,101 89,101 Z" />
+        <path
+            android:fillColor="#1C2226"
+            android:fillAlpha="0.09"
+            android:pathData="M13,89 Q62,101 109,84 C107,94 99,99 89,99 L31,99 C22,99 15,95 13,89 Z" />
+        <path
+            android:fillColor="#FF9A3D"
+            android:strokeColor="#1C2226"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M25,59 C26,40 40,31 58,31 C76,31 88,40 91,57 Q83,64 75,57 Q67,64 58,57 Q50,64 42,57 Q34,65 25,59 Z" />
+        <path
+            android:strokeColor="#FFD3A0"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M39,45 Q43,39 50,37.5" />
+        <path
+            android:fillColor="#E57F1F"
+            android:pathData="M67.3,42 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 Z M75.3,47 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 Z M61.3,48 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 Z" />
+        <path
+            android:fillColor="#3F9D5A"
+            android:strokeColor="#1C2226"
+            android:strokeWidth="4.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M60,27 C62,12 78,5 94,9 C92,25 77,34 60,27 Z" />
+        <path
+            android:strokeColor="#BFE6B4"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M70,21 Q78,18 84,14" />
+        <path
+            android:strokeColor="#1C2226"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M58,34 L59,25" />
+        <path
+            android:fillColor="#FF9FB2"
+            android:pathData="M28,85 a6,4.2 0 1,0 12,0 a6,4.2 0 1,0 -12,0 Z M80,85 a6,4.2 0 1,0 12,0 a6,4.2 0 1,0 -12,0 Z" />
+        <path
+            android:fillColor="#1C2226"
+            android:pathData="M39.4,75 a4.6,5.4 0 1,0 9.2,0 a4.6,5.4 0 1,0 -9.2,0 Z M71.4,75 a4.6,5.4 0 1,0 9.2,0 a4.6,5.4 0 1,0 -9.2,0 Z" />
+        <path
+            android:strokeColor="#1C2226"
+            android:strokeWidth="4.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M53,81 Q60,88 67,81" />
+    </group>
 </vector>
