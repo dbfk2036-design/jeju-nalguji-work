@@ -103,13 +103,16 @@ section::after { content: attr(data-pg); }
 .st h3 { font-size: 34px; padding-bottom: 10px; border-bottom: 3px solid var(--ink); }
 .st p { font-size: 28px; line-height: 1.45; margin: 12px 0 0; }
 
-/* 9 다음 */
-.nx { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 44px; }
-.nx th { text-align: left; font-size: 28px; color: var(--soft-dark); padding: 0 32px 14px 0; }
-.nx td { border-top: 2px solid #D5CCBC; padding: 24px 32px 24px 0; font-size: 32px; line-height: 1.4; vertical-align: top; }
-.nx td:first-child { font-family: var(--serif); font-size: 42px; font-weight: 700; white-space: nowrap; width: 300px; color: var(--tangerine-dark); }
-.nx td:last-child { width: 560px; }
-.rev { display: flex; align-items: center; gap: 36px; margin-top: 36px; background: #E3F5F0; border-radius: 28px; padding: 30px 40px; }
+/* 9 어려웠던 점과 배운 점 */
+.ln { display: grid; grid-template-columns: 1fr 60px 1fr; column-gap: 26px; row-gap: 24px; align-items: center; margin-top: 36px; }
+.ln .k { margin: 0; font-size: 30px; font-weight: 700; color: var(--soft-dark); }
+.ln > div { border-radius: 28px; padding: 28px 40px 30px; }
+.ln .hard { background: #FFE6CC; }
+.ln .got { background: #E3F5F0; }
+.ln h3 { font-size: 40px; line-height: 1.3; }
+.ln div p { font-size: 31px; line-height: 1.45; margin: 8px 0 0; }
+.ln .ar { width: 60px; height: 34px; background: var(--tangerine-dark); clip-path: polygon(0 35%, 58% 35%, 58% 0, 100% 50%, 58% 100%, 58% 65%, 0 65%); }
+.rev { display: flex; align-items: center; gap: 36px; margin-top: 28px; border: 4px solid var(--ink); border-radius: 28px; padding: 24px 40px; box-sizing: border-box; }
 .rev h3 { font-size: 36px; white-space: nowrap; }
 .rev p { font-size: 30px; line-height: 1.45; margin: 0; }
 
