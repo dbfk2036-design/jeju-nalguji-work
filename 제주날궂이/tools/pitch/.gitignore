@@ -1,0 +1,10 @@
+vid10/audio/
+vid10/img/
+vid10/seg/
+vid10/prof*/
+vid10/*.wav
+vid10/*.mp4
+vid10/*.srt
+vid10/*.png
+vid10/list.txt
+__pycache__/

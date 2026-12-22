@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}iframe{border:0;width:1920px;height:1080px}</style><iframe src="pitch10.html"></iframe><script>
+var q=new URLSearchParams(location.search),f=document.querySelector('iframe'),z=function(t){return new Promise(function(r){setTimeout(r,t)})};
+f.onload=async function(){await z(1200);var d=f.contentDocument,w=f.contentWindow,k=function(x){d.dispatchEvent(new w.KeyboardEvent('keydown',{key:x,bubbles:true,cancelable:true}))};
+var cur=function(){return [].indexOf.call(d.querySelectorAll('.frame'),d.querySelector('.frame.on'))+1};
+if(q.get('all')){var log=[],seen=0;d.querySelectorAll('.frame').forEach(function(fr,i){var s=fr.firstElementChild,b=s.getBoundingClientRect(),c=b.width/1920;s.querySelectorAll('h1,h2,h3,p,td,span,li,div').forEach(function(e){seen++;var r=e.getBoundingClientRect(),bo=(r.bottom-b.top)/c,ri=(r.right-b.left)/c;if(r.width&&(bo>966||ri>1794))log.push((i+1)+':'+e.tagName+'.'+e.className+' b'+Math.round(bo)+' r'+Math.round(ri))})});
+k('p');await z(30);var pr={},g=0;while(g++<60){var a=cur();pr[a]=(pr[a]||0)+1;k('ArrowRight');await z(15);if(a===10)break}
+var bk=0;while(cur()>1&&bk<60){k('ArrowLeft');await z(15);bk++}
+document.body.innerHTML='<pre>PRESS '+JSON.stringify(pr)+' BACK '+bk+' at '+cur()+' seen '+seen+'\nOVER '+log.join('\n')+'</pre>';return}
+k('p');await z(30);while(cur()<+q.get('s')){k('ArrowRight');await z(15)}for(var i=0;i<+q.get('n');i++){k('ArrowRight');await z(15)}}
+</script>
