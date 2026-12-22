@@ -44,7 +44,7 @@
   .btn+.btn{margin-top:10px}
   .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
   .say{display:flex;gap:8px;align-items:flex-end;margin:6px 0 14px}
-  .say svg{width:54px;height:46px;flex:none}
+  .say svg{width:60px;height:51px;flex:none}
   .bubble{background:#fff;border:3px solid var(--ink);border-radius:20px 20px 20px 6px;padding:9px 13px;font-size:14.5px;font-weight:600}
   .bubble.calm{background:var(--lav)}
   .bubble small{display:block;font-weight:400;color:var(--soft);font-size:12px;margin-top:2px}
@@ -312,7 +312,7 @@
   .gpsrow .tiny{display:none}
   /* 몽이(챗봇) 대화창 */
   body.nochat .chatfab, body.nochat .chatpanel{display:none!important}
-  .chatfab{overflow:hidden;position:absolute;right:12px;bottom:calc(var(--foot,72px) + 14px);z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--apricot);font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+  .chatfab{overflow:hidden;position:absolute;right:12px;bottom:calc(var(--foot,72px) + 14px);z-index:30;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:#FFF3DF;font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
   .chatfab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
   .chatfab:focus-visible{outline:4px solid var(--apricot-d);outline-offset:3px}
   .chatfab svg{width:46px;height:auto;display:block}
@@ -464,7 +464,7 @@
   <div class="screen" id="s-admin"></div>
   <div class="screen" id="s-intro"></div>
   <section class="chatpanel" id="chatpanel" role="dialog" aria-label="몽이 대화창" hidden></section>
-  <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" fill="#fff" stroke="#1c2226" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="25" r="3" fill="#1c2226"/><circle cx="29" cy="25" r="3" fill="#1c2226"/><circle cx="19" cy="24" r="1" fill="#fff"/><circle cx="30" cy="24" r="1" fill="#fff"/><path d="M20 30q3.5 3.5 7 0" fill="none" stroke="#1c2226" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <button class="chatfab" id="chatfab" type="button" aria-label="몽이 열기" aria-expanded="false" ></button>
   <div class="gsheet" id="guidesheet" role="dialog" aria-modal="true" aria-label="처음 쓰는 방법"></div>
   <div class="toast" id="toast"></div>
   <div class="langsheet" id="langsheet" role="dialog" aria-modal="true" aria-label="언어 / 语言 / Language"></div>
@@ -514,15 +514,24 @@ const state = { plan: [], filters: new Set(), kids: false, after: false, showAll
 try { const s = JSON.parse(localStorage.getItem('nalguji-settings')||'null'); if (s) state.settings = Object.assign(state.settings, s); } catch(e){}
 function saveSettings(){ try{ localStorage.setItem('nalguji-settings', JSON.stringify(state.settings)); }catch(e){} }
 
+/* 몽이 = 귤껍질 모자를 쓴 비구름. 잎이 날씨를 알려 줘요: 비 오면 처지고(rain), 좋으면 서요(happy) */
 function mongiInner(kind='sun', fillOverride='', extra=''){
-  const fill = fillOverride || (kind==='rain' ? '#DDD5FF' : kind==='happy' ? '#FFD9B8' : '#DDD5FF');
-  const face = kind==='calm'
-    ? '<circle cx="40" cy="45" r="3.4" fill="#1C2226"/><circle cx="58" cy="45" r="3.4" fill="#1C2226"/><path d="M44 51 L54 51" stroke="#1C2226" stroke-width="3.5" stroke-linecap="round"/>'
-    : kind==='happy'
-    ? '<path d="M26 32 Q44 8 66 26" fill="none" stroke="#E8913A" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="44" r="3.4" fill="#1C2226"/><circle cx="58" cy="44" r="3.4" fill="#1C2226"/><path d="M42 50 Q49 59 56 50 Z" fill="#fff" stroke="#1C2226" stroke-width="2.5" stroke-linejoin="round"/>'
-    : '<circle cx="40" cy="45" r="3.4" fill="#1C2226"/><circle cx="58" cy="45" r="3.4" fill="#1C2226"/><path d="M44 52 Q49 58 54 52" fill="none" stroke="#1C2226" stroke-width="3.5" stroke-linecap="round"/><circle cx="34" cy="52" r="4" fill="#FFB5C8"/><circle cx="64" cy="52" r="4" fill="#FFB5C8"/>';
-  const drops = kind==='rain' ? '<g stroke="#6FB3AA" stroke-width="3.5" stroke-linecap="round"><line x1="30" y1="68" x2="27" y2="76"/><line x1="48" y1="70" x2="45" y2="78"/><line x1="66" y1="68" x2="63" y2="76"/></g>' : '';
-  return `<path d="M22 62 C8 62 6 40 24 38 C24 20 52 14 62 30 C80 26 92 44 78 58 C76 62 70 62 66 62 Z" fill="${fill}" stroke="#1C2226" stroke-width="4" stroke-linejoin="round"/>${face}${drops}${extra}`;
+  const K = '#1C2226', fill = fillOverride || '#E2DBFF';
+  const eyes = '<ellipse cx="44" cy="75" rx="4.4" ry="5.2" fill="#1C2226"/><ellipse cx="76" cy="75" rx="4.4" ry="5.2" fill="#1C2226"/>';
+  const cheeks = '<ellipse cx="34" cy="85" rx="6" ry="4.2" fill="#FF9FB2"/><ellipse cx="86" cy="85" rx="6" ry="4.2" fill="#FF9FB2"/>';
+  const open = '<path d="M53 80 Q60 82 67 80 Q66 91 60 91 Q54 91 53 80 Z" fill="#1C2226"/><path d="M56.5 88 Q60 84.5 63.5 88 Q60 91 56.5 88 Z" fill="#FF8FA3"/>';
+  const face = kind==='calm' ? eyes + '<path d="M54 83 L66 83" stroke="#1C2226" stroke-width="4" stroke-linecap="round"/>'
+    : kind==='happy' ? cheeks + '<path d="M39 76 Q44 69 49 76 M71 76 Q76 69 81 76" fill="none" stroke="#1C2226" stroke-width="4.2" stroke-linecap="round"/>' + open
+    : cheeks + eyes + (kind==='rain' ? open : '<path d="M53 81 Q60 88 67 81" fill="none" stroke="#1C2226" stroke-width="4" stroke-linecap="round"/>');
+  const drops = kind==='rain' ? '<g fill="#6FB3E0" stroke="#1C2226" stroke-width="2">' + [36,60,84].map(d => `<path d="M${d} 106 C${d-7} 114 ${d-5} 120 ${d} 120 C${d+5} 120 ${d+7} 114 ${d} 106 Z"/>`).join('') + '</g>' : '';
+  const leaf = kind==='rain' ? 38 : kind==='calm' ? 20 : kind==='happy' ? -2 : 0;
+  const at = kind==='rain' ? 'translate(3.2 -12) scale(.74)' : extra ? 'translate(5.6 -8) scale(.7)' : 'translate(-.4 -3) scale(.8)';
+  return `<g transform="${at}"><path d="M31 101 C16 101 9 90 10 79 C11 69 19 62 29 62 C29 45 42 35 58 35 C73 35 84 44 87 57 C101 56 111 66 111 79 C111 92 102 101 89 101 Z" fill="${fill}" stroke="${K}" stroke-width="4.8" stroke-linejoin="round"/>`
+    + `<path d="M13 89 Q62 101 109 84 C107 94 99 99 89 99 L31 99 C22 99 15 95 13 89 Z" fill="${K}" fill-opacity=".09"/>`
+    + `<path d="M25 59 C26 40 40 31 58 31 C76 31 88 40 91 57 Q83 64 75 57 Q67 64 58 57 Q50 64 42 57 Q34 65 25 59 Z" fill="#FF9A3D" stroke="${K}" stroke-width="4.8" stroke-linejoin="round"/>`
+    + `<path d="M39 45 Q43 39 50 37.5" fill="none" stroke="#FFD3A0" stroke-width="4" stroke-linecap="round"/><g fill="#E57F1F"><circle cx="69" cy="42" r="1.7"/><circle cx="77" cy="47" r="1.7"/><circle cx="63" cy="48" r="1.7"/></g>`
+    + `<g transform="rotate(${leaf} 60 27)"><path d="M60 27 C62 12 78 5 94 9 C92 25 77 34 60 27 Z" fill="#3F9D5A" stroke="${K}" stroke-width="4.2" stroke-linejoin="round"/><path d="M70 21 Q78 18 84 14" fill="none" stroke="#BFE6B4" stroke-width="2.8" stroke-linecap="round"/></g>`
+    + `<path d="M58 34 L59 25" stroke="${K}" stroke-width="8" stroke-linecap="round"/>${face}${drops}</g>${extra}`;
 }
 function mongi(kind='sun', cls='', fillOverride='', extra=''){
   return `<svg class="${cls}" viewBox="0 0 96 82" aria-hidden="true">${mongiInner(kind, fillOverride, extra)}</svg>`;
@@ -548,7 +557,7 @@ function wxSun(cx, cy, r, face){
 function wxIcon(c){
   const wrap = inner => `<svg class="wxsvg" viewBox="0 0 96 82" aria-hidden="true">${inner}</svg>`;
   if(c===0) return wrap(wxSun(48,41,19,true));
-  if(c<=2)  return wrap(wxSun(68,24,11,false) + mongiInner('sun','#F3F0FF'));
+  if(c<=2)  return wrap(wxSun(23,24,8,false) + mongiInner('sun','#F3F0FF'));
   if(c===3) return wrap(mongiInner('calm','#DAD6E8'));
   if(c<=48) return wrap(mongiInner('calm','#E4E2EC','<g stroke="#9AA7A3" stroke-width="3.5" stroke-linecap="round"><line x1="22" y1="70" x2="74" y2="70"/><line x1="30" y1="77" x2="82" y2="77"/></g>'));
   if(c<=65 || (c>=80 && c<=82)) return wrap(mongiInner('rain'));
